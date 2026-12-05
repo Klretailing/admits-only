@@ -356,6 +356,7 @@ const FRAGMENT_VERBS = new Set([
   'went','came','said','got','took','made','knew','saw','felt','ran','gave','found',
   'thought','told','became','left','kept','began','brought','wrote','stood','sat',
   'met','paid','heard','let','meant','set','held','spoke','won','lost','grew','drove',
+  'built','rebuilt','led','spent','sent','sold','read','understood','fought','dealt','lent','bent','swam','sang','rang','dug','hung','struck','shot','fed','bled','sped','slid','spun','won','broke','chose','froze','rode','rose','wore','tore','hid','bit','lit','quit','split','shut','hurt','cut','put',
   'ate','drank','slept','woke','fell','flew','threw','caught','taught','bought','sought',
   'go','goes','come','comes','make','makes','take','takes','get','gets','say','says',
   'see','sees','know','knows','think','thinks','feel','feels','want','wants','need','needs',
@@ -564,6 +565,29 @@ export function checkGrammar(text: string): GrammarIssue[] {
       category: 'capitalization',
       title: 'Capitalize sentence',
       message: 'Start each sentence with a capital letter.',
+    });
+  }
+
+  // 8b. "Me and my friends went…" at the start of a sentence. As a subject,
+  // the pronoun is "I", and it goes last: "My friends and I went…". Only
+  // fires when a verb follows the pair, so "Me and my sister? Never." and
+  // objects ("…gave it to me and Sam") are left alone.
+  for (const r of ranges(text, /(^|[.!?]["”’']?\s+)(Me) and ((?:[A-Za-z'’-]+ ){0,3}?[A-Za-z'’-]+) (?=(?:[a-z]+ed|went|were|built|rebuilt|led|ran|made|did|had|have|got|took|spent|wrote|found|became|began|won|lost|started|both|all|decided|tried|worked|stayed|played|learned|created|organized|founded|helped|spent)\b)/g)) {
+    const lead = r.match.match(/^[.!?]["”’']?\s+/)?.[0] ?? '';
+    const start = r.start + lead.length;
+    const other = r.match.slice(lead.length + 'Me and '.length).trimEnd();
+    const original = `Me and ${other}`;
+    const replacement = `${other.charAt(0).toUpperCase()}${other.slice(1)} and I`;
+    issues.push({
+      id: makeId(start, start + original.length, 'meand'),
+      start,
+      end: start + original.length,
+      original,
+      replacement,
+      severity: 'error',
+      category: 'agreement',
+      title: 'Use "I" as the subject',
+      message: `When you're doing the action, it's "I", and it goes last: "${replacement}".`,
     });
   }
 
