@@ -1097,6 +1097,11 @@ export default function CollegeHeatmapPage() {
   const [listStrengthFilter, setListStrengthFilter] = useState('');
   const [listStateFilter, setListStateFilter] = useState('');
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  // The list shows 25 schools at a time. All 170 at once made a page over
+  // 20,000px tall, and most students look at the first screenful anyway.
+  const [listLimit, setListLimit] = useState(25);
+  // True until the student has a GPA on file: tiers then rest on a sample.
+  const [sampleStats, setSampleStats] = useState(false);
 
   useEffect(() => {
     if (status === 'unauthenticated') router.push('/auth/login');
@@ -1121,6 +1126,7 @@ export default function CollegeHeatmapPage() {
       fetch('/api/college-match')
         .then(r => r.json())
         .then(data => {
+          setSampleStats(!data?.studentStats?.gpa);
           if (data.studentStats) {
             setGpa(data.studentStats.gpa || 3.5);
             // No score means test-optional, not a pretend 1200.
@@ -1220,6 +1226,7 @@ export default function CollegeHeatmapPage() {
     }
     return result;
   }, [visibleTiles, listTypeFilter, listSizeFilter, listStrengthFilter, listStateFilter, listSearch]);
+  useEffect(() => { setListLimit(25); }, [listTiles]);
 
   const addToTracker = useCallback(async (college: College) => {
     // Start from the list saved on the server. This used to rebuild the list
@@ -1368,6 +1375,13 @@ export default function CollegeHeatmapPage() {
 
         {/* TRENDS VIEW */}
         {viewMode === 'trends' && <TrendsView />}
+
+        {sampleStats && (
+          <Link href="/dashboard/profile" className="flex items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 hover:bg-amber-100 transition-colors">
+            <span className="flex-1">These Reach, Match and Safety labels use a sample 3.50 GPA. <span className="font-semibold">Add your GPA</span> to see your own.</span>
+            <span aria-hidden className="font-semibold">→</span>
+          </Link>
+        )}
 
         {/* ─── Intended major ───
             Re-scores and re-filters the map by real program strength, so this
@@ -1664,7 +1678,7 @@ export default function CollegeHeatmapPage() {
                     {act > 0 && <span className="text-xs text-slate-400">ACT: <span className="font-semibold text-primary">{act}</span></span>}
                   </div>
                 </div>
-                {listTiles.map(tile => {
+                {listTiles.slice(0, listLimit).map(tile => {
                   const tierCfg = { reach: { label: 'Reach', color: 'text-paper', bg: 'bg-ink', border: 'border-ink' }, match: { label: 'Match', color: 'text-slate-800', bg: 'bg-slate-100', border: 'border-slate-500' }, safety: { label: 'Safety', color: 'text-slate-700', bg: 'bg-white', border: 'border-slate-400' } }[tile.tier];
                   const isExpanded = expandedId === tile.college.id;
                   return (
@@ -1771,6 +1785,15 @@ export default function CollegeHeatmapPage() {
                     </div>
                   );
                 })}
+                {listTiles.length > listLimit && (
+                  <button
+                    type="button"
+                    onClick={() => setListLimit((n) => n + 25)}
+                    className="w-full rounded-2xl border border-slate-200 bg-white py-3 text-sm font-semibold text-primary hover:bg-slate-50 transition-colors"
+                  >
+                    Show {Math.min(25, listTiles.length - listLimit)} more · {listTiles.length - listLimit} left
+                  </button>
+                )}
               </div>
             )}
           </div>

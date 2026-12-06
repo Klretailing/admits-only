@@ -123,6 +123,9 @@ export default function ProgressSummary({ checklist }: { checklist?: ChecklistIt
     return gap ? { label: gap.label, sub: 'Setup', days: null, href: gap.href } : null;
   }, [apps, checklist]);
 
+  const firstGap = (checklist || []).find((c) => !c.complete);
+  const setupLeft = usingSetup ? 0 : (checklist || []).filter((c) => !c.complete).length;
+
   const week = lastSevenDays();
   const activeCount = week.filter((d) => activeDays.includes(d.key)).length;
 
@@ -154,6 +157,30 @@ export default function ProgressSummary({ checklist }: { checklist?: ChecklistIt
         />
       </div>
 
+      {/* Setting up: the steps themselves, one list. (The dashboard used to
+          show this bar, a separate "Getting Started" card with the same six
+          steps, an "Add your GPA" card and an empty deadlines box: four
+          prompts for one job.) */}
+      {usingSetup && checklist && checklist.length > 0 ? (
+        <ul className="mt-5 pt-3 border-t border-slate-100 divide-y divide-slate-100">
+          {checklist.map((item) => (
+            <li key={item.id}>
+              <Link href={item.href} className="group flex items-center gap-3 py-2.5">
+                {item.complete ? (
+                  <span className="w-5 h-5 rounded-full bg-emerald-500 flex items-center justify-center flex-shrink-0">
+                    <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" /></svg>
+                  </span>
+                ) : (
+                  <span className="w-5 h-5 rounded-full border-2 border-slate-200 flex-shrink-0" />
+                )}
+                <span className={`flex-1 text-sm ${item.complete ? 'text-slate-400 line-through' : 'text-primary font-medium group-hover:text-accent transition-colors'}`}>{item.label}</span>
+                <svg className="w-4 h-4 text-slate-300 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : (
+      <>
       {/* next action + quiet consistency strip */}
       <div className="mt-5 pt-4 border-t border-slate-100 flex items-start justify-between gap-5 flex-wrap">
         {nextUp ? (
@@ -209,6 +236,13 @@ export default function ProgressSummary({ checklist }: { checklist?: ChecklistIt
           </div>
         </div>
       </div>
+      {setupLeft > 0 && (
+        <Link href={firstGap!.href} className="mt-3 inline-flex text-xs font-medium text-slate-500 hover:text-accent">
+          {setupLeft} setup step{setupLeft === 1 ? '' : 's'} left: {firstGap!.label} →
+        </Link>
+      )}
+      </>
+      )}
     </div>
   );
 }

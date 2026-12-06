@@ -143,10 +143,10 @@ export default function EssaySamples() {
   useEffect(() => {
     if (status !== 'authenticated') return;
     loadIndex()
-      .then((d) => {
-        // Auto-expand the first bucket for immediate content
-        if (d.buckets && d.buckets[0]) setExpanded({ [d.buckets[0].schoolSlug]: true });
-      })
+      // Schools start closed: opening the first one by default put 100+
+      // essay cards above the list of schools, and the search box finds
+      // anything faster than scrolling.
+      .then(() => {})
       .catch(() => {})
       .finally(() => setLoading(false));
     // Fetch checkout config up front so the paywall renders instantly.

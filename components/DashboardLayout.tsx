@@ -9,6 +9,16 @@ import { tracker } from '../lib/analytics';
 import LogoMark from './LogoMark';
 import { useEscapeKey } from '../hooks/useEscapeKey';
 
+/** The desktop sidebar, grouped the way the homepage describes the notebook
+ *  (Plan, Write, Together) so ten links read as three short lists. Settings
+ *  sits at the bottom with the other account controls. */
+const NAV_GROUPS: { title: string | null; hrefs: string[] }[] = [
+  { title: null, hrefs: ['/dashboard'] },
+  { title: 'Plan', hrefs: ['/dashboard/profile', '/dashboard/progress', '/dashboard/college-heatmap', '/dashboard/career-roadmap'] },
+  { title: 'Write', hrefs: ['/dashboard/essays', '/dashboard/essay-library'] },
+  { title: 'Together', hrefs: ['/dashboard/pods', '/dashboard/sessions'] },
+];
+
 /** The pages that get a slot in the mobile tab bar; the rest live under More. */
 const MOBILE_TABS = ['/dashboard', '/dashboard/essays', '/dashboard/progress', '/dashboard/pods'];
 
@@ -177,26 +187,36 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           </Link>
         </div>
 
-        <nav className="flex-1 p-4 space-y-1">
-          {sidebarLinks.map((link) => {
-            const active = router.pathname === link.href;
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                onClick={() => tracker.nav('sidebar', link.href)}
-                className={`flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 ${
-                  active
-                    ? 'bg-accent/8 text-accent'
-                    : 'text-slate-500 hover:text-primary hover:bg-slate-50'
-                }`}
-              >
-                {link.icon}
-                {link.label}
-                {badgeFor(link.href) || (active && <div className="ml-auto w-1.5 h-1.5 rounded-full bg-accent" />)}
-              </Link>
-            );
-          })}
+        <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
+          {NAV_GROUPS.map((group) => (
+            <div key={group.title || 'home'} className={group.title ? 'pt-3' : ''}>
+              {group.title && (
+                <p className="px-4 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">{group.title}</p>
+              )}
+              {group.hrefs.map((href) => {
+                const link = sidebarLinks.find((l) => l.href === href);
+                if (!link) return null;
+                const active = router.pathname === link.href;
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    onClick={() => tracker.nav('sidebar', link.href)}
+                    aria-current={active ? 'page' : undefined}
+                    className={`flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all duration-200 ${
+                      active
+                        ? 'bg-accent/8 text-accent'
+                        : 'text-slate-500 hover:text-primary hover:bg-slate-50'
+                    }`}
+                  >
+                    {link.icon}
+                    {link.label}
+                    {badgeFor(link.href) || (active && <div className="ml-auto w-1.5 h-1.5 rounded-full bg-accent" />)}
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
 
           {/* Adam — pinned assistant launcher (intentionally orange) */}
           <div className="pt-2 mt-2 border-t border-slate-100">
@@ -213,6 +233,22 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
               Admin Panel
             </Link>
           )}
+          {(() => {
+            const settings = sidebarLinks.find((l) => l.href === '/dashboard/settings');
+            if (!settings) return null;
+            const active = router.pathname === settings.href;
+            return (
+              <Link
+                href={settings.href}
+                onClick={() => tracker.nav('sidebar', settings.href)}
+                aria-current={active ? 'page' : undefined}
+                className={`flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${active ? 'bg-accent/8 text-accent' : 'text-slate-500 hover:text-primary hover:bg-slate-50'}`}
+              >
+                {settings.icon}
+                {settings.label}
+              </Link>
+            );
+          })()}
           <button
             onClick={toggleTheme}
             className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-500 hover:text-primary hover:bg-slate-50 transition-all"

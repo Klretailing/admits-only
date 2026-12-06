@@ -63,25 +63,9 @@ function UpcomingDeadlines() {
       .slice(0, 4);
   }, [apps]);
 
-  if (upcoming.length === 0) {
-    return (
-      <div className="bg-white rounded-2xl border border-slate-100 p-6">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-bold font-display text-primary">Upcoming Deadlines</h3>
-          <Link href="/dashboard/progress" className="text-sm font-semibold text-accent hover:underline">Add Schools</Link>
-        </div>
-        <div className="text-center py-6">
-          <div className="w-12 h-12 mx-auto rounded-2xl bg-amber-50 flex items-center justify-center mb-3">
-            <svg className="w-6 h-6 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-            </svg>
-          </div>
-          <p className="text-sm text-slate-500">No deadlines tracked yet.</p>
-          <p className="text-xs text-slate-400 mt-1">Add schools in Applications to see countdowns here.</p>
-        </div>
-      </div>
-    );
-  }
+  // Nothing to count down to: say nothing. The setup steps already ask for
+  // schools, and an empty box was one more prompt on a first visit.
+  if (upcoming.length === 0) return null;
 
   return (
     <div className="bg-white rounded-2xl border border-slate-100 p-6">
@@ -354,36 +338,9 @@ export default function Dashboard() {
           </div>
         )}
 
-        {/* Stat cards — real data from DB with animated counters.
-            Before a profile exists, three of the four would read "—". A row
-            of empty dashes on someone's first visit shows them nothing, so
-            those three collapse into one card that says what they unlock. */}
-        {stats && !hasProfile ? (
-          <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-            <Link
-              href="/dashboard/profile"
-              className="sm:col-span-3 flex items-center gap-4 bg-white rounded-2xl border border-slate-100 surface surface-interactive p-5"
-            >
-              <div className="w-10 h-10 rounded-xl bg-accent/10 flex items-center justify-center flex-shrink-0">
-                <svg className="w-5 h-5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-primary">Add your GPA to see where you stand</p>
-                <p className="text-xs text-slate-500 mt-0.5">Unlocks your holistic score and college matches. Test scores are optional.</p>
-              </div>
-              <span className="text-sm font-semibold text-accent flex-shrink-0 hidden sm:inline">Add stats →</span>
-            </Link>
-            <AnimatedStatCard
-              label="Essays"
-              value={stats.essayCount || '0'}
-              change={stats.essayStatus || 'none yet'}
-              positive={parseInt(stats.essayCount || '0') > 0}
-              href="/dashboard/essays"
-              accentColor="#7a7771"
-              delay={0}
-            />
-          </div>
-        ) : (
+        {/* Stat cards: real numbers at a glance. Before a profile exists the
+            setup steps above carry the asks, so the row waits for numbers. */}
+        {stats && hasProfile && (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {[
             { label: 'SAT Score', value: stats?.satScore || '—', change: stats?.satScore && stats.satScore !== '—' ? 'from profile' : 'optional', positive: !!stats?.satScore && stats.satScore !== '—', accentColor: '#93908a', href: '/dashboard/profile' },
@@ -405,150 +362,8 @@ export default function Dashboard() {
         </div>
         )}
 
-        {/* Application Readiness Ring & Checklist — hidden once fully ready to keep the dashboard clean */}
-        {readiness && readiness.readiness < 100 && (
-          <div>
-            {/* The headline meter is ProgressSummary above; this stays a
-                plain actionable checklist rather than a second dial. */}
-            <div className="bg-white rounded-2xl border border-slate-100 surface p-6">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-bold font-display text-primary">Getting Started</h3>
-                <span className="text-sm font-medium text-slate-400">
-                  {readiness.checklist.filter(c => c.complete).length}/{readiness.checklist.length} complete
-                </span>
-              </div>
-              <div className="space-y-2">
-                {readiness.checklist.map(item => (
-                  <div key={item.id} className="flex items-center gap-3 py-2">
-                    <div className="flex-shrink-0">
-                      {item.complete ? (
-                        <div className="w-5 h-5 rounded-full bg-emerald-500 flex items-center justify-center">
-                          <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-                          </svg>
-                        </div>
-                      ) : (
-                        <div className="w-5 h-5 rounded-full border-2 border-slate-200" />
-                      )}
-                    </div>
-                    <span className={`flex-1 text-sm ${item.complete ? 'text-slate-400 line-through' : 'text-primary font-medium'}`}>
-                      {item.label}
-                    </span>
-                    <Link aria-label={item.label} href={item.href} className="flex-shrink-0 p-1 rounded-lg hover:bg-slate-50 transition-colors">
-                      <svg className="w-4 h-4 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                      </svg>
-                    </Link>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Progress / CTA */}
-        {/* Two columns only when the profile breakdown is there to fill one. */}
-        <div className={`grid gap-6 ${hasProfile ? 'lg:grid-cols-[1.2fr_1fr]' : ''}`}>
-          {hasProfile ? (
-            <div className="bg-white rounded-2xl border border-slate-100 p-6 dash-card-hover">
-              <div className="flex items-center justify-between mb-6">
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-lg bg-accent/10 flex items-center justify-center">
-                    <svg className="w-4 h-4 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
-                  </div>
-                  <h3 className="text-lg font-bold font-display text-primary">Score Breakdown</h3>
-                </div>
-                <Link href="/dashboard/profile" className="text-sm font-semibold text-accent hover:underline">Update Profile</Link>
-              </div>
-              <div className="space-y-4">
-                {[
-                  { subject: 'GPA Score', pct: profile?.gpaScore || 0, color: 'bg-accent' },
-                  { subject: 'SAT Score', pct: profile?.satScore || 0, color: 'bg-purple-500' },
-                  { subject: 'Extracurriculars', pct: profile?.ecScore || 0, color: 'bg-emerald-500' },
-                  { subject: 'Overall Holistic', pct: profile?.holisticScore || 0, color: 'bg-accent' },
-                ].map((item) => (
-                  <div key={item.subject}>
-                    <div className="flex justify-between text-sm mb-1.5">
-                      <span className="font-medium text-primary">{item.subject}</span>
-                      <span className="font-semibold text-slate-500">{item.pct}/100</span>
-                    </div>
-                    <div className="h-2.5 bg-slate-100 rounded-full overflow-hidden">
-                      <div
-                        className={`h-full ${item.color} rounded-full transition-all`}
-                        style={{ width: `${item.pct}%` }}
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-              {profile?.holisticScore != null && (
-                <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <div className={`w-2 h-2 rounded-full ${profile.holisticScore >= 70 ? 'bg-emerald-500' : profile.holisticScore >= 40 ? 'bg-amber-500' : 'bg-rose-500'} status-pulse`} />
-                    <span className="text-xs font-medium text-slate-500">
-                      {profile.holisticScore >= 70 ? 'Strong Profile' : profile.holisticScore >= 40 ? 'Building' : 'Getting Started'}
-                    </span>
-                  </div>
-                  <span className="text-xs font-bold text-accent">{profile.holisticScore}/100 Overall</span>
-                </div>
-              )}
-            </div>
-          ) : null /* No profile yet: the "Add your GPA" card at the top already
-                      says this. A second "Build your student profile" card here
-                      made four profile prompts on one screen, and still asked
-                      for SAT scores, which are optional. */}
-
-          {/* Quick Actions */}
-          <div className="bg-white rounded-2xl border border-slate-100 p-6 dash-card-hover">
-            <div className="flex items-center justify-between mb-6">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-lg bg-emerald-100 flex items-center justify-center">
-                  <svg className="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
-                </div>
-                <h3 className="text-lg font-bold font-display text-primary">Quick Actions</h3>
-              </div>
-            </div>
-            <div className="space-y-3">
-              <Link href="/dashboard/essays" className="flex items-center gap-4 p-4 rounded-xl bg-surface border border-slate-100 hover:border-accent/20 hover:bg-slate-50 hover:-translate-y-0.5 transition-all">
-                <div className="w-10 h-10 rounded-xl bg-accent/10 flex items-center justify-center flex-shrink-0">
-                  <svg className="w-5 h-5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                  </svg>
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold text-primary">Write an Essay</p>
-                  <p className="text-xs text-slate-500 mt-0.5">Start or continue your college essays</p>
-                </div>
-                <svg className="w-5 h-5 text-slate-300 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
-              </Link>
-              <Link href="/dashboard/progress" className="flex items-center gap-4 p-4 rounded-xl bg-surface border border-slate-100 hover:border-purple-200 hover:bg-slate-50 hover:-translate-y-0.5 transition-all">
-                <div className="w-10 h-10 rounded-xl bg-purple-100 flex items-center justify-center flex-shrink-0">
-                  <svg className="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-                  </svg>
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold text-primary">Track Applications</p>
-                  <p className="text-xs text-slate-500 mt-0.5">Manage deadlines & checklists</p>
-                </div>
-                <svg className="w-5 h-5 text-slate-300 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
-              </Link>
-              <Link href="/dashboard/pods" className="flex items-center gap-4 p-4 rounded-xl bg-surface border border-slate-100 hover:border-emerald-200 hover:bg-slate-50 hover:-translate-y-0.5 transition-all">
-                <div className="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center flex-shrink-0">
-                  <svg className="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-                  </svg>
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold text-primary">Study Pods</p>
-                  <p className="text-xs text-slate-500 mt-0.5">Collaborate with peers</p>
-                </div>
-                <svg className="w-5 h-5 text-slate-300 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
-              </Link>
-            </div>
-          </div>
-        </div>
-
+        {/* The score breakdown lives on My Profile and the shortcuts in the
+            sidebar; repeating both here made the overview a second menu. */}
         {/* Upcoming Deadlines */}
         <UpcomingDeadlines />
       </div>

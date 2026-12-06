@@ -2,6 +2,7 @@ import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/router';
 import { useEffect, useState, useMemo, useCallback, useRef } from 'react';
 import Head from 'next/head';
+import Link from 'next/link';
 import DashboardLayout from '../../components/DashboardLayout';
 import PageHeader from '../../components/PageHeader';
 import { useTheme } from '../../lib/themeContext';
@@ -1238,114 +1239,13 @@ export default function StudentProfile() {
           </div>
         </div>
 
-        {/* Connection Code Section */}
-        <ConnectionCodeSection />
+        {/* The connection code and connected people live in Settings; this
+            page used to repeat the whole block. One line points there. */}
+        <Link href="/dashboard/settings" className="flex items-center justify-between gap-3 rounded-2xl border border-slate-100 bg-white px-5 py-4 text-sm text-slate-600 hover:text-primary hover:bg-slate-50 transition-colors">
+          <span>Share your progress with a parent or tutor, or see who you&apos;re connected to.</span>
+          <span className="font-semibold text-accent whitespace-nowrap">Settings →</span>
+        </Link>
       </div>
     </DashboardLayout>
-  );
-}
-
-/* ──────────────────────── CONNECTION CODE ──────────────────────── */
-
-function ConnectionCodeSection() {
-  const [code, setCode] = useState('');
-  const [connections, setConnections] = useState<any[]>([]);
-  const [loaded, setLoaded] = useState(false);
-  const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    fetch('/api/connection-code')
-      .then(r => r.json())
-      .then(data => {
-        setCode(data.code || '');
-        setConnections(data.connectionsAsStudent || []);
-      })
-      .catch(() => {})
-      .finally(() => setLoaded(true));
-  }, []);
-
-  const handleCopy = () => {
-    navigator.clipboard.writeText(code).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    });
-  };
-
-  const handleRemove = async (id: string) => {
-    // Removing a parent or tutor was instant and unconfirmed, and the row
-    // disappeared even if the server refused.
-    const who = connections.find(c => c.id === id);
-    if (!window.confirm(`Remove ${who?.connectedName || 'this connection'}? They will no longer see your progress.`)) return;
-    const res = await fetch('/api/connection-code', {
-      method: 'DELETE',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ connectionId: id }),
-    }).catch(() => null);
-    if (!res || !res.ok) { window.alert('Could not remove the connection. Please try again.'); return; }
-    setConnections(prev => prev.filter(c => c.id !== id));
-  };
-
-  if (!loaded) return null;
-
-  return (
-    <div id="share" className="bg-white rounded-2xl border border-slate-100 p-5 scroll-mt-24">
-      <div className="flex items-center gap-3 mb-4">
-        <div className="w-10 h-10 rounded-xl bg-accent flex items-center justify-center">
-          <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
-          </svg>
-        </div>
-        <div>
-          <h3 className="text-lg font-bold text-primary">Your Connection Code</h3>
-          <p className="text-xs text-slate-400">Share with parents or tutors so they can track your progress</p>
-        </div>
-      </div>
-
-      <div className="flex items-center gap-3 mb-4">
-        <div className="flex-1 bg-slate-50 rounded-xl border border-slate-200 px-5 py-3 text-center">
-          <p className="text-xl font-mono font-bold text-primary tracking-[0.3em]">{code}</p>
-        </div>
-        <button
-          onClick={handleCopy}
-          className={`px-5 py-3 rounded-xl text-sm font-semibold transition-all ${
-            // Secondary style: "Evaluate My Profile" is this page's one primary action.
-            copied ? 'bg-emerald-50 text-emerald-600 border border-emerald-200' : 'bg-white text-accent border border-accent/30 hover:bg-accent/5'
-          }`}
-        >
-          {copied ? 'Copied!' : 'Copy'}
-        </button>
-      </div>
-
-      {connections.length > 0 && (
-        <div>
-          <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Connected Accounts</p>
-          <div className="space-y-2">
-            {connections.map((conn: any) => (
-              <div key={conn.id} className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
-                <div className="flex items-center gap-2">
-                  <div className={`w-8 h-8 rounded-full flex items-center justify-center text-white font-bold text-xs ${
-                    conn.role === 'parent' ? 'bg-teal-500' : 'bg-purple-500'
-                  }`}>
-                    {(conn.connectedName || 'U')[0].toUpperCase()}
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold text-primary">{conn.connectedName}</p>
-                    <p className="text-[10px] text-slate-400">{conn.role === 'parent' ? 'Parent' : 'Tutor'}</p>
-                  </div>
-                </div>
-                <button onClick={() => handleRemove(conn.id)} className="text-xs text-slate-400 hover:text-red-500">Remove</button>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      <div className="mt-4 p-3 bg-accent/5 rounded-xl border border-accent/10">
-        <p className="text-xs text-slate-500">
-          <span className="font-semibold">What they&apos;ll see:</span> Parents see your application progress, deadlines, and task completion.
-          Tutors see essay titles and scores. Neither can see your essay content or personal notes.
-        </p>
-      </div>
-    </div>
   );
 }
