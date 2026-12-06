@@ -103,7 +103,7 @@ A full pass over AdmitsOnly, run like a release cycle: automated discovery, code
 
 ## Needs the owner
 
-1. **Set `ADMIN_PASSWORD`** (12+ characters) in Vercel before deploying. Without it, the old published admin password stops working and there is no admin login.
+1. **Set `ADMIN_PASSWORD`** (10+ characters) in Vercel before deploying. Without it, the old published admin password stops working and there is no admin login.
 2. **Set `NEXTAUTH_SECRET`** (`openssl rand -base64 32`) and **`CRON_SECRET`** in Vercel if they aren't set already.
 3. **Review the new Privacy and Terms pages.** They describe what the code does, in plain language. Have them reviewed before relying on them legally.
 4. **Refunds and scholarships.** The old FAQ promised a two-week satisfaction guarantee and need-based scholarships. If those are real, they can be added back.

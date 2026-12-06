@@ -1,0 +1,452 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../node_modules/@fontsource-variable/geist/index.css">
+<link rel="stylesheet" href="../node_modules/@fontsource-variable/geist-mono/index.css">
+<style>
+/* "Keynote Night" — 1080×1920 @ 60fps.
+   ?v=match  profile score + college matching (heat landscape, orbits)
+   ?v=pods   Study Pods: universal rooms, chat, uploads, polls, focus
+   Dark stage, aurora light, particles and grain; Geist in two weights with
+   gradient-lit headlines; glass panels in 3D; canvas for data visuals.
+   Every frame is a pure function of t (render(t)). */
+:root {
+  --bg: #05060b; --fg: #f4f5fb; --muted: #9aa0b8; --glass: rgba(255,255,255,.06); --gline: rgba(255,255,255,.13);
+  --violet: #8b7bff; --azure: #4cc3ff; --mint: #3ee0a1; --pink: #ff6fa8; --amber: #ffb547;
+  --sans: "Geist Variable", system-ui, sans-serif; --mono: "Geist Mono Variable", ui-monospace, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--bg); }
+body { font-family: var(--sans); color: var(--fg); -webkit-font-smoothing: antialiased; }
+#stage { position: absolute; inset: 0; overflow: hidden; background: var(--bg); }
+.aur { position: absolute; border-radius: 50%; filter: blur(120px); }
+#fx { position: absolute; inset: 0; z-index: 1; }
+#ui { position: absolute; inset: 0; z-index: 2; perspective: 1700px; perspective-origin: 50% 45%; }
+#grain { position: absolute; inset: 0; z-index: 3; opacity: .07; mix-blend-mode: overlay; pointer-events: none; }
+.w { display: inline-block; will-change: transform, opacity, filter; }
+.hl { position: absolute; left: 80px; right: 80px; text-align: center; font-weight: 700; font-size: 128px; line-height: 1.0; letter-spacing: -0.05em; }
+.hl .lt { font-weight: 300; }
+.grad { background: linear-gradient(180deg, #ffffff 0%, #ffffff 35%, #c8c2ff 75%, #9fd8ff 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.sub { position: absolute; left: 110px; right: 110px; text-align: center; font: 400 42px/1.35 var(--sans); color: var(--muted); letter-spacing: -0.01em; }
+.eyebrow { position: absolute; left: 0; right: 0; text-align: center; font: 500 30px/1 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: #b9b3ff; }
+.glass { position: absolute; background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.035)); border: 1px solid var(--gline); border-radius: 36px; box-shadow: 0 30px 80px -30px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.12); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); overflow: hidden; }
+.shine { position: absolute; top: -50%; bottom: -50%; width: 220px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.16), transparent); transform: rotate(18deg); pointer-events: none; }
+.mono { font-family: var(--mono); }
+.lbl { font: 500 24px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.big { font: 600 72px/1 var(--sans); letter-spacing: -0.04em; }
+.chipk { display: inline-flex; align-items: center; gap: 10px; font: 600 26px/1 var(--sans); padding: 12px 18px; border-radius: 999px; background: rgba(255,255,255,.08); border: 1px solid var(--gline); white-space: nowrap; }
+.tag { position: absolute; transform: translate(-50%, -100%); padding: 14px 20px; border-radius: 18px; background: rgba(10,12,22,.72); border: 1px solid var(--gline); backdrop-filter: blur(14px); white-space: nowrap; text-align: left; }
+.tag b { display: block; font: 600 28px/1.1 var(--sans); letter-spacing: -0.02em; }
+.tag span { display: block; font: 500 22px/1.2 var(--mono); color: var(--muted); margin-top: 6px; }
+#end .logo { position: absolute; left: 0; right: 0; top: 760px; display: flex; justify-content: center; align-items: center; gap: 22px; font: 650 78px/1 var(--sans); letter-spacing: -0.04em; }
+#end .tile { width: 108px; height: 108px; border-radius: 30px; background: #fff; color: #05060b; display: grid; place-items: center; box-shadow: 0 0 80px rgba(139,123,255,.55); }
+#end .url { position: absolute; left: 50%; top: 1210px; transform: translateX(-50%); font: 500 40px/1 var(--mono); padding: 28px 44px; border-radius: 999px; background: rgba(255,255,255,.08); border: 1px solid var(--gline); white-space: nowrap; }
+/* pods */
+.room { position: absolute; display: flex; align-items: center; gap: 22px; padding: 30px 40px; border-radius: 999px; font: 650 56px/1 var(--sans); letter-spacing: -0.03em; white-space: nowrap; }
+.room i { font-style: normal; font-weight: 300; opacity: .7; }
+.msg { display: flex; gap: 18px; align-items: flex-start; margin-top: 26px; }
+.av { width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center; font: 650 26px var(--sans); color: #0b0b12; flex: none; }
+.bub { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.1); border-radius: 26px; padding: 18px 24px; font: 400 32px/1.35 var(--sans); max-width: 700px; }
+.bub b { display: block; font: 600 24px/1 var(--sans); color: #c9c4ff; margin-bottom: 8px; }
+.react { display: inline-flex; gap: 8px; align-items: center; margin-top: 10px; padding: 8px 14px; border-radius: 999px; background: rgba(139,123,255,.18); border: 1px solid rgba(139,123,255,.45); font: 600 26px/1 var(--sans); }
+.drift { position: absolute; padding: 18px 24px; border-radius: 24px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1); font: 400 30px/1.3 var(--sans); color: #d7d9e8; white-space: nowrap; }
+</style></head><body>
+<div id="stage">
+  <div class="aur" id="a1"></div><div class="aur" id="a2"></div><div class="aur" id="a3"></div>
+  <canvas id="fx" width="1080" height="1920"></canvas>
+  <div id="ui"></div>
+  <svg id="grain" width="1080" height="1920"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>
+</div>
+<script>
+const V = new URLSearchParams(location.search).get('v') || 'match';
+/* ─── helpers ─── */
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const P = (t, s, d) => clamp((t - s) / d);
+const E = {
+  outExpo: (x) => (x >= 1 ? 1 : 1 - Math.pow(2, -10 * x)), outCubic: (x) => 1 - Math.pow(1 - x, 3), inCubic: (x) => x * x * x,
+  inOutCubic: (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2), inOutSine: (x) => -(Math.cos(Math.PI * x) - 1) / 2,
+  outBack: (x) => { const c1 = 1.5, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); },
+  spring: (x) => (x >= 1 ? 1 : 1 - Math.exp(-7 * x) * Math.cos(11 * x)),
+};
+const lerp = (a, b, p) => a + (b - a) * p;
+const $ = (id) => document.getElementById(id);
+const S = (el, o) => { for (const k in o) el.style[k] = o[k]; };
+const blur = (b) => (b > 0.05 ? `blur(${b.toFixed(2)}px)` : 'none');
+const bump = (t, at, d = 0.35, amt = 0.16) => 1 + amt * Math.sin(Math.PI * clamp((t - at) / d));
+function rng(seed) { let x = seed; return () => { x = (x * 1664525 + 1013904223) % 4294967296; return x / 4294967296; }; }
+function split(el) {
+  const out = [];
+  el.childNodes.forEach((n) => {
+    const cls = n.nodeType === 1 ? n.className : '';
+    n.textContent.split(/(\s+)/).forEach((p) => out.push(/^\s+$/.test(p) || !p ? p : `<span class="w ${cls}">${p}</span>`));
+  });
+  el.innerHTML = out.join(''); el._w = [...el.querySelectorAll('.w')];
+}
+/* words: rise from depth and sharpen; leave by scaling up and blurring */
+function words(el, t, tin, tout, o = {}) {
+  const st = o.stagger ?? 0.07, d = o.dur ?? 1.0;
+  el._w.forEach((w, i) => {
+    const pi = E.outExpo(P(t, tin + i * st, d));
+    const po = tout == null ? 0 : E.inCubic(P(t, tout + i * 0.03, 0.45));
+    S(w, { opacity: (pi * (1 - po)).toFixed(3), transform: `translateY(${((1 - pi) * 40).toFixed(1)}px) scale(${(lerp(1.12, 1, pi) * lerp(1, 1.08, po)).toFixed(4)})`, filter: blur((1 - pi) * 22 + po * 18) });
+  });
+}
+function fade(el, t, tin, tout, o = {}) {
+  const pi = E.outExpo(P(t, tin, o.dur ?? 1.0)), po = tout == null ? 0 : E.inCubic(P(t, tout, o.odur ?? 0.5));
+  S(el, { opacity: (pi * (1 - po)).toFixed(3), transform: `${o.base || ''} translateY(${((1 - pi) * (o.dy ?? 60)).toFixed(1)}px) scale(${(lerp(o.s0 ?? 0.94, 1, pi) * lerp(1, o.s1 ?? 1.06, po)).toFixed(4)})`, filter: blur((1 - pi) * (o.blur ?? 20) + po * (o.oblur ?? 20)) });
+}
+function shine(el, t, at, dur = 1.1) { const s = el.querySelector('.shine'); if (!s) return; const p = E.inOutSine(P(t, at, dur)); s.style.left = `${lerp(-300, (el.offsetWidth || 900) + 100, p).toFixed(1)}px`; s.style.opacity = p > 0 && p < 1 ? '1' : '0'; }
+const ui = $('ui'), cv = $('fx'), cx = cv.getContext('2d');
+
+/* ─── aurora + particles (both videos) ─── */
+const R = rng(7), PARTS = Array.from({ length: 170 }, () => ({ x: R() * 1080, y: R() * 1920, z: 0.2 + R() * 0.8, s: R() * Math.PI * 2 }));
+function backdrop(t, pal) {
+  const blobs = [['a1', 760, 160, 120], ['a2', 820, 1500, 760], ['a3', 640, 540, 1260]];
+  blobs.forEach(([id, size, x0, y0], i) => S($(id), { width: `${size}px`, height: `${size}px`, background: pal[i], opacity: '0.55', transform: `translate(${(x0 - size / 2 + Math.sin(t * 0.25 + i * 2) * 140).toFixed(1)}px, ${(y0 - size / 2 + Math.cos(t * 0.21 + i) * 160).toFixed(1)}px)` }));
+  cx.clearRect(0, 0, 1080, 1920);
+  for (const p of PARTS) {
+    const y = (p.y - t * 18 * p.z + 1920 * 4) % 1920, x = p.x + Math.sin(t * 0.4 + p.s) * 14 * p.z;
+    const a = 0.12 + 0.4 * p.z * (0.6 + 0.4 * Math.sin(t * 1.3 + p.s));
+    cx.fillStyle = `rgba(220,225,255,${a.toFixed(3)})`;
+    cx.beginPath(); cx.arc(x, y, 0.6 + p.z * 1.8, 0, Math.PI * 2); cx.fill();
+  }
+}
+function endCard(t, t0, text, url = 'admitsonly.com') {
+  let e = $('end');
+  if (!e) {
+    e = document.createElement('div'); e.id = 'end';
+    e.innerHTML = `<div class="logo"><span class="tile"><svg width="62" height="62" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="3" width="13" height="18" rx="2.2"/><path d="M4 7.5h4M4 12h4M4 16.5h4"/><path d="M10.5 12.2l2.2 2.2 4-4.4"/></svg></span>AdmitsOnly</div>
+      <h1 class="hl" id="endH" style="top:930px;font-size:112px">${text}</h1><div class="url">${url}</div>`;
+    ui.appendChild(e); split($('endH'));
+  }
+  const lg = e.querySelector('.logo'), u = e.querySelector('.url');
+  const p = E.spring(P(t, t0, 1.0));
+  S(lg, { opacity: clamp(P(t, t0, 0.4)).toFixed(3), transform: `scale(${lerp(0.7, 1, p).toFixed(4)})`, filter: blur((1 - clamp(P(t, t0, 0.6))) * 16) });
+  words($('endH'), t, t0 + 0.35, null, { stagger: 0.08 });
+  fade(u, t, t0 + 1.2, null, { base: 'translateX(-50%)', dy: 30 });
+  e.style.display = t >= t0 - 0.05 ? 'block' : 'none';
+}
+
+/* ═════════ VIDEO A · profile score + matching ═════════ */
+const TIER = { safety: [62, 224, 161], match: [76, 195, 255], reach: [139, 123, 255] };
+const LAND = (() => { // a 9×9 field of colleges; fit falls off with distance from a "you" hotspot
+  const r = rng(42), cells = [];
+  for (let i = 0; i < 9; i++) for (let j = 0; j < 9; j++) {
+    const d = Math.hypot(i - 3.2, j - 4.6) / 6.4;
+    const fit = clamp(0.93 - d * 0.62 + (r() - 0.5) * 0.22, 0.18, 0.97);
+    cells.push({ i, j, fit, tier: fit > 0.78 ? 'safety' : fit > 0.56 ? 'match' : 'reach' });
+  }
+  return cells;
+})();
+const LABELS = [ // real schools from lib/schoolData; fits are illustrative
+  { i: 1, j: 5, n: 'University of Michigan', s: 'Fit 86 · Match' },
+  { i: 6, j: 2, n: 'Georgia Tech', s: 'Fit 81 · Match' },
+  { i: 8, j: 8, n: 'Stanford', s: 'Fit 52 · Reach' },
+];
+LABELS.forEach((l) => { const c = LAND.find((x) => x.i === l.i && x.j === l.j); c.fit = l.n.startsWith('Stan') ? 0.5 : l.n.startsWith('Univ') ? 0.74 : 0.7; c.tier = l.n.startsWith('Stan') ? 'reach' : 'match'; });
+
+function buildMatch() {
+  ui.innerHTML = `
+    <p class="eyebrow" id="eb1" style="top:610px">Profile score</p>
+    <h1 class="hl" id="h1" style="top:690px"><span>Your</span> <span>profile.</span> <span class="lt grad">Scored.</span></h1>
+    ${[['GPA', '3.92', 'Unweighted · 4.31 weighted', -330, 520, -14], ['SAT', '1480', 'Best score', 300, 640, 12], ['Activities', '6', 'Across 4 categories', -300, 1260, -10], ['Rigor', '7 AP', 'Honors and AP courses', 320, 1380, 14]].map(([k, v, s, x, y, r], i) => `
+      <div class="glass pc" id="pc${i}" style="left:${540 + x - 210}px;top:${y}px;width:420px;padding:30px 34px" data-r="${r}"><div class="shine"></div><p class="lbl">${k}</p><p class="big mono" style="margin-top:14px">${v}</p><p style="font:400 26px/1.3 var(--sans);color:var(--muted);margin-top:10px">${s}</p></div>`).join('')}
+    <div id="ringBox" style="position:absolute;left:0;right:0;top:640px;height:640px">
+      <div style="position:absolute;left:0;right:0;top:220px;text-align:center"><p class="mono" id="score" style="font-weight:300;font-size:176px;letter-spacing:-0.06em;line-height:1">0</p><p class="lbl" style="margin-top:10px;font-size:21px">Holistic score</p></div>
+    </div>
+    <div id="legend" style="position:absolute;left:120px;right:120px;top:1400px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px;text-align:center">
+      <div><p class="big mono" id="lg0" style="color:#3ee0a1">0</p><p class="lbl" style="margin-top:12px">GPA</p></div>
+      <div><p class="big mono" id="lg1" style="color:#4cc3ff">0</p><p class="lbl" style="margin-top:12px">Testing</p></div>
+      <div><p class="big mono" id="lg2" style="color:#8b7bff">0</p><p class="lbl" style="margin-top:12px">Activities</p></div>
+    </div>
+    <p class="sub" id="sub1" style="top:1590px">Plus breadth and depth across your activities.</p>
+    <h1 class="hl" id="h2" style="top:300px;font-size:112px"><span class="lt">Matched</span> <span class="lt">to</span> <span class="grad">170</span> <span class="grad">colleges.</span></h1>
+    <div class="tag" id="tg0"><b>University of Michigan</b><span>Fit 86 · Match</span></div>
+    <div class="tag" id="tg1"><b>Georgia Tech</b><span>Fit 81 · Match</span></div>
+    <div class="tag" id="tg2"><b>Stanford</b><span>Fit 52 · Reach</span></div>
+    <h1 class="hl" id="h3" style="top:280px;font-size:118px"><span style="color:#8b7bff">Reach.</span> <span style="color:#4cc3ff">Match.</span> <span style="color:#3ee0a1">Safety.</span></h1>
+    <p class="sub" id="sub3" style="top:550px">Every school, sorted around you.</p>
+    <div class="chipk" id="major" style="position:absolute;left:50%;top:1640px;font-size:32px;padding:18px 28px">Intended major · <b style="font-weight:650">Computer Science</b></div>
+    <h1 class="hl" id="h4" style="top:280px;font-size:112px"><span class="lt">Your</span> <span class="lt">major</span> <span class="grad">counts</span> <span class="grad">too.</span></h1>
+    <p class="sub" id="sub4" style="top:550px">Fit includes program strength.</p>`;
+  document.querySelectorAll('.hl, .sub').forEach(split);
+}
+
+/* the 3D heat landscape: isometric prisms, height = fit */
+function landscape(t, t0, tilt, alpha, focus) {
+  const W = 92, H = 52, ox = 540, oy = 860;
+  const cells = [...LAND].sort((a, b) => a.i + a.j - (b.i + b.j));
+  const pos = {};
+  for (const c of cells) {
+    const d = Math.hypot(c.i - 4, c.j - 4);
+    const rise = E.outBack(P(t, t0 + d * 0.16, 0.9));
+    const h = c.fit * 300 * rise * lerp(1, 0.25, tilt);
+    const x = ox + (c.i - c.j) * W / 2, y = oy + (c.i + c.j) * H / 2 * lerp(1, 0.7, tilt);
+    const [r, g, b] = TIER[c.tier];
+    const wave = 0.5 + 0.5 * Math.sin((c.i + c.j) * 0.7 - t * 3.2);
+    const lit = 0.55 + 0.45 * wave * clamp(P(t, t0 + 1.0, 0.8));
+    const dim = focus && !focus.includes(`${c.i},${c.j}`) ? 0.35 : 1;
+    const A = alpha * clamp(P(t, t0 + d * 0.16, 0.25)) * dim;
+    if (A <= 0.003) continue;
+    // faces
+    const top = [[x, y - h], [x + W / 2, y + H / 2 - h], [x, y + H - h], [x - W / 2, y + H / 2 - h]];
+    const poly = (pts, fill) => { cx.beginPath(); pts.forEach(([px, py], k) => (k ? cx.lineTo(px, py) : cx.moveTo(px, py))); cx.closePath(); cx.fillStyle = fill; cx.fill(); };
+    poly([[x - W / 2, y + H / 2 - h], [x, y + H - h], [x, y + H], [x - W / 2, y + H / 2]], `rgba(${r * 0.42 | 0},${g * 0.42 | 0},${b * 0.5 | 0},${A})`);
+    poly([[x + W / 2, y + H / 2 - h], [x, y + H - h], [x, y + H], [x + W / 2, y + H / 2]], `rgba(${r * 0.26 | 0},${g * 0.26 | 0},${b * 0.34 | 0},${A})`);
+    cx.save(); cx.shadowColor = `rgba(${r},${g},${b},${(0.8 * lit * A).toFixed(3)})`; cx.shadowBlur = 26 * lit;
+    poly(top, `rgba(${Math.min(255, r * lit + 40) | 0},${Math.min(255, g * lit + 40) | 0},${Math.min(255, b * lit + 50) | 0},${A})`);
+    cx.restore();
+    pos[`${c.i},${c.j}`] = [x, y - h];
+  }
+  return pos;
+}
+/* concentric orbits: Safety inside, Match, Reach outside */
+const ORB = (() => { const r = rng(9); return LAND.map((c, k) => ({ ...c, a: r() * Math.PI * 2, sp: 0.05 + r() * 0.07, k })); })();
+function orbits(t, t0, alpha, highlight, majorP) {
+  const cxp = 540, cyp = 1090, radii = { safety: 190, match: 320, reach: 440 };
+  ['safety', 'match', 'reach'].forEach((k, i) => {
+    const p = E.outExpo(P(t, t0 + i * 0.15, 1.0));
+    const [r, g, b] = TIER[k];
+    const hl = highlight === k ? 1 : highlight ? 0.35 : 0.7;
+    cx.save(); cx.strokeStyle = `rgba(${r},${g},${b},${(0.55 * p * alpha * hl).toFixed(3)})`; cx.lineWidth = 3; cx.shadowColor = `rgb(${r},${g},${b})`; cx.shadowBlur = 24 * hl;
+    cx.beginPath(); cx.arc(cxp, cyp, radii[k] * lerp(0.6, 1, p), 0, Math.PI * 2); cx.stroke(); cx.restore();
+  });
+  const dots = {};
+  for (const o of ORB) {
+    const p = E.outExpo(P(t, t0 + 0.4 + (o.k % 20) * 0.03, 1.1));
+    let rad = radii[o.tier];
+    const isGT = o.i === 6 && o.j === 2;
+    if (isGT) rad = lerp(radii.match, radii.safety + 40, E.inOutCubic(majorP));
+    const ang = o.a + t * o.sp;
+    const x = cxp + Math.cos(ang) * rad * p + (1 - p) * (o.i - 4) * 120, y = cyp + Math.sin(ang) * rad * p + (1 - p) * (o.j - 4) * 120 - (1 - p) * 300;
+    const [r, g, b] = TIER[isGT && majorP > 0.5 ? 'safety' : o.tier];
+    const hl = highlight ? (highlight === o.tier ? 1 : 0.3) : 1;
+    cx.save(); cx.fillStyle = `rgba(${r},${g},${b},${(alpha * p * hl).toFixed(3)})`; cx.shadowColor = `rgb(${r},${g},${b})`; cx.shadowBlur = 16;
+    cx.beginPath(); cx.arc(x, y, isGT ? 13 : 7 + (o.k % 3), 0, Math.PI * 2); cx.fill(); cx.restore();
+    if (isGT) dots.gt = [x, y];
+  }
+  // "you" at the centre
+  const yp = E.spring(P(t, t0 + 0.2, 1.0));
+  cx.save(); cx.fillStyle = `rgba(255,255,255,${alpha.toFixed(3)})`; cx.shadowColor = '#fff'; cx.shadowBlur = 40;
+  cx.beginPath(); cx.arc(cxp, cyp, 22 * yp, 0, Math.PI * 2); cx.fill(); cx.restore();
+  cx.fillStyle = `rgba(244,245,251,${(alpha * yp).toFixed(3)})`; cx.font = '600 30px "Geist Mono Variable"'; cx.textAlign = 'center'; cx.fillText('YOU', cxp, cyp + 64);
+  return dots;
+}
+/* activity rings (Apple Watch style) */
+function rings(t, t0, alpha, vals) {
+  const cxp = 540, cyp = 960, cols = [[62, 224, 161], [76, 195, 255], [139, 123, 255]];
+  vals.forEach((v, i) => {
+    const r = 334 - i * 66, [cr, cg, cb] = cols[i];
+    const p = E.outExpo(P(t, t0 + 0.2 + i * 0.18, 1.6)) * v;
+    cx.save(); cx.lineCap = 'round'; cx.lineWidth = 44;
+    cx.strokeStyle = `rgba(${cr},${cg},${cb},${(0.16 * alpha).toFixed(3)})`; cx.beginPath(); cx.arc(cxp, cyp, r, 0, Math.PI * 2); cx.stroke();
+    cx.strokeStyle = `rgba(${cr},${cg},${cb},${alpha.toFixed(3)})`; cx.shadowColor = `rgb(${cr},${cg},${cb})`; cx.shadowBlur = 30;
+    if (p > 0.001) { cx.beginPath(); cx.arc(cxp, cyp, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p); cx.stroke(); }
+    cx.restore();
+  });
+}
+
+function renderMatch(t) {
+  backdrop(t, ['radial-gradient(circle, rgba(139,123,255,.75), rgba(139,123,255,0) 70%)', 'radial-gradient(circle, rgba(76,195,255,.55), rgba(76,195,255,0) 70%)', 'radial-gradient(circle, rgba(62,224,161,.35), rgba(62,224,161,0) 70%)']);
+  // 1 · title
+  fade($('eb1'), t, 0.2, 2.9, { dy: 20, blur: 10 });
+  words($('h1'), t, 0.35, 2.95, { stagger: 0.12 });
+  // light converging into a point (title backdrop)
+  const conv = E.inOutCubic(P(t, 0.0, 2.8));
+  if (t < 3.6) {
+    for (let k = 0; k < 60; k++) {
+      const a = (k / 60) * Math.PI * 2 + t * 0.3, d = lerp(900, 40, conv) * (0.6 + 0.4 * Math.sin(k * 1.7));
+      const x = 540 + Math.cos(a) * d, y = 1100 + Math.sin(a) * d * 0.5;
+      cx.fillStyle = `rgba(200,195,255,${(0.6 * clamp(P(t, 0.2, 0.6)) * (1 - P(t, 3.0, 0.5))).toFixed(3)})`;
+      cx.beginPath(); cx.arc(x, y, 3, 0, Math.PI * 2); cx.fill();
+    }
+  }
+  // 2 · profile cards fly in from depth, then stream into the score
+  const into = E.inOutCubic(P(t, 6.6, 1.2));
+  [0, 1, 2, 3].forEach((i) => {
+    const el = $('pc' + i), r = +el.dataset.r;
+    const p = E.outExpo(P(t, 3.3 + i * 0.25, 1.3));
+    const z = lerp(-1400, 0, p) - into * 600;
+    const op = clamp(P(t, 3.3 + i * 0.25, 0.4)) * (1 - into);
+    S(el, { opacity: op.toFixed(3), transform: `translateZ(${z.toFixed(1)}px) rotateY(${(r * (1 - p * 0.6)).toFixed(2)}deg) rotateX(${(6 * Math.sin(t * 0.8 + i)).toFixed(2)}deg)`, filter: blur((1 - p) * 10 + into * 14) });
+    shine(el, t, 4.3 + i * 0.3, 1.2);
+    // light trail toward the centre while merging
+    if (into > 0 && into < 1) {
+      const b = el.getBoundingClientRect(), sx = b.left + b.width / 2, sy = b.top + b.height / 2;
+      const g = cx.createLinearGradient(sx, sy, 540, 960);
+      g.addColorStop(0, 'rgba(200,195,255,0)'); g.addColorStop(1, `rgba(200,195,255,${(0.8 * Math.sin(Math.PI * into)).toFixed(3)})`);
+      cx.strokeStyle = g; cx.lineWidth = 4; cx.beginPath(); cx.moveTo(sx, sy); cx.lineTo(lerp(sx, 540, into), lerp(sy, 960, into)); cx.stroke();
+    }
+  });
+  // 3 · rings + score
+  const rIn = clamp(P(t, 7.4, 0.5)), rOut = E.inCubic(P(t, 12.4, 0.6));
+  const rA = rIn * (1 - rOut);
+  if (rA > 0) rings(t, 7.4, rA, [0.94, 0.9, 0.71]);
+  const sc = $('score');
+  sc.textContent = Math.round(82 * E.outExpo(P(t, 7.6, 2.0)));
+  fade($('ringBox'), t, 7.5, 12.4, { dy: 0, s0: 0.8, s1: 1.15 });
+  [[94, 0], [90, 1], [71, 2]].forEach(([v, i]) => { $('lg' + i).textContent = Math.round(v * E.outExpo(P(t, 7.8 + i * 0.18, 1.6))); });
+  fade($('legend'), t, 8.2, 12.4, { dy: 40 });
+  words($('sub1'), t, 9.4, 12.3, { stagger: 0.04 });
+  // 4 · the heat landscape
+  const lIn = clamp(P(t, 12.9, 0.4)), lOut = E.inCubic(P(t, 19.6, 0.6));
+  let pos = {};
+  if (t > 12.8 && t < 20.4) pos = landscape(t, 13.0, E.inOutCubic(P(t, 19.2, 1.0)), lIn * (1 - lOut), t > 16.2 ? ['1,5', '6,2', '8,8'] : null);
+  words($('h2'), t, 13.1, 19.4, { stagger: 0.09 });
+  LABELS.forEach((l, k) => {
+    const el = $('tg' + k), p = pos[`${l.i},${l.j}`];
+    if (!p) { el.style.opacity = '0'; return; }
+    const pi = E.outBack(P(t, 16.3 + k * 0.35, 0.6)), po = P(t, 19.2, 0.4);
+    S(el, { left: `${p[0].toFixed(1)}px`, top: `${(p[1] - 34).toFixed(1)}px`, opacity: (clamp(pi) * (1 - po)).toFixed(3), transform: `translate(-50%,-100%) scale(${lerp(0.7, 1, pi).toFixed(3)})` });
+    if (pi > 0 && po < 1) { cx.strokeStyle = `rgba(255,255,255,${(0.6 * clamp(pi) * (1 - po)).toFixed(3)})`; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(p[0], p[1] - 8); cx.lineTo(p[0], p[1] - 34); cx.stroke(); }
+  });
+  // 5 · orbits
+  const oIn = clamp(P(t, 19.8, 0.5)), oOut = E.inCubic(P(t, 27.4, 0.6));
+  const hlTier = t > 20.6 && t < 22.9 ? (t < 21.35 ? 'reach' : t < 22.1 ? 'match' : 'safety') : null;
+  const majorP = P(t, 24.9, 1.4);
+  let dots = {};
+  if (t > 19.7 && t < 28.2) dots = orbits(t, 19.9, oIn * (1 - oOut), hlTier, majorP);
+  words($('h3'), t, 20.5, 23.6, { stagger: 0.75, dur: 0.7 });
+  words($('sub3'), t, 22.6, 23.6, { stagger: 0.04 });
+  // 6 · your major
+  words($('h4'), t, 23.9, 27.3, { stagger: 0.09 });
+  words($('sub4'), t, 24.5, 27.3, { stagger: 0.04 });
+  fade($('major'), t, 24.2, 27.3, { base: 'translateX(-50%)', dy: 40 });
+  if (dots.gt && majorP > 0.6) {
+    const a = clamp((majorP - 0.6) / 0.3) * (1 - oOut);
+    cx.fillStyle = `rgba(244,245,251,${a.toFixed(3)})`; cx.font = '600 28px "Geist Variable"'; cx.textAlign = 'center';
+    cx.fillText('Georgia Tech', dots.gt[0], dots.gt[1] - 30);
+    cx.fillStyle = `rgba(62,224,161,${a.toFixed(3)})`; cx.font = '500 22px "Geist Mono Variable"'; cx.fillText('TOP CS PROGRAM', dots.gt[0], dots.gt[1] + 44);
+  }
+  endCard(t, 28.0, '<span class="lt">Find where</span> <span class="grad">you fit.</span>');
+}
+
+/* ═════════ VIDEO B · Study Pods ═════════ */
+function buildPods() {
+  ui.innerHTML = `
+    <div id="hash" style="position:absolute;left:0;right:0;top:420px;text-align:center;font:700 760px/1 var(--sans);letter-spacing:-0.06em" class="grad">#</div>
+    <p class="eyebrow" id="eb" style="top:1240px">Study Pods</p>
+    <h1 class="hl" id="h1" style="top:1300px;font-size:112px"><span class="lt">Your</span> <span class="lt">people.</span> <span class="grad">Your</span> <span class="grad">pace.</span></h1>
+    <div id="drifts"></div>
+    <div class="room glass" id="r1" style="left:50%;top:760px;border-radius:999px"><span class="grad">#</span>CollegeEssays</div>
+    <div class="room glass" id="r2" style="left:50%;top:960px;border-radius:999px"><span class="grad">#</span>CollegeDecisions</div>
+    <h1 class="hl" id="h2" style="top:300px;font-size:108px"><span class="lt">Rooms</span> <span class="lt">for</span> <span class="grad">every</span> <span class="grad">student.</span></h1>
+    <p class="sub" id="sub2" style="top:1180px">Swap drafts, share decisions, and get a second pair of eyes.</p>
+    <div class="glass" id="chat" style="left:90px;right:90px;top:560px;height:860px;padding:40px 44px"><div class="shine"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between"><span style="font:650 40px/1 var(--sans);letter-spacing:-0.02em"><span class="grad">#</span> CollegeEssays</span><span class="lbl" id="online" style="color:#3ee0a1">● Live</span></div>
+      <div id="msgs" style="margin-top:14px"></div>
+    </div>
+    <h1 class="hl" id="h3" style="top:300px;font-size:108px"><span class="lt">Talk</span> <span class="lt">it</span> <span class="grad">through.</span></h1>
+    <h1 class="hl" id="h4" style="top:300px;font-size:108px"><span class="lt">Share</span> <span class="lt">a</span> <span class="grad">draft.</span></h1>
+    <div class="glass" id="file" style="left:50%;top:700px;width:640px;padding:34px 38px;display:flex;gap:26px;align-items:center">
+      <div style="width:110px;height:136px;border-radius:18px;background:linear-gradient(160deg,#ff6f6f,#c2185b);display:grid;place-items:center;font:700 30px var(--mono);color:#fff;flex:none">PDF</div>
+      <div style="flex:1;min-width:0"><p style="font:600 34px/1.2 var(--sans);letter-spacing:-0.02em">Why-Michigan-draft.pdf</p><p class="mono" id="fsize" style="font-size:24px;color:var(--muted);margin-top:10px">412 KB</p>
+        <div style="height:12px;border-radius:6px;background:rgba(255,255,255,.1);margin-top:18px;overflow:hidden"><i id="fbar" style="display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#8b7bff,#4cc3ff)"></i></div></div>
+    </div>
+    <div id="comments"></div>
+    <h1 class="hl" id="h5" style="top:300px;font-size:108px"><span class="lt">Ask</span> <span class="lt">the</span> <span class="grad">room.</span></h1>
+    <div class="glass" id="poll" style="left:90px;right:90px;top:620px;padding:44px 48px"><div class="shine"></div>
+      <p class="lbl">Poll · #CollegeEssays</p><p style="font:600 48px/1.2 var(--sans);letter-spacing:-0.03em;margin-top:18px">Which opening line is stronger?</p>
+      ${[['A', '"The smell of solder still reminds me of…"', 64], ['B', '"I have always loved building things."', 36]].map(([k, q, v], i) => `
+        <div style="margin-top:34px"><div style="display:flex;justify-content:space-between;font:500 32px/1.3 var(--sans)"><span><b class="mono" style="color:#c9c4ff">${k}</b>&nbsp; ${q}</span><span class="mono" id="pv${i}">0%</span></div>
+        <div style="height:18px;border-radius:9px;background:rgba(255,255,255,.08);margin-top:14px;overflow:hidden"><i id="pb${i}" data-v="${v}" style="display:block;height:100%;width:0;border-radius:9px;background:${i ? 'rgba(255,255,255,.35)' : 'linear-gradient(90deg,#8b7bff,#4cc3ff)'}"></i></div></div>`).join('')}
+      <p class="mono" id="votes" style="font-size:24px;color:var(--muted);margin-top:30px">0 votes</p>
+    </div>
+    <h1 class="hl" id="h6" style="top:300px;font-size:108px"><span class="lt">Focus,</span> <span class="grad">together.</span></h1>
+    <div id="focus" style="position:absolute;left:0;right:0;top:640px;height:760px">
+      <p class="mono" id="timer" style="position:absolute;left:0;right:0;top:250px;text-align:center;font-weight:300;font-size:180px;letter-spacing:-0.05em">25:00</p>
+      <p class="lbl" style="position:absolute;left:0;right:0;top:450px;text-align:center">Focus session</p>
+    </div>
+    <div id="avs" style="position:absolute;left:0;right:0;top:1420px;display:flex;justify-content:center;gap:-10px"></div>
+    <div class="chipk" id="streak" style="position:absolute;left:50%;top:1530px;font-size:34px;padding:18px 28px">🔥 12-day streak</div>`;
+  // drifting messages in depth
+  // drifting messages stay in the margins, behind and away from the text
+  const lines = [['Anyone else stuck on Why Michigan?', 40, 600], ['Got into Georgia Tech EA!! 🎉', 560, 640], ['Can someone read my opener?', 30, 1420], ['UC PIQ #4: challenge or opportunity?', 480, 1460], ['Deferred, still hopeful 🤞', 60, 1650], ['Cut my essay to 650 finally', 560, 1690]];
+  $('drifts').innerHTML = lines.map(([l, x, y], k) => `<div class="drift" id="d${k}" data-x="${x}" data-y="${y}" data-z="${-250 - (k % 3) * 220}">${l}</div>`).join('');
+  document.querySelectorAll('.hl, .sub').forEach(split);
+}
+const MSGS = [
+  { n: 'Maya R.', c: '#ffc9dc', at: 9.0, t: 'Anyone else stuck on the "Why Michigan?" prompt?' },
+  { n: 'Jordan T.', c: '#b9f0cb', at: 10.1, t: 'Start with one class you would actually take. Then say why.', react: ['🔥', 11.2, 3] },
+  { n: 'Priya S.', c: '#ffe08a', at: 12.0, t: 'Same! Posting my draft in a sec', thread: 12.9 },
+];
+function renderPods(t) {
+  backdrop(t, ['radial-gradient(circle, rgba(139,123,255,.75), rgba(139,123,255,0) 70%)', 'radial-gradient(circle, rgba(255,111,168,.5), rgba(255,111,168,0) 70%)', 'radial-gradient(circle, rgba(76,195,255,.35), rgba(76,195,255,0) 70%)']);
+  // 1 · the hash
+  const hp = E.outExpo(P(t, 0.1, 1.6)), ho = E.inCubic(P(t, 2.9, 0.6));
+  S($('hash'), { opacity: (clamp(P(t, 0.1, 0.5)) * (1 - ho)).toFixed(3), transform: `translateZ(${lerp(-900, 0, hp) + ho * 700}px) rotateY(${(lerp(-35, 0, hp) + Math.sin(t * 0.7) * 6).toFixed(2)}deg) rotateX(${(lerp(20, 0, hp)).toFixed(2)}deg)`, filter: blur((1 - hp) * 20 + ho * 24) });
+  fade($('eb'), t, 0.5, 2.9, { dy: 20, blur: 10 });
+  words($('h1'), t, 0.8, 2.95, { stagger: 0.1 });
+  // 2 · rooms + drifting messages
+  const dIn = clamp(P(t, 3.1, 0.6)), dOut = E.inCubic(P(t, 7.6, 0.6));
+  document.querySelectorAll('.drift').forEach((d, k) => {
+    const x = +d.dataset.x, y = +d.dataset.y, z = +d.dataset.z;
+    const zz = z + (t - 3) * 60;
+    const a = dIn * (1 - dOut) * clamp(1 - Math.abs(zz) / 1300) * 0.5;
+    S(d, { opacity: a.toFixed(3), transform: `translate3d(${x}px, ${(y - (t - 3) * 30).toFixed(1)}px, ${zz.toFixed(1)}px)`, filter: blur(Math.abs(zz) / 120) });
+  });
+  [['r1', 3.4, -6], ['r2', 3.75, 6]].forEach(([id, at, rot], i) => {
+    const el = $(id), p = E.outExpo(P(t, at, 1.2)), po = E.inCubic(P(t, 7.5, 0.6));
+    S(el, { opacity: (clamp(P(t, at, 0.4)) * (1 - po)).toFixed(3), transform: `translateX(-50%) translateZ(${(lerp(-800, 0, p) - po * 500).toFixed(1)}px) rotateY(${(rot * (1 - p) + Math.sin(t * 0.9 + i) * 5).toFixed(2)}deg) rotateX(${(Math.cos(t * 0.8 + i) * 4).toFixed(2)}deg)`, filter: blur((1 - p) * 16 + po * 16) });
+  });
+  words($('h2'), t, 3.3, 7.5, { stagger: 0.09 });
+  words($('sub2'), t, 4.6, 7.5, { stagger: 0.035 });
+  // 3 · chat
+  const chat = $('chat');
+  const cIn = E.outExpo(P(t, 8.0, 1.2)), cOut = E.inCubic(P(t, 14.3, 0.6));
+  S(chat, { opacity: (clamp(P(t, 8.0, 0.4)) * (1 - cOut)).toFixed(3), transform: `translateZ(${(lerp(-900, 0, cIn) - cOut * 400).toFixed(1)}px) rotateX(${(lerp(18, 4, cIn) + Math.sin(t * 0.6) * 1.5).toFixed(2)}deg) rotateY(${(lerp(-14, -3, cIn) + Math.cos(t * 0.5) * 2).toFixed(2)}deg)`, filter: blur((1 - cIn) * 16 + cOut * 16) });
+  shine(chat, t, 9.2, 1.4);
+  words($('h3'), t, 8.2, 14.2, { stagger: 0.1 });
+  let html = '';
+  for (const m of MSGS) {
+    if (t < m.at) break;
+    const p = E.outBack(P(t, m.at, 0.6));
+    let extra = '';
+    if (m.react && t >= m.react[1]) { const n = Math.min(m.react[2], 1 + Math.floor((t - m.react[1]) / 0.35)); extra += `<span class="react" style="transform:scale(${bump(t, m.react[1], 0.4, 0.3).toFixed(3)})">${m.react[0]} <span class="mono">${n}</span></span>`; }
+    if (m.thread && t >= m.thread) extra += `<span class="react" style="background:rgba(76,195,255,.15);border-color:rgba(76,195,255,.45);margin-left:10px">↳ <span class="mono">${Math.min(3, 1 + Math.floor((t - m.thread) / 0.4))}</span> replies</span>`;
+    html += `<div class="msg" style="opacity:${clamp(P(t, m.at, 0.25)).toFixed(3)};transform:translateY(${((1 - p) * 30).toFixed(1)}px) scale(${lerp(0.92, 1, p).toFixed(3)});transform-origin:0 50%"><span class="av" style="background:${m.c}">${m.n[0]}</span><div><div class="bub"><b>${m.n}</b>${m.t}</div>${extra}</div></div>`;
+  }
+  if (t > 13.2 && t < 14.4) html += `<div class="msg"><span class="av" style="background:#b9d4ff">L</span><div class="bub" style="padding:22px 28px">${[0, 1, 2].map((k) => `<span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:#c9c4ff;margin:0 4px;opacity:${(0.3 + 0.7 * Math.max(0, Math.sin(t * 8 - k * 0.8))).toFixed(2)}"></span>`).join('')}</div></div>`;
+  if ($('msgs')._h !== html) { $('msgs').innerHTML = html; $('msgs')._h = html; }
+  // 4 · upload a draft
+  words($('h4'), t, 14.6, 19.3, { stagger: 0.1 });
+  const f = $('file'), fd = E.outCubic(P(t, 14.8, 0.9)), fo = E.inCubic(P(t, 19.2, 0.5));
+  S(f, { opacity: (clamp(P(t, 14.8, 0.3)) * (1 - fo)).toFixed(3), transform: `translateX(-50%) translateY(${lerp(-500, 0, fd).toFixed(1)}px) rotate(${lerp(-12, 0, E.outBack(P(t, 14.8, 1.1))).toFixed(2)}deg) scale(${bump(t, 15.7, 0.4, 0.05).toFixed(3)})`, filter: blur(fo * 16) });
+  const up = E.inOutCubic(P(t, 15.8, 1.3));
+  $('fbar').style.width = `${(up * 100).toFixed(1)}%`;
+  $('fsize').textContent = up < 1 ? `Uploading · ${Math.round(up * 100)}%` : '412 KB · Shared to #CollegeEssays';
+  const cm = [['Jordan T.', 'Love the first line.', 17.2, -1], ['Maya R.', 'Paragraph 2 could be one sentence?', 17.7, 1], ['Priya S.', 'Name the class you would take!', 18.2, -1]];
+  $('comments').innerHTML = cm.map(([n, txt, at, side], k) => { const p = E.outBack(P(t, at, 0.6)), o = 1 - P(t, 19.2, 0.4); return `<div class="glass" style="left:${side < 0 ? 90 : 340}px;top:${1010 + k * 170}px;padding:22px 28px;border-radius:26px;opacity:${(clamp(P(t, at, 0.25)) * o).toFixed(3)};transform:translateY(${((1 - p) * 40).toFixed(1)}px) scale(${lerp(0.9, 1, p).toFixed(3)})"><p style="font:600 24px/1 var(--sans);color:#c9c4ff">${n} · comment</p><p style="font:400 32px/1.3 var(--sans);margin-top:10px">${txt}</p></div>`; }).join('');
+  // 5 · poll
+  words($('h5'), t, 19.6, 23.4, { stagger: 0.1 });
+  fade($('poll'), t, 19.8, 23.3, { dy: 80 });
+  shine($('poll'), t, 20.6, 1.3);
+  [0, 1].forEach((i) => { const b = $('pb' + i), v = +b.dataset.v, p = E.outExpo(P(t, 20.6 + i * 0.15, 1.6)); b.style.width = `${(v * p).toFixed(1)}%`; $('pv' + i).textContent = `${Math.round(v * p)}%`; });
+  $('votes').textContent = `${Math.round(42 * E.outExpo(P(t, 20.6, 1.6)))} votes`;
+  // 6 · focus
+  words($('h6'), t, 23.7, 27.3, { stagger: 0.1 });
+  const fIn = clamp(P(t, 23.8, 0.6)), fOut = E.inCubic(P(t, 27.2, 0.5));
+  fade($('focus'), t, 23.8, 27.2, { dy: 0, s0: 0.85 });
+  if (fIn * (1 - fOut) > 0) {
+    const prog = E.inOutCubic(P(t, 24.2, 2.6)) * 0.35;
+    cx.save(); cx.lineCap = 'round'; cx.lineWidth = 34;
+    cx.strokeStyle = `rgba(255,255,255,${(0.1 * fIn * (1 - fOut)).toFixed(3)})`; cx.beginPath(); cx.arc(540, 960, 300, 0, Math.PI * 2); cx.stroke();
+    const g = cx.createLinearGradient(240, 660, 840, 1260); g.addColorStop(0, '#ff6fa8'); g.addColorStop(1, '#8b7bff');
+    cx.strokeStyle = g; cx.globalAlpha = fIn * (1 - fOut); cx.shadowColor = '#b06bff'; cx.shadowBlur = 36;
+    cx.beginPath(); cx.arc(540, 960, 300, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - prog)); cx.stroke(); cx.restore();
+    const secs = Math.round(25 * 60 * (1 - prog));
+    $('timer').textContent = `${String(Math.floor(secs / 60)).padStart(2, '0')}:${String(secs % 60).padStart(2, '0')}`;
+  }
+  const avs = $('avs');
+  if (!avs._b) { avs.innerHTML = ['#ffc9dc', '#b9f0cb', '#ffe08a', '#b9d4ff'].map((c, k) => `<span class="av" style="background:${c};width:84px;height:84px;font-size:32px;border:4px solid #05060b;margin-left:${k ? -18 : 0}px">${'MJPL'[k]}</span>`).join('') + '<span class="lbl" style="align-self:center;margin-left:22px">4 studying now</span>'; avs._b = 1; }
+  fade(avs, t, 24.4, 27.2, { dy: 30 });
+  fade($('streak'), t, 25.2, 27.2, { base: 'translateX(-50%)', dy: 30, s0: 0.7 });
+  endCard(t, 27.6, '<span class="lt">Study</span> <span class="grad">together.</span>');
+}
+
+/* ─── wiring ─── */
+if (V === 'match') buildMatch(); else buildPods();
+window.DURATION = V === 'match' ? 31.0 : 30.5;
+window.render = (t) => (V === 'match' ? renderMatch(t) : renderPods(t));
+window.ready = document.fonts.ready.then(() => { window.render(0); return true; });
+</script>
+</body></html>

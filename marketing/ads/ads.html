@@ -1,0 +1,271 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../node_modules/@fontsource-variable/inter/index.css">
+<link rel="stylesheet" href="../node_modules/@fontsource-variable/inter-tight/index.css">
+<link rel="stylesheet" href="../node_modules/@fontsource/instrument-serif/400-italic.css">
+<link rel="stylesheet" href="../node_modules/@fontsource/instrument-serif/400.css">
+<link rel="stylesheet" href="../../node_modules/@fontsource-variable/literata/index.css">
+<style>
+/* Ten 1080×1080 ads. One system: a tight modern sans, one italic serif
+   word for emphasis, a quiet grey second line, soft colour fields and
+   product UI with real depth. Colour belongs to the product (checks,
+   scores, status), never to the headline. */
+:root {
+  --ink: #0c0c10; --ink2: #5f5f6b; --ink3: #9b9ba6; --line: rgba(12,12,16,.08);
+  --green: #16a34a; --green-bg: #e7f6ec; --amber: #d97706; --amber-bg: #fdf1e1; --blue: #3b5bdb; --blue-bg: #e8edfd; --red: #dc2626; --red-bg: #fde8e8;
+  --display: "Inter Tight Variable", "Inter Variable", system-ui, sans-serif;
+  --text: "Inter Variable", system-ui, sans-serif;
+  --italic: "Instrument Serif", Georgia, serif;
+  --serif: "Literata Variable", Georgia, serif;
+  --shadow: 0 1px 2px rgba(16,24,40,.05), 0 2px 6px rgba(16,24,40,.04), 0 32px 64px -24px rgba(16,24,40,.28);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #777; padding: 40px; display: grid; gap: 40px; font-family: var(--text); color: var(--ink); -webkit-font-smoothing: antialiased; }
+.ad { width: 1080px; height: 1080px; position: relative; overflow: hidden; padding: 84px 88px; display: flex; flex-direction: column; }
+
+.pill { align-self: flex-start; display: inline-flex; align-items: center; gap: 12px; font: 600 23px/1 var(--text); letter-spacing: .005em; padding: 14px 20px; border-radius: 999px; background: rgba(255,255,255,.72); border: 1px solid var(--line); color: #33333c; }
+.pill i { width: 10px; height: 10px; border-radius: 50%; background: var(--green); }
+h1 { font: 640 88px/1.02 var(--display); letter-spacing: -0.038em; margin-top: 34px; text-wrap: balance; }
+h1 em { font: italic 400 1.12em/0.9 var(--italic); letter-spacing: -0.012em; }
+.sub { font: 450 33px/1.36 var(--text); color: var(--ink2); margin-top: 24px; max-width: 830px; letter-spacing: -0.006em; text-wrap: pretty; }
+
+/* footer, identical everywhere */
+.foot { position: absolute; left: 88px; right: 88px; bottom: 72px; display: flex; align-items: center; justify-content: space-between; }
+.brand { display: flex; align-items: center; gap: 14px; font: 650 31px/1 var(--display); letter-spacing: -0.02em; }
+.tile { width: 46px; height: 46px; border-radius: 13px; background: var(--ink); color: #fff; display: grid; place-items: center; }
+.cta { display: inline-flex; align-items: center; gap: 12px; font: 600 25px/1 var(--text); background: var(--ink); color: #fff; padding: 18px 24px 18px 28px; border-radius: 999px; }
+.cta svg { opacity: .8; }
+.dark { color: #f4f4f6; }
+.dark .sub { color: #a4a4b2; }
+.dark .pill { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.12); color: #d9d9e2; }
+.dark .tile { background: #fff; color: var(--ink); }
+.dark .cta { background: #fff; color: var(--ink); }
+
+/* product surfaces */
+.card { background: #fff; border-radius: 30px; border: 1px solid var(--line); box-shadow: var(--shadow); }
+.ok { width: 34px; height: 34px; border-radius: 50%; background: var(--green); display: grid; place-items: center; flex: none; }
+.todo { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--amber); flex: none; }
+.tag { font: 600 21px/1 var(--text); padding: 9px 14px; border-radius: 999px; }
+
+/* 1 · score card, lavender */
+#ad1 { background: radial-gradient(900px 700px at 15% 0%, #e9e6ff 0%, rgba(233,230,255,0) 60%), radial-gradient(700px 600px at 100% 100%, #ffe9f1 0%, rgba(255,233,241,0) 60%), #f8f7fc; }
+#ad1 .card { margin-top: 44px; width: 780px; padding: 36px 42px 40px; }
+#ad1 .ctx { font: 600 21px/1 var(--text); color: var(--ink2); }
+#ad1 .score { display: flex; align-items: center; gap: 18px; margin: 16px 0 6px; }
+#ad1 .score b { font: 650 86px/1 var(--display); letter-spacing: -0.04em; }
+.metric { display: grid; grid-template-columns: 1fr auto; row-gap: 10px; margin-top: 18px; font: 550 23px/1 var(--text); }
+.metric span:last-child { font-weight: 650; font-variant-numeric: tabular-nums; }
+.metric .bar { grid-column: 1 / -1; height: 10px; border-radius: 6px; background: #eeeef3; overflow: hidden; }
+.metric .bar i { display: block; height: 100%; border-radius: 6px; }
+
+/* 2 · prompt checklist, sand */
+#ad2 { background: radial-gradient(800px 700px at 100% 0%, #fff7ea 0%, rgba(255,247,234,0) 70%), #f3eee5; }
+#ad2 .card { margin-top: 46px; padding: 34px 38px; }
+#ad2 .q { font: 400 24px/1.4 var(--serif); color: var(--ink2); padding-bottom: 22px; border-bottom: 1px solid var(--line); }
+#ad2 .row { display: flex; align-items: center; gap: 18px; font: 560 29px/1.2 var(--text); margin-top: 20px; }
+#ad2 .row small { display: block; font: 450 22px/1.3 var(--text); color: var(--ink2); margin-top: 4px; }
+
+/* 3 · 350, white */
+#ad3 { background: #ffffff; }
+#ad3 .num { font: 220 340px/.8 var(--display); letter-spacing: -0.075em; margin-top: 56px; margin-left: -14px; }
+#ad3 .meter { margin-top: 30px; display: flex; align-items: center; gap: 22px; font: 550 24px/1 var(--text); color: var(--ink2); }
+#ad3 .meter .track { flex: 1; height: 12px; border-radius: 6px; background: #f0f0f3; overflow: hidden; }
+#ad3 .meter .track i { display: block; width: 97.7%; height: 100%; background: var(--green); border-radius: 6px; }
+#ad3 h1 { margin-top: 40px; font-size: 76px; }
+
+/* 4 · before / after, mint */
+#ad4 { background: radial-gradient(900px 700px at 0% 100%, #dff4e8 0%, rgba(223,244,232,0) 65%), #f4faf6; }
+#ad4 .stack { margin-top: 44px; display: grid; gap: 18px; }
+#ad4 .b { padding: 28px 34px; border-radius: 26px; background: rgba(255,255,255,.55); border: 1px dashed rgba(12,12,16,.18); }
+#ad4 .a { padding: 30px 34px; }
+#ad4 .lab { display: flex; align-items: center; gap: 10px; font: 650 20px/1 var(--text); letter-spacing: .08em; text-transform: uppercase; color: var(--ink2); }
+#ad4 .lab i { width: 10px; height: 10px; border-radius: 50%; }
+#ad4 .t { font: 400 33px/1.42 var(--serif); margin-top: 14px; letter-spacing: -0.005em; }
+#ad4 .b .t { color: #7b7b86; text-decoration: line-through; text-decoration-color: rgba(220,38,38,.55); text-decoration-thickness: 2px; }
+
+/* 5 · stock line, blush */
+#ad5 { background: radial-gradient(900px 700px at 100% 0%, #ffe4e4 0%, rgba(255,228,228,0) 65%), #fdf6f5; }
+#ad5 .card { margin-top: 46px; padding: 36px 40px 40px; position: relative; }
+#ad5 .p { font: 400 30px/1.6 var(--serif); color: #3d3d46; }
+#ad5 mark { background: linear-gradient(transparent 8%, var(--red-bg) 8%, var(--red-bg) 94%, transparent 94%); color: var(--ink); box-shadow: inset 0 -3px 0 rgba(220,38,38,.55); padding: 0 2px; }
+#ad5 .flag { margin-top: 24px; display: flex; gap: 14px; align-items: flex-start; padding: 18px 20px; border-radius: 18px; background: #fbfbfc; border: 1px solid var(--line); }
+#ad5 .flag b { font: 650 22px/1.2 var(--text); color: var(--red); display: block; }
+#ad5 .flag span { font: 450 22px/1.35 var(--text); color: var(--ink2); }
+#ad5 .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--red); margin-top: 6px; flex: none; }
+
+/* 6 · voice, dark */
+#ad6 { background: radial-gradient(900px 640px at 85% 15%, rgba(110,92,255,.28) 0%, rgba(110,92,255,0) 60%), radial-gradient(700px 600px at 0% 100%, rgba(255,120,170,.16) 0%, rgba(255,120,170,0) 60%), #0d0d12; }
+#ad6 h1 { font-size: 96px; margin-top: 40px; }
+#ad6 .words { margin-top: 56px; display: flex; flex-wrap: wrap; gap: 16px; max-width: 860px; }
+#ad6 .w { font: 500 30px/1 var(--text); padding: 18px 26px; border-radius: 999px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12); color: #8d8d9c; text-decoration: line-through; text-decoration-color: rgba(255,255,255,.45); }
+#ad6 .w.you { color: #fff; text-decoration: none; background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.3); }
+
+/* 7 · parents, cream editorial */
+#ad7 { background: radial-gradient(800px 600px at 100% 100%, #efe6d6 0%, rgba(239,230,214,0) 60%), #f7f3ec; }
+#ad7 h1 { font: 400 112px/0.98 var(--italic); letter-spacing: -0.02em; }
+#ad7 h1 em { font-size: 1em; }
+#ad7 .card { margin-top: 40px; padding: 26px 34px; width: 760px; }
+#ad7 .r { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px 20px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+#ad7 .r:last-child { border-bottom: 0; }
+#ad7 .r b { font: 600 26px/1.2 var(--text); }
+#ad7 .r .bar { grid-column: 1 / -1; height: 8px; background: #efeff3; border-radius: 4px; overflow: hidden; }
+#ad7 .r .bar i { display: block; height: 100%; border-radius: 4px; }
+
+/* 8 · deadline, sky */
+#ad8 { background: radial-gradient(900px 700px at 0% 0%, #e2ecfd 0%, rgba(226,236,253,0) 65%), #f5f8fe; }
+#ad8 h1 { font-size: 90px; }
+#ad8 .sub { max-width: 800px; }
+#ad8 .cals { display: flex; gap: 30px; margin-top: 52px; }
+#ad8 .cal { width: 230px; text-align: center; overflow: hidden; padding-bottom: 24px; }
+#ad8 .cal .m { font: 650 22px/1 var(--text); letter-spacing: .14em; color: #fff; background: var(--red); padding: 16px 0; }
+#ad8 .cal .d { font: 600 128px/1 var(--display); letter-spacing: -0.05em; margin-top: 18px; }
+#ad8 .cal .w { font: 500 22px/1 var(--text); color: var(--ink2); margin-top: 8px; }
+#ad8 .c1 { transform: rotate(-3deg); }
+#ad8 .c2 { transform: rotate(3deg) translateY(10px); }
+
+/* 9 · credibility, white */
+#ad9 { background: radial-gradient(1000px 500px at 50% 0%, #f2f2f6 0%, rgba(242,242,246,0) 70%), #ffffff; }
+#ad9 h1 { font-size: 100px; }
+#ad9 .schools { margin-top: 44px; font: 450 26px/1.5 var(--text); color: var(--ink2); }
+#ad9 .schools b { display: block; font: 600 34px/1.35 var(--display); color: var(--ink); letter-spacing: -0.015em; margin-top: 6px; }
+#ad9 .stats { margin-top: 46px; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+#ad9 .st { padding: 28px 0 26px; }
+#ad9 .st + .st { padding-left: 34px; border-left: 1px solid var(--line); }
+#ad9 .st b { display: block; font: 600 64px/1 var(--display); letter-spacing: -0.04em; }
+#ad9 .st span { display: block; font: 500 22px/1.2 var(--text); color: var(--ink2); margin-top: 10px; }
+#ad9 .fine { font: 450 19px/1.3 var(--text); color: var(--ink3); margin-top: 22px; }
+
+/* 10 · counselors, dark dashboard */
+#ad10 { background: radial-gradient(900px 600px at 100% 0%, rgba(59,91,219,.30) 0%, rgba(59,91,219,0) 60%), #0e1015; }
+#ad10 .panel { margin-top: 44px; border-radius: 26px; background: #171a21; border: 1px solid rgba(255,255,255,.08); box-shadow: 0 40px 80px -30px rgba(0,0,0,.7); padding: 10px 30px; }
+#ad10 .r { display: grid; grid-template-columns: 52px 1fr auto 64px; align-items: center; gap: 20px; padding: 18px 0; border-bottom: 1px solid rgba(255,255,255,.07); }
+#ad10 .r:last-child { border-bottom: 0; }
+#ad10 .av { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font: 650 21px var(--text); color: #0e1015; }
+#ad10 .r b { font: 600 25px/1.2 var(--text); color: #f4f4f6; }
+#ad10 .r small { display: block; font: 450 20px/1.3 var(--text); color: #8b8f9c; margin-top: 4px; }
+#ad10 .s { font: 650 30px/1 var(--display); text-align: right; color: #f4f4f6; font-variant-numeric: tabular-nums; }
+#ad10 .tag { background: rgba(255,255,255,.07); }
+</style></head><body>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="logo" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="3" width="13" height="18" rx="2.2"/><path d="M4 7.5h4M4 12h4M4 16.5h4"/><path d="M10.5 12.2l2.2 2.2 4-4.4"/></g></symbol>
+  <symbol id="tick" viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<!-- 1 · Product: the score card -->
+<section class="ad" id="ad1">
+  <span class="pill"><i></i>Free college essay feedback</span>
+  <h1>Know when your essay is <em>ready</em>.</h1>
+  <p class="sub" style="max-width:700px">Scores calibrated on 292 real essays by admitted students.</p>
+  <div class="card">
+    <p class="ctx">UC Personal Insight Question · 342 / 350 words</p>
+    <div class="score"><b>84</b><span class="tag" style="background:var(--green-bg);color:var(--green)">Strong</span></div>
+    <div class="metric"><span>Answers the prompt</span><span>88</span><div class="bar"><i style="width:88%;background:var(--green)"></i></div></div>
+    <div class="metric"><span>Reflection</span><span>79</span><div class="bar"><i style="width:79%;background:var(--green)"></i></div></div>
+    <div class="metric"><span>Storytelling</span><span>68</span><div class="bar"><i style="width:68%;background:var(--amber)"></i></div></div>
+  </div>
+  <div class="foot"><div class="brand"><span class="tile"><svg width="26" height="26"><use href="#logo"/></svg></span>AdmitsOnly</div><div class="cta">admitsonly.com<svg width="22" height="22"><use href="#arrow"/></svg></div></div>
+</section>
+
+<!-- 2 · Product: the prompt checklist -->
+<section class="ad" id="ad2">
+  <span class="pill"><i></i>Common App · UC · Supplements</span>
+  <h1>Answer the question they <em>actually</em> asked.</h1>
+  <div class="card">
+    <p class="q">&ldquo;Describe an example of your leadership experience in which you have positively influenced others&hellip; over time.&rdquo;</p>
+    <div class="row"><span class="ok"><svg width="20" height="20"><use href="#tick"/></svg></span>A specific example</div>
+    <div class="row"><span class="ok"><svg width="20" height="20"><use href="#tick"/></svg></span>What you did</div>
+    <div class="row"><span class="ok"><svg width="20" height="20"><use href="#tick"/></svg></span>The effect on others</div>
+    <div class="row"><span class="todo"></span><span>Over time<small>Show how it grew across seasons or years.</small></span></div>
+  </div>
+  <div class="foot"><div class="brand"><span class="tile"><svg width="26" height="26"><use href="#logo"/></svg></span>AdmitsOnly</div><div class="cta">Check yours free<svg width="22" height="22"><use href="#arrow"/></svg></div></div>
+</section>
+
+<!-- 3 · The number -->
+<section class="ad" id="ad3">
+  <span class="pill"><i></i>UC Personal Insight Questions</span>
+  <div class="num">350</div>
+  <div class="meter"><span>342 words</span><div class="track"><i></i></div><span>350</span></div>
+  <h1>UC essays aren&rsquo;t personal statements. <em>Don&rsquo;t grade them like one.</em></h1>
+  <div class="foot"><div class="brand"><span class="tile"><svg width="26" height="26"><use href="#logo"/></svg></span>AdmitsOnly</div><div class="cta">Check UC essays free<svg width="22" height="22"><use href="#arrow"/></svg></div></div>
+</section>
+
+<!-- 4 · Before / after -->
+<section class="ad" id="ad4">
+  <span class="pill"><i></i>College essay tip</span>
+  <h1>Show the moment, not the <em>adjective</em>.</h1>
+  <div class="stack">
+    <div class="b"><p class="lab"><i style="background:#b9b9c3"></i>Before</p><p class="t">I have always been passionate about helping others.</p></div>
+    <div class="card a"><p class="lab"><i style="background:var(--green)"></i>After</p><p class="t">Every Saturday at 6 a.m., I unlock the food bank&rsquo;s back door and count the cans before anyone arrives.</p></div>
+  </div>
+  <div class="foot"><div class="brand"><span class="tile"><svg width="26" height="26"><use href="#logo"/></svg></span>AdmitsOnly</div><div class="cta">Get free feedback<svg width="22" height="22"><use href="#arrow"/></svg></div></div>
+</section>
+
+<!-- 5 · The stock line -->
+<section class="ad" id="ad5">
+  <span class="pill"><i style="background:var(--red)"></i>College essay feedback</span>
+  <h1>Find the lines every reader has seen <em>before</em>.</h1>
+  <div class="card">
+    <p class="p">By the end of the season our team had doubled in size. <mark>This experience taught me the importance of hard work and never giving up.</mark></p>
+    <div class="flag"><span class="dot"></span><span><b>Stock line</b>Any applicant could write this. Show what you saw instead.</span></div>
+  </div>
+  <div class="foot"><div class="brand"><span class="tile"><svg width="26" height="26"><use href="#logo"/></svg></span>AdmitsOnly</div><div class="cta">Check yours free<svg width="22" height="22"><use href="#arrow"/></svg></div></div>
+</section>
+
+<!-- 6 · Voice (dark) -->
+<section class="ad dark" id="ad6">
+  <span class="pill"><i style="background:#a99bff"></i>Does your essay sound like you?</span>
+  <h1>Write like <em>you</em>, not like every other applicant.</h1>
+  <div class="words"><span class="w">delve</span><span class="w">tapestry</span><span class="w">pivotal</span><span class="w">a testament to</span><span class="w">ever since I was young</span></div>
+  <p class="sub" style="margin-top:44px">Free feedback on voice, clich&eacute;s and specifics in your college essay.</p>
+  <div class="foot"><div class="brand"><span class="tile"><svg width="26" height="26"><use href="#logo"/></svg></span>AdmitsOnly</div><div class="cta">admitsonly.com<svg width="22" height="22"><use href="#arrow"/></svg></div></div>
+</section>
+
+<!-- 7 · Parents -->
+<section class="ad" id="ad7">
+  <span class="pill"><i></i>For parents of high schoolers</span>
+  <h1>Their essays. <em>Your</em> peace of mind.</h1>
+  <p class="sub" style="max-width:820px">Students write and get feedback. You see progress and deadlines, with their permission.</p>
+  <div class="card">
+    <div class="r"><b>Personal statement</b><span class="tag" style="background:var(--green-bg);color:var(--green)">Complete</span><div class="bar"><i style="width:100%;background:var(--green)"></i></div></div>
+    <div class="r"><b>UC questions · 3 of 4</b><span class="tag" style="background:var(--blue-bg);color:var(--blue)">On track</span><div class="bar"><i style="width:75%;background:var(--blue)"></i></div></div>
+    <div class="r"><b>Why Michigan?</b><span class="tag" style="background:var(--amber-bg);color:#b45309">Due Feb 1</span><div class="bar"><i style="width:40%;background:var(--amber)"></i></div></div>
+  </div>
+  <div class="foot"><div class="brand"><span class="tile"><svg width="26" height="26"><use href="#logo"/></svg></span>AdmitsOnly</div><div class="cta">Start free<svg width="22" height="22"><use href="#arrow"/></svg></div></div>
+</section>
+
+<!-- 8 · The deadline -->
+<section class="ad" id="ad8">
+  <span class="pill"><i style="background:var(--red)"></i>Regular Decision</span>
+  <h1>Your deadline is <em>weeks</em> away.</h1>
+  <p class="sub">Most RD essays are due January 1&ndash;15. Get instant feedback on your supplements tonight. Free.</p>
+  <div class="cals"><div class="card cal c1"><div class="m">JANUARY</div><div class="d">1</div><div class="w">Friday</div></div>
+  <div class="card cal c2"><div class="m">JANUARY</div><div class="d">15</div><div class="w">Friday</div></div></div>
+  <div class="foot"><div class="brand"><span class="tile"><svg width="26" height="26"><use href="#logo"/></svg></span>AdmitsOnly</div><div class="cta">Check your supplements<svg width="22" height="22"><use href="#arrow"/></svg></div></div>
+</section>
+
+<!-- 9 · Credibility -->
+<section class="ad" id="ad9">
+  <span class="pill"><i></i>Built by admissions counselors</span>
+  <h1>Essay feedback from people who&rsquo;ve <em>done this</em>.</h1>
+  <p class="schools">Our students have been admitted to<b>Stanford · Georgia Tech · Michigan · Northeastern</b></p>
+  <div class="stats"><div class="st"><b>12+</b><span>years advising</span></div><div class="st"><b>500+</b><span>families</span></div><div class="st"><b>Free</b><span>to start</span></div></div>
+  <p class="fine">Results vary. No tool or counselor can guarantee admission.</p>
+  <div class="foot"><div class="brand"><span class="tile"><svg width="26" height="26"><use href="#logo"/></svg></span>AdmitsOnly</div><div class="cta">admitsonly.com<svg width="22" height="22"><use href="#arrow"/></svg></div></div>
+</section>
+
+<!-- 10 · Counselors (dark) -->
+<section class="ad dark" id="ad10">
+  <span class="pill"><i style="background:#7c95ff"></i>For counselors &amp; tutors</span>
+  <h1>Every student&rsquo;s essays. <em>One place.</em></h1>
+  <div class="panel">
+    <div class="r"><span class="av" style="background:#ffc9dc">M</span><span><b>Maya R.</b><small>Why Columbia? · 148 / 150</small></span><span class="tag" style="color:#6ee7a0">Complete</span><span class="s">87</span></div>
+    <div class="r"><span class="av" style="background:#b9f0cb">J</span><span><b>Jordan T.</b><small>UC question 4 · 301 / 350</small></span><span class="tag" style="color:#9db0ff">In review</span><span class="s">74</span></div>
+    <div class="r"><span class="av" style="background:#ffe08a">P</span><span><b>Priya S.</b><small>Personal statement · 612 / 650</small></span><span class="tag" style="color:#fcc36b">Draft</span><span class="s">66</span></div>
+  </div>
+  <p class="sub" style="margin-top:36px">Inline comments, session notes and progress for your whole roster. Free to start.</p>
+  <div class="foot"><div class="brand"><span class="tile"><svg width="26" height="26"><use href="#logo"/></svg></span>AdmitsOnly</div><div class="cta">admitsonly.com<svg width="22" height="22"><use href="#arrow"/></svg></div></div>
+</section>
+
+</body></html>

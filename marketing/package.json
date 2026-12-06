@@ -1,0 +1,16 @@
+{
+  "name": "admitsonly-marketing",
+  "private": true,
+  "type": "module",
+  "description": "Source for AdmitsOnly ad images and videos. See README.md.",
+  "scripts": {
+    "render": "node render.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/geist": "^5.2.0",
+    "@fontsource-variable/geist-mono": "^5.2.0",
+    "@fontsource-variable/inter": "^5.2.0",
+    "@fontsource-variable/inter-tight": "^5.2.0",
+    "@fontsource/instrument-serif": "^5.2.0"
+  }
+}

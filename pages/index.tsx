@@ -11,7 +11,7 @@ import type { ReactNode } from 'react';
    student lives it — by grade — and the tools are grouped by four plain
    verbs (Write, Plan, Explore, Together) instead of a feature grid.
 
-   Claims are product facts that can be checked in the code (170+ colleges
+   Claims are product facts that can be checked in the code (170 colleges
    in lib/colleges.ts, 55 majors in lib/majors.ts, 7 Common App prompts on
    the essay checker). Unverifiable outcome claims were deliberately not
    carried over from the previous page.
@@ -65,7 +65,7 @@ const SECTIONS: { verb: string; line: string; icon: ReactNode; tools: Tool[] }[]
     icon: <path d="M7 3v3M17 3v3M4 8h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM8 13l2.5 2.5L16 11" />,
     tools: [
       { name: 'Profile & activities', body: 'GPA, test scores (optional) and every activity, with a read on breadth and depth.', href: '/dashboard/profile' },
-      { name: 'Application tracker', body: 'Deadlines for 170+ colleges, with a checklist for each school.', href: '/dashboard/progress' },
+      { name: 'Application tracker', body: 'Deadlines for 170 colleges, with a checklist for each school.', href: '/dashboard/progress' },
       { name: 'Reminders', body: 'A short email before a deadline. Never twice, never nagging.', href: '/dashboard/settings' },
     ],
   },
@@ -222,7 +222,7 @@ export default function Home() {
       <section className="border-y-[1.5px] border-dashed border-slate-300 bg-white/60">
         <dl className="max-w-6xl mx-auto px-6 py-6 grid grid-cols-2 lg:grid-cols-4 gap-6 text-center">
           {[
-            ['170+', 'colleges, each with its deadlines'],
+            ['170', 'colleges, each with its deadlines'],
             ['55', 'majors to match colleges on'],
             ['4', 'years of tools, one login'],
             ['$0', 'to start, no card needed'],
