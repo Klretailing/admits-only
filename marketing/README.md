@@ -3,6 +3,52 @@
 Everything here is code: each video or ad is an HTML page drawn frame by
 frame, so any piece can be re-timed, re-worded or re-rendered exactly.
 
+## Owner's preference (read first)
+
+1. **Soft Studio** is the favourite ("I love this style"). Use it by default.
+2. **Keynote Night** was well liked ("brilliant") for keynote-feel pieces.
+3. **Daylight Pop** was tried last and is the least preferred: the owner
+   preferred the earlier videos. Don't use it unless asked; individual
+   ideas from it (a telescoping zoom, a factory/conveyor metaphor) can be
+   borrowed into the other styles if a brief calls for them.
+
+## How a video gets made
+
+1. **Brief → beats.** One message per scene, 4–7 scenes, 15–33 s. Hook in
+   the first 2 s, end card last. Write the on-screen words first; they are
+   short (2–5 words per headline).
+2. **Check every claim against the product** before drawing it: the
+   feature exists (grep the code), numbers are real (170 colleges, 292
+   essays, the College Match engine's actual output), and anything
+   illustrative (names, chat messages, scores) looks illustrative and is
+   called out to the owner. If the video needs a feature, build it first.
+3. **Build one HTML composition** per video (or one file with `?v=`
+   variants): 1080×1920, `window.render(t)` a pure function of time,
+   `window.DURATION`, `window.ready` (fonts loaded). Shared helpers: easing
+   set, `words()` per-word reveal, `fade()`, `split()`, a seeded `rng`.
+4. **Stills before frames.** Render 15–30 key moments
+   (`--keys=`), tile them into a contact sheet, look at every one, fix,
+   repeat. Then look at two or three frames at full size for text quality.
+5. **Render** at 60 fps (`render.mjs`, or two in parallel with separate
+   frame folders), encode H.264 crf 16–17, yuv420p, +faststart. Make a
+   1.5 fps contact strip of the final MP4 and check it before sending.
+6. **Deliver** the MP4s with a note: length, no audio (add licensed music in
+   TikTok/CapCut), what is real vs illustrative. Commit the source here.
+
+Gotchas learned the hard way:
+
+- Measure DOM sizes (`offsetHeight`) only while the element is displayed;
+  inside a `display:none` scene everything measures 0.
+- `clip-path` is in the element's own, pre-transform coordinates. Divide by
+  the scale when clipping a scaled layer (portal/telescope transitions).
+- Don't put `will-change` on a layer you zoom into, or text rasterises
+  blurry; plain transforms re-rasterise crisply on every frame.
+- Keep text inside the TikTok safe area: below the top 10%, above the
+  bottom 20% (y 192–1536 on a 1920-tall frame).
+- Count-ups and progress must end exactly on the real number.
+- Put `position:absolute` on anything placed with `left/top`; a missing one
+  drops the element into the corner.
+
 ## Style 1 · "Soft Studio"
 
 Used for: the launch video, the live-editor clip, the college research and
