@@ -31,6 +31,20 @@ Used for: the profile score and college matching video, and the Study Pods video
 
 Ask for it as: *"Keynote Night style."*
 
+## Style 3 · "Daylight Pop"
+
+Used for: the scoring-machine video (profile cards → machine → conveyor →
+match card) and the Study Pods "telescope" video.
+
+| | |
+|---|---|
+| Look | A bright, saturated background that stops a scroll: sky blue with soft clouds and a sun glow, or apricot / light orange. White objects with soft shadows, built like toys: a machine with a hopper, gears and a score display; a conveyor belt; a flip board; paper planes; vote balls in tubes. |
+| Type | **Geist** light (300) + bold (700) in deep navy (sky) or deep indigo (apricot), with a hand-drawn marker underline under the key word (orange on sky, violet on apricot). **Geist Mono** for numbers and labels. |
+| Motion | The camera *telescopes*: it starts zoomed into one detail and pulls out, or dives into an element until that element becomes the next scene (a "#" tunnel, a flip-board tile, the match card, an iris into a school badge), then rewinds back out. Between scenes: diagonal blinds, a 3D cube turn, a liquid wave. Objects have weight: springs, squash on landing, gravity. |
+| Format | 1080×1920 at 60 fps, about 31–33 s, same end card and safe areas as the other styles. |
+
+Ask for it as: *"Daylight Pop style"* (say *sky* or *apricot*).
+
 ## Rules for every piece
 
 - Show only what the product does. If a video needs a feature, build the feature first (the "Me and three freshmen…" grammar rule was added to `lib/grammarCheck.ts` for the live-editor clip).
@@ -46,6 +60,7 @@ Ask for it as: *"Keynote Night style."*
 | `video/launch.html` | Launch video (Soft Studio). `?mode=short` renders the live-editor cut. |
 | `video/clips.html` | `?clip=research` (College Map → list) and `?clip=tracker` (to-dos). |
 | `video/keynote.html` | `?v=match` (profile score + matching) and `?v=pods` (Study Pods). |
+| `video/daylight.html` | `?v=machine` (scoring machine + match card, sky) and `?v=rooms` (Study Pods telescope, apricot). The match list is the real output of `lib/collegeMatch.ts` for GPA 3.92 / SAT 1480. |
 | `ads/ads.html` | The 10 square ads (v2). |
 | `render.mjs` | Renders any of the above to MP4 or PNG. |
 
@@ -57,6 +72,7 @@ node render.mjs video/launch.html out/launch.mp4
 node render.mjs "video/launch.html?mode=short" out/live-editor.mp4
 node render.mjs "video/clips.html?clip=research" out/research.mp4
 node render.mjs "video/keynote.html?v=pods" out/keynote-pods.mp4
+node render.mjs "video/daylight.html?v=machine" out/daylight-machine.mp4
 node render.mjs ads/ads.html out/ads
 node render.mjs "video/keynote.html?v=match" out/stills --keys=4,10,17   # quick stills to check a layout
 ```
