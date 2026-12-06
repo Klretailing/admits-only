@@ -6,6 +6,9 @@ import Head from 'next/head';
 import Link from 'next/link';
 import LogoMark from '../../components/LogoMark';
 
+/** Where each role lands after signing in. Admins go straight to the admin panel. */
+const homeFor = (role?: string) => (role === 'admin' ? '/admin' : role === 'parent' ? '/parent' : role === 'educator' ? '/educator' : '/dashboard');
+
 export default function Login() {
   const router = useRouter();
   const [email, setEmail] = useState('');
@@ -22,7 +25,7 @@ export default function Login() {
     if (status !== 'authenticated') return;
     const role = (session?.user as any)?.role;
     const next = role === 'student' ? safeNext(router.query.next) : null;
-    router.replace(next || (role === 'parent' ? '/parent' : role === 'educator' ? '/educator' : '/dashboard'));
+    router.replace(next || homeFor(role));
   }, [status, session, router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -48,7 +51,7 @@ export default function Login() {
       const sess = await getSession();
       const role = (sess?.user as any)?.role;
       const next = role === 'student' ? safeNext(router.query.next) : null;
-      router.push(next || (role === 'parent' ? '/parent' : role === 'educator' ? '/educator' : '/dashboard'));
+      router.push(next || homeFor(role));
     }
   };
 
