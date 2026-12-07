@@ -85,7 +85,7 @@ const SECTIONS: { verb: string; line: string; icon: ReactNode; tools: Tool[] }[]
     tools: [
       { name: 'Study pods', body: 'Small groups with chat, shared files and a focus timer.', href: '/dashboard/pods' },
       { name: 'Community channels', body: '#CollegeEssays and #CollegeDecisions, open to every student.', href: '/dashboard/pods' },
-      { name: 'Parents & tutors', body: 'Share progress with the people helping you, without screenshots.', href: '/dashboard/profile#share' },
+      { name: 'Parents & tutors', body: 'Share progress with the people helping you, without screenshots.', href: '/dashboard/settings#share' },
     ],
   },
 ];

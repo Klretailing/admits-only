@@ -1241,7 +1241,7 @@ export default function StudentProfile() {
 
         {/* The connection code and connected people live in Settings; this
             page used to repeat the whole block. One line points there. */}
-        <Link href="/dashboard/settings" className="flex items-center justify-between gap-3 rounded-2xl border border-slate-100 bg-white px-5 py-4 text-sm text-slate-600 hover:text-primary hover:bg-slate-50 transition-colors">
+        <Link href="/dashboard/settings#share" className="flex items-center justify-between gap-3 rounded-2xl border border-slate-100 bg-white px-5 py-4 text-sm text-slate-600 hover:text-primary hover:bg-slate-50 transition-colors">
           <span>Share your progress with a parent or tutor, or see who you&apos;re connected to.</span>
           <span className="font-semibold text-accent whitespace-nowrap">Settings →</span>
         </Link>
