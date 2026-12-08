@@ -537,6 +537,17 @@ export async function ensureSchema() {
       );
     `);
 
+    // ─── Résumé: what a résumé needs on top of the Activity Tracker ───
+    await prisma.$executeRawUnsafe(`
+      CREATE TABLE IF NOT EXISTS "resumes" (
+        "userId"    TEXT NOT NULL,
+        "data"      JSONB NOT NULL DEFAULT '{}',
+        "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        CONSTRAINT "resumes_pkey" PRIMARY KEY ("userId"),
+        CONSTRAINT "resumes_userId_fkey" FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE
+      );
+    `);
+
     // ─── Connection codes for linking accounts ───
     await prisma.$executeRawUnsafe(`
       CREATE TABLE IF NOT EXISTS "connection_codes" (

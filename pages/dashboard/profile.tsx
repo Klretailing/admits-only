@@ -9,6 +9,7 @@ import { useTheme } from '../../lib/themeContext';
 import { computeHolisticScore, evaluateExtracurriculars, comparativeData, normalizeBucket as normalizeBucketShared } from '../../lib/scoring';
 import type { Extracurricular as ExtracurricularType } from '../../lib/scoring';
 import { tracker } from '../../lib/analytics';
+import ImportActivities, { type ImportedActivity } from '../../components/ImportActivities';
 
 /* ──────────────────────── TYPES ──────────────────────── */
 
@@ -20,6 +21,8 @@ interface Extracurricular {
   years: number;
   hoursPerWeek: number;
   category: string;
+  /** Dates as the student wrote them (from an import), used on the résumé. */
+  dates?: string;
 }
 
 interface ProfileData {
@@ -615,6 +618,10 @@ export default function StudentProfile() {
   });
 
   const [showAddEC, setShowAddEC] = useState(false);
+  const [showImport, setShowImport] = useState(false);
+  const [importNote, setImportNote] = useState('');
+  // /dashboard/profile?import=1 (from the résumé page) opens the importer
+  useEffect(() => { if (router.query.import === '1') setShowImport(true); }, [router.query.import]);
   const [newEC, setNewEC] = useState<Omit<Extracurricular, 'id'>>({
     name: '', role: '', description: '', years: 0, hoursPerWeek: 0, category: 'Clubs',
   });
@@ -719,6 +726,25 @@ export default function StudentProfile() {
     }));
     setNewEC({ name: '', role: '', description: '', years: 0, hoursPerWeek: 0, category: 'Clubs' });
     setShowAddEC(false);
+  };
+
+  // Activities brought in from the student's own document (ImportActivities).
+  // They join the list and the usual autosave picks them up.
+  const addImported = (acts: ImportedActivity[]) => {
+    const stamp = Date.now();
+    setProfile(prev => ({
+      ...prev,
+      extracurriculars: [...prev.extracurriculars, ...acts.map((a, i) => ({ ...a, id: `ec_${stamp}_${i}` }))],
+    }));
+    setImportNote(`Added ${acts.length} ${acts.length === 1 ? 'activity' : 'activities'}. Open any one to edit it.`);
+    tracker.feature('activity-import', 'added', { count: acts.length });
+  };
+  // Honors, skills and school found in the document go to the résumé, without
+  // overwriting anything the student already wrote there.
+  const saveResumeExtras = async (extras: { honors: string[]; skills: string[]; education: { school?: string; gradYear?: string } }) => {
+    try {
+      await fetch('/api/resume', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ merge: extras }) });
+    } catch { /* the activities are what matter; the résumé can be filled in later */ }
   };
 
   const removeEC = (id: string) => {
@@ -867,9 +893,14 @@ export default function StudentProfile() {
                     </span>
                   )}
                 </div>
-                <button onClick={() => setShowAddEC(true)} className="px-3 py-1.5 text-xs font-semibold text-accent border border-accent/30 rounded-lg hover:bg-accent/5 transition-colors">
-                  + Add Activity
-                </button>
+                <div className="flex items-center gap-2">
+                  <button onClick={() => setShowImport(true)} className="px-3 py-1.5 text-xs font-semibold text-slate-600 border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors">
+                    Import from a doc
+                  </button>
+                  <button onClick={() => setShowAddEC(true)} className="px-3 py-1.5 text-xs font-semibold text-accent border border-accent/30 rounded-lg hover:bg-accent/5 transition-colors">
+                    + Add Activity
+                  </button>
+                </div>
               </div>
 
               {/* Empty state */}
@@ -880,7 +911,25 @@ export default function StudentProfile() {
                   </div>
                   <p className="text-sm text-slate-500">Add your activities, clubs, sports, and volunteer work.</p>
                   <p className="text-xs text-slate-400 mt-1">Activities are grouped by category so you can track your profile balance.</p>
+                  <button onClick={() => setShowImport(true)} className="mt-4 px-4 py-2 text-sm font-semibold rounded-lg border border-slate-200 hover:bg-slate-50 transition-colors">
+                    Already have a list? Import it
+                  </button>
                 </div>
+              )}
+
+              {importNote && (
+                <p role="status" className="mb-4 flex items-center justify-between gap-3 rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-2.5 text-sm text-emerald-800">
+                  <span>{importNote}</span>
+                  <button onClick={() => setImportNote('')} aria-label="Dismiss" className="text-emerald-700 hover:text-emerald-900">×</button>
+                </p>
+              )}
+              {showImport && (
+                <ImportActivities
+                  existing={profile.extracurriculars}
+                  onAdd={addImported}
+                  onExtras={saveResumeExtras}
+                  onClose={() => setShowImport(false)}
+                />
               )}
 
               {/* Bucket-grouped EC display */}
