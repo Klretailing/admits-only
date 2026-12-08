@@ -35,6 +35,19 @@ frame, so any piece can be re-timed, re-worded or re-rendered exactly.
 6. **Deliver** the MP4s with a note: length, no audio (add licensed music in
    TikTok/CapCut), what is real vs illustrative. Commit the source here.
 
+**Pacing (owner's feedback: "slow it down so people can read it").** Every
+text-heavy moment must sit still, fully revealed, long enough to read
+before anything moves on: about 1 s plus 0.25 s per word of body text,
+1.5–2.5 s for a card full of copy, never less than 0.6 s for a headline.
+Don't stretch the whole video; motion should stay snappy. Add reading
+pauses instead: `stories.html` runs its choreography on "story time" and
+inserts `holds` (pause here for N s) and `slows` (play this stretch at a
+lower rate) through `storyTime()`, while the background, caret and cursor
+idle keep moving on video time, so a pause never looks frozen. Place holds
+after everything has landed and before the cursor moves, never in the
+middle of a tap ring or a count-up. Fast-forwards are fine only for
+repeated content (e.g. skipping quiz questions 3–6).
+
 Gotchas learned the hard way:
 
 - Measure DOM sizes (`offsetHeight`) only while the element is displayed;
