@@ -52,7 +52,8 @@ Gotchas learned the hard way:
 ## Style 1 · "Soft Studio"
 
 Used for: the launch video, the live-editor clip, the college research and
-application tracker clips, and the v2 square ads.
+application tracker clips, the Career Roadmap video, the student-story video,
+and the v2 square ads.
 
 | | |
 |---|---|
@@ -105,6 +106,7 @@ Ask for it as: *"Daylight Pop style"* (say *sky* or *apricot*).
 |---|---|
 | `video/launch.html` | Launch video (Soft Studio). `?mode=short` renders the live-editor cut. |
 | `video/clips.html` | `?clip=research` (College Map → list) and `?clip=tracker` (to-dos). |
+| `video/stories.html` | `?v=career` (Career Roadmap: quiz → matches → path → honest version) and `?v=story` (a student's fall: activities, deadlines, Story Builder, drafts, submitted). Career data is `lib/careerRoadmaps.ts` verbatim. |
 | `video/keynote.html` | `?v=match` (profile score + matching) and `?v=pods` (Study Pods). |
 | `video/daylight.html` | `?v=machine` (scoring machine + match card, sky) and `?v=rooms` (Study Pods telescope, apricot). The match list is the real output of `lib/collegeMatch.ts` for GPA 3.92 / SAT 1480. |
 | `ads/ads.html` | The 10 square ads (v2). |
@@ -117,6 +119,7 @@ cd marketing && npm install            # fonts, once
 node render.mjs video/launch.html out/launch.mp4
 node render.mjs "video/launch.html?mode=short" out/live-editor.mp4
 node render.mjs "video/clips.html?clip=research" out/research.mp4
+node render.mjs "video/stories.html?v=career" out/career-roadmap.mp4
 node render.mjs "video/keynote.html?v=pods" out/keynote-pods.mp4
 node render.mjs "video/daylight.html?v=machine" out/daylight-machine.mp4
 node render.mjs ads/ads.html out/ads
