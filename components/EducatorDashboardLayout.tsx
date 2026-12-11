@@ -39,6 +39,16 @@ const sidebarLinks = [
     ),
   },
   {
+    href: '/educator/lesson-pages',
+    label: 'Lesson Pages',
+    mobileLabel: 'Pages',
+    icon: (
+      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M15 10l4.5-2.5v9L15 14M4 7h11v10H4zM7 10.5h5M7 13.5h3" />
+      </svg>
+    ),
+  },
+  {
     href: '/educator/earnings',
     label: 'Earnings',
     mobileLabel: 'Earnings',

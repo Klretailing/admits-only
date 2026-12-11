@@ -416,6 +416,16 @@ export default function EducatorOverview() {
               <h3 className="text-lg font-bold font-display text-primary">Quick Actions</h3>
             </div>
             <div className="space-y-3">
+              <Link href="/educator/lesson-pages" className="flex items-center gap-4 p-4 rounded-xl bg-surface border border-slate-100 hover:border-emerald-200 hover:shadow-md hover:shadow-emerald-500/5 hover:-translate-y-0.5 transition-all">
+                <div className="w-10 h-10 rounded-xl bg-ink flex items-center justify-center flex-shrink-0 shadow-sm">
+                  <svg className="w-5 h-5 text-paper" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M15 10l4.5-2.5v9L15 14M4 7h11v10H4z" /></svg>
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-semibold text-primary">Start a Session</p>
+                  <p className="text-xs text-slate-500 mt-0.5">Video with a lesson page that writes itself</p>
+                </div>
+                <svg className="w-5 h-5 text-slate-300 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
+              </Link>
               <Link href="/educator/schedule" className="flex items-center gap-4 p-4 rounded-xl bg-surface border border-slate-100 hover:border-emerald-200 hover:shadow-md hover:shadow-emerald-500/5 hover:-translate-y-0.5 transition-all">
                 <div className="w-10 h-10 rounded-xl bg-blue-500 flex items-center justify-center flex-shrink-0 shadow-sm">
                   <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">

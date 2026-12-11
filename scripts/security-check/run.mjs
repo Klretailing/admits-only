@@ -254,6 +254,77 @@ async function round(n) {
       expect(r.status === 401, `${p} returned ${r.status} without sign-in`);
     }
   });
+  /* session rooms */
+  const tutor = new Client(); const tutorUp = await signUp(tutor, { role: 'educator', age: 30, name: 'Jordan Tutor' }); created.push(tutorUp.email);
+  await tutor.signIn(tutorUp.email, tutorUp.password);
+  const made = await tutor.req('POST', '/api/rooms', { title: 'Security test session' });
+  const roomId = made.json?.id; const key = new URL(made.json?.inviteLink || '/', BASE).searchParams.get('k');
+  await check('rooms', 'only tutors can open a session room', async () => {
+    expect(made.status === 201 && roomId && key, `tutor could not open a room (${made.status})`);
+    const r = await teen.req('POST', '/api/rooms', { title: 'Nope' });
+    expect(r.status === 403, `student opening a room got ${r.status}`);
+  });
+  await check('rooms', 'room endpoints refuse signed-out requests', async () => {
+    const c = new Client();
+    for (const [m, p] of [['GET', '/api/rooms'], ['GET', `/api/rooms/${roomId}`], ['POST', `/api/rooms/${roomId}/join`], ['GET', `/api/rooms/${roomId}/signal?peer=abcdefgh`], ['POST', `/api/rooms/${roomId}/transcript`], ['POST', `/api/rooms/${roomId}/end`]]) {
+      const r = await c.req(m, p, m === 'POST' ? {} : undefined);
+      expect(r.status === 401, `${m} ${p} returned ${r.status} without sign-in`);
+    }
+  });
+  await check('rooms', 'a student without the invite key cannot see the room', async () => {
+    const r = await adult.req('GET', `/api/rooms/${roomId}`);
+    expect(r.status === 404, `expected 404, got ${r.status}`);
+    const j = await adult.req('POST', `/api/rooms/${roomId}/join`, { peerId: 'outsider1', notesConsent: true });
+    expect(j.status === 404, `join without key: expected 404, got ${j.status}`);
+    const wrong = await adult.req('GET', `/api/rooms/${roomId}`, undefined, { headers: { 'x-room-key': 'x'.repeat(24) } });
+    expect(wrong.status === 404, `wrong key: expected 404, got ${wrong.status}`);
+  });
+  await check('rooms', 'another tutor cannot enter, even with the key', async () => {
+    const other = new Client(); const o = await signUp(other, { role: 'educator', age: 35, name: 'Other Tutor' }); created.push(o.email);
+    await other.signIn(o.email, o.password);
+    const r = await other.req('GET', `/api/rooms/${roomId}`, undefined, { headers: { 'x-room-key': key } });
+    expect(r.status === 404, `expected 404, got ${r.status}`);
+  });
+  await check('rooms', 'the invite key never reaches a student', async () => {
+    const r = await teen.req('GET', `/api/rooms/${roomId}`, undefined, { headers: { 'x-room-key': key } });
+    expect(r.status === 200, `student with key got ${r.status}`);
+    expect(!r.text.includes(key), 'the room key appears in the student response');
+  });
+  await check('rooms', 'students cannot end, share or rewrite the lesson page', async () => {
+    const h = { headers: { 'x-room-key': key } };
+    const end = await teen.req('POST', `/api/rooms/${roomId}/end`, {}, h);
+    const share = await teen.req('POST', `/api/rooms/${roomId}/share`, {}, h);
+    const put = await teen.req('PUT', `/api/rooms/${roomId}/page`, { page: { title: 'Hijacked', sections: [] } }, h);
+    const gen = await teen.req('POST', `/api/rooms/${roomId}/page`, {}, h);
+    for (const [n, r] of [['end', end], ['share', share], ['edit page', put], ['update page', gen]]) expect(r.status === 403, `${n}: expected 403, got ${r.status}`);
+  });
+  await check('rooms', 'nothing is transcribed without everyone agreeing', async () => {
+    const h = { headers: { 'x-room-key': key } };
+    const t = await tutor.req('POST', `/api/rooms/${roomId}/join`, { peerId: 'tutorpeer1', notesConsent: true });
+    const s = await teen.req('POST', `/api/rooms/${roomId}/join`, { peerId: 'teenpeer01', notesConsent: false }, h);
+    expect(t.status === 200 && s.status === 200, `join failed (${t.status}/${s.status})`);
+    const tr = await tutor.req('POST', `/api/rooms/${roomId}/transcript`, { peerId: 'tutorpeer1', lines: ['hello there'] });
+    expect(tr.status === 409 && tr.json?.error === 'consent', `expected 409 consent, got ${tr.status} ${tr.json?.error}`);
+    const stored = await q(`SELECT COUNT(*)::int AS n FROM "room_transcript" WHERE "roomId" = $1`, [roomId]);
+    expect(stored[0].n === 0, 'a transcript line was stored');
+  });
+  await check('rooms', "a browser cannot speak for someone else's connection", async () => {
+    const h = { headers: { 'x-room-key': key } };
+    const r = await teen.req('POST', `/api/rooms/${roomId}/signal`, { from: 'tutorpeer1', to: 'teenpeer01', kind: 'offer', payload: {} }, h);
+    expect(r.status === 403, `expected 403, got ${r.status}`);
+    const steal = await teen.req('POST', `/api/rooms/${roomId}/join`, { peerId: 'tutorpeer1', notesConsent: true }, h);
+    expect(steal.status === 409, `taking the tutor's peer id: expected 409, got ${steal.status}`);
+  });
+  await check('rooms', 'ending deletes the transcript and closes the room', async () => {
+    await q(`INSERT INTO "room_transcript" ("roomId", "role", "text", "at") VALUES ($1, 'tutor', 'test line', 0)`, [roomId]);
+    const e = await tutor.req('POST', `/api/rooms/${roomId}/end`, {});
+    expect(e.status === 200, `end returned ${e.status}`);
+    const left = await q(`SELECT COUNT(*)::int AS n FROM "room_transcript" WHERE "roomId" = $1`, [roomId]);
+    expect(left[0].n === 0, `${left[0].n} transcript line(s) left after the session ended`);
+    const again = await teen.req('POST', `/api/rooms/${roomId}/join`, { peerId: 'teenpeer02', notesConsent: true }, { headers: { 'x-room-key': key } });
+    expect(again.status === 410, `joining an ended room: expected 410, got ${again.status}`);
+  });
+
   await check('access', 'public health check reveals nothing but status', async () => {
     const r = await new Client().req('GET', '/api/health');
     expect(r.json && Object.keys(r.json).join(',') === 'status', `health exposed: ${Object.keys(r.json || {}).join(',')}`);
