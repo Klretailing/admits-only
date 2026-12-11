@@ -15,7 +15,7 @@ import { useEscapeKey } from '../hooks/useEscapeKey';
 const NAV_GROUPS: { title: string | null; hrefs: string[] }[] = [
   { title: null, hrefs: ['/dashboard'] },
   { title: 'Plan', hrefs: ['/dashboard/profile', '/dashboard/progress', '/dashboard/college-heatmap', '/dashboard/career-roadmap'] },
-  { title: 'Write', hrefs: ['/dashboard/essays', '/dashboard/essay-library'] },
+  { title: 'Write', hrefs: ['/dashboard/essays', '/dashboard/essay-library', '/dashboard/resume'] },
   { title: 'Together', hrefs: ['/dashboard/pods', '/dashboard/sessions'] },
 ];
 
@@ -80,6 +80,16 @@ const sidebarLinks = [
     icon: (
       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+      </svg>
+    ),
+  },
+  {
+    href: '/dashboard/resume',
+    label: 'Resume',
+    mobileLabel: 'Resume',
+    icon: (
+      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M7 3h7l5 5v12a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1zM14 3v5h5M9.5 12.5h5M9.5 16h5M10.5 8.5a1.5 1.5 0 103 0 1.5 1.5 0 00-3 0" />
       </svg>
     ),
   },

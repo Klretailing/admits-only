@@ -28,7 +28,7 @@ export default function Privacy() {
             <h2 className="text-2xl font-bold text-primary">What we collect</h2>
             <ul className="mt-3 list-disc pl-5 space-y-2">
               <li><strong>Your account:</strong> name, email address, the month and year you were born, a scrambled (hashed) copy of your password, and whether you are a student, parent or tutor. We ask for your full date of birth to check your age when you sign up, but keep only the month and year.</li>
-              <li><strong>What you put in your notebook:</strong> grades and test scores, activities, essays and drafts, college lists, deadlines and notes, Study Pod messages and files.</li>
+              <li><strong>What you put in your notebook:</strong> grades and test scores, activities, essays and drafts, college lists, deadlines and notes, résumé details you choose to add (such as a phone number), Study Pod messages and files. Documents you import activities from are read on your device and not uploaded; only the activities you add are saved.</li>
               <li><strong>For tutors:</strong> students on your roster, sessions, lesson notes, reviews and earnings you record.</li>
               <li><strong>How the site is used:</strong> pages visited, buttons used and time spent, so we can tell what works. When you are signed in, this is linked to your account.</li>
               <li><strong>If you subscribe to the newsletter:</strong> name, email, region and district, and a phone number only if you choose to give one.</li>

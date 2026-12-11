@@ -249,7 +249,7 @@ async function round(n) {
   });
   await check('access', 'signed-out requests are refused', async () => {
     const c = new Client();
-    for (const p of ['/api/essays', '/api/profile', '/api/applications', '/api/account/age', '/api/student/sessions']) {
+    for (const p of ['/api/essays', '/api/profile', '/api/applications', '/api/account/age', '/api/student/sessions', '/api/resume']) {
       const r = await c.req('GET', p);
       expect(r.status === 401, `${p} returned ${r.status} without sign-in`);
     }

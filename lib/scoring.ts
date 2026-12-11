@@ -10,6 +10,8 @@ export interface Extracurricular {
   years: number;
   hoursPerWeek: number;
   category: string;
+  /** Dates as the student wrote them (from an import), used on the résumé. */
+  dates?: string;
 }
 
 export interface ProfileInput {
