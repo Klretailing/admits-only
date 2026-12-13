@@ -1,4 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
+import { createRoom } from '../../../../lib/rooms';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '../../../../lib/auth';
 import { prisma } from '../../../../lib/db';
@@ -60,6 +61,17 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
           service: { select: { id: true, name: true } },
         },
       });
+      // An AdmitsOnly Room booking gets its own private room right away; the
+      // booking's meeting link becomes that room.
+      if (booking.platform === 'admitsonly') {
+        try {
+          const room = await createRoom({ educatorId: userId, title: booking.title, bookingId: booking.id, rosterStudentId: booking.studentId });
+          return res.status(201).json({ booking: { ...booking, meetingLink: room.link } });
+        } catch (e) {
+          // The booking is saved either way; the tutor can start a room from Lesson Pages.
+          console.error('Create room for booking error:', (e as Error).message);
+        }
+      }
       return res.status(201).json({ booking });
     } catch (e) {
       console.error('Create booking error:', (e as Error).message);

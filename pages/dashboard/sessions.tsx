@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Head from 'next/head';
 import DashboardLayout from '../../components/DashboardLayout';
 import PageHeader from '../../components/PageHeader';
+import Link from 'next/link';
 
 interface SessionData {
   id: string;
@@ -86,6 +87,7 @@ export default function Sessions() {
   const [sessions, setSessions] = useState<SessionData[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
+  const [pages, setPages] = useState<{ id: string; title: string; sharedAt: string | null; tutorName: string | null }[]>([]);
 
   useEffect(() => {
     if (status === 'unauthenticated') router.push('/auth/login');
@@ -101,6 +103,8 @@ export default function Sessions() {
       })
       // An error used to look exactly like "No sessions yet".
       .catch(() => { setLoadError(true); setLoading(false); });
+    // lesson pages your tutor has shared from AdmitsOnly sessions
+    fetch('/api/rooms').then((r) => (r.ok ? r.json() : null)).then((d) => setPages(d?.pages || [])).catch(() => {});
   }, [status]);
 
   if (status !== 'authenticated') return null;
@@ -121,6 +125,26 @@ export default function Sessions() {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
             </svg>}
         />
+
+        {pages.length > 0 && (
+          <div className="bg-white rounded-2xl border border-slate-100 p-5">
+            <h2 className="text-base font-bold text-primary">Lesson pages</h2>
+            <p className="text-sm text-slate-500 mt-0.5">Study notes from your sessions, reviewed by your tutor.</p>
+            <ul className="mt-3 divide-y divide-slate-100">
+              {pages.map((p) => (
+                <li key={p.id}>
+                  <Link href={`/room/${p.id}/notes`} className="flex items-center justify-between gap-3 py-3 group">
+                    <span className="min-w-0">
+                      <span className="block text-sm font-semibold text-primary truncate group-hover:text-accent">{p.title}</span>
+                      <span className="block text-xs text-slate-400">{p.tutorName ? `${p.tutorName} · ` : ''}{p.sharedAt ? new Date(p.sharedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : ''}</span>
+                    </span>
+                    <span aria-hidden className="text-slate-400">→</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
 
         {loading ? (
           <div className="flex items-center justify-center py-20">
@@ -188,7 +212,14 @@ export default function Sessions() {
                       </div>
                       <div className="text-right flex-shrink-0">
                         <p className="text-sm font-semibold text-accent">{formatDate(s.date)}</p>
-                        {s.meetingLink ? (
+                        {s.meetingLink && s.meetingLink.startsWith('/room/') ? (
+                          <a
+                            href={s.meetingLink}
+                            className="mt-1 inline-block text-xs font-semibold text-white bg-accent px-3 py-1 rounded-lg hover:bg-accent/90 transition-all shadow-sm"
+                          >
+                            Join session
+                          </a>
+                        ) : s.meetingLink ? (
                           <a
                             href={s.meetingLink}
                             target="_blank"

@@ -11,3 +11,4 @@ next-env.d.ts
 
 # site-walker output (npm run audit:site)
 audit-report/
+scripts/lesson-page/out/

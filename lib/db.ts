@@ -537,6 +537,96 @@ export async function ensureSchema() {
       );
     `);
 
+    // ─── Session rooms (live tutoring) ───
+    // A room is one tutoring session: video between the tutor and their
+    // student(s), and the lesson page that fills in while they talk.
+    // Peers are the browser tabs in the room right now; signals carry the
+    // connection handshake between them (short-lived, pruned as we go);
+    // transcript lines exist only until the final lesson page is written,
+    // then they are deleted. Audio is never stored.
+    await prisma.$executeRawUnsafe(`
+      CREATE TABLE IF NOT EXISTS "rooms" (
+        "id"               TEXT NOT NULL,
+        "educatorId"       TEXT NOT NULL,
+        "bookingId"        TEXT,
+        "rosterStudentId"  TEXT,
+        "title"            TEXT NOT NULL DEFAULT '',
+        "inviteToken"      TEXT NOT NULL,
+        "status"           TEXT NOT NULL DEFAULT 'open',
+        "notesOn"          BOOLEAN NOT NULL DEFAULT true,
+        "page"             JSONB NOT NULL DEFAULT '{}',
+        "pageStatus"       TEXT NOT NULL DEFAULT 'none',
+        "pageUpdatedAt"    TIMESTAMP(3),
+        "transcriptCursor" BIGINT NOT NULL DEFAULT 0,
+        "notesSeconds"     INTEGER NOT NULL DEFAULT 0,
+        "notesClock"       TIMESTAMP(3),
+        "aiInputTokens"    INTEGER NOT NULL DEFAULT 0,
+        "aiOutputTokens"   INTEGER NOT NULL DEFAULT 0,
+        "startedAt"        TIMESTAMP(3),
+        "endedAt"          TIMESTAMP(3),
+        "sharedAt"         TIMESTAMP(3),
+        "createdAt"        TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        "updatedAt"        TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        CONSTRAINT "rooms_pkey" PRIMARY KEY ("id"),
+        CONSTRAINT "rooms_educatorId_fkey" FOREIGN KEY ("educatorId") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE,
+        CONSTRAINT "rooms_bookingId_fkey" FOREIGN KEY ("bookingId") REFERENCES "bookings"("id") ON DELETE SET NULL ON UPDATE CASCADE,
+        CONSTRAINT "rooms_rosterStudentId_fkey" FOREIGN KEY ("rosterStudentId") REFERENCES "educator_students"("id") ON DELETE SET NULL ON UPDATE CASCADE
+      );
+    `);
+    await prisma.$executeRawUnsafe(`CREATE INDEX IF NOT EXISTS "rooms_educatorId_idx" ON "rooms"("educatorId", "createdAt");`);
+    await prisma.$executeRawUnsafe(`CREATE INDEX IF NOT EXISTS "rooms_bookingId_idx" ON "rooms"("bookingId");`);
+    await prisma.$executeRawUnsafe(`
+      CREATE TABLE IF NOT EXISTS "room_peers" (
+        "roomId"       TEXT NOT NULL,
+        "peerId"       TEXT NOT NULL,
+        "userId"       TEXT NOT NULL,
+        "role"         TEXT NOT NULL,
+        "name"         TEXT NOT NULL DEFAULT '',
+        "notesConsent" BOOLEAN NOT NULL DEFAULT false,
+        "joinedAt"     TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        "lastSeen"     TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        "leftAt"       TIMESTAMP(3),
+        CONSTRAINT "room_peers_pkey" PRIMARY KEY ("roomId", "peerId"),
+        CONSTRAINT "room_peers_roomId_fkey" FOREIGN KEY ("roomId") REFERENCES "rooms"("id") ON DELETE CASCADE ON UPDATE CASCADE,
+        CONSTRAINT "room_peers_userId_fkey" FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE
+      );
+    `);
+    await prisma.$executeRawUnsafe(`
+      CREATE TABLE IF NOT EXISTS "room_signals" (
+        "id"        BIGSERIAL PRIMARY KEY,
+        "roomId"    TEXT NOT NULL,
+        "fromPeer"  TEXT NOT NULL,
+        "toPeer"    TEXT NOT NULL,
+        "kind"      TEXT NOT NULL,
+        "payload"   JSONB NOT NULL DEFAULT '{}',
+        "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        CONSTRAINT "room_signals_roomId_fkey" FOREIGN KEY ("roomId") REFERENCES "rooms"("id") ON DELETE CASCADE ON UPDATE CASCADE
+      );
+    `);
+    await prisma.$executeRawUnsafe(`CREATE INDEX IF NOT EXISTS "room_signals_to_idx" ON "room_signals"("roomId", "toPeer", "id");`);
+    await prisma.$executeRawUnsafe(`
+      CREATE TABLE IF NOT EXISTS "room_transcript" (
+        "id"        BIGSERIAL PRIMARY KEY,
+        "roomId"    TEXT NOT NULL,
+        "role"      TEXT NOT NULL,
+        "text"      TEXT NOT NULL,
+        "at"        INTEGER NOT NULL DEFAULT 0,
+        "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        CONSTRAINT "room_transcript_roomId_fkey" FOREIGN KEY ("roomId") REFERENCES "rooms"("id") ON DELETE CASCADE ON UPDATE CASCADE
+      );
+    `);
+    await prisma.$executeRawUnsafe(`CREATE INDEX IF NOT EXISTS "room_transcript_room_idx" ON "room_transcript"("roomId", "id");`);
+    // Which plan a tutor is on (see lib/tutorPlans.ts). No row = Starter.
+    await prisma.$executeRawUnsafe(`
+      CREATE TABLE IF NOT EXISTS "tutor_plans" (
+        "userId"    TEXT NOT NULL,
+        "plan"      TEXT NOT NULL DEFAULT 'starter',
+        "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        CONSTRAINT "tutor_plans_pkey" PRIMARY KEY ("userId"),
+        CONSTRAINT "tutor_plans_userId_fkey" FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE
+      );
+    `);
+
     // ─── Résumé: what a résumé needs on top of the Activity Tracker ───
     await prisma.$executeRawUnsafe(`
       CREATE TABLE IF NOT EXISTS "resumes" (

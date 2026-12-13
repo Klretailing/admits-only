@@ -15,7 +15,8 @@ const path = require('path');
    X-Content-Type-Options     no MIME sniffing.
    Referrer-Policy            other sites see only our origin, never full
                               URLs (which can carry ids).
-   Permissions-Policy         no camera, microphone or location access.
+   Permissions-Policy         no camera, microphone or location access, except
+                              camera, microphone and screen share on /room/*.
    Cross-Origin-Opener-Policy isolates this window from other origins while
                               still allowing PayPal's checkout popup.
    API responses are also marked no-store, so personal data is never cached
@@ -68,6 +69,9 @@ const nextConfig = {
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },
+      // Session rooms (and only they) may use the camera, microphone and screen
+      // sharing. Later entries override earlier ones for the same header.
+      { source: '/room/:path*', headers: [{ key: 'Permissions-Policy', value: 'camera=(self), microphone=(self), display-capture=(self), geolocation=(), usb=()' }] },
       { source: '/api/:path*', headers: [{ key: 'Cache-Control', value: 'no-store, max-age=0' }] },
     ];
   },

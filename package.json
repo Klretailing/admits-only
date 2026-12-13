@@ -14,7 +14,9 @@
     "audit:site": "node scripts/site-audit/walk.mjs",
     "test:security": "node scripts/security-check/run.mjs",
     "test:essays": "tsx scripts/essay-calibration/run.ts --strict",
-    "test:import": "tsx scripts/activity-import/run.ts"
+    "test:import": "tsx scripts/activity-import/run.ts",
+    "test:lesson": "tsx scripts/lesson-page/run.ts",
+    "lesson:try": "tsx scripts/lesson-page/try.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.39.0",

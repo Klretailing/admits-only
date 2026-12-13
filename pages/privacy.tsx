@@ -5,7 +5,7 @@ import Link from 'next/link';
    (see lib/email.ts, lib/ai.ts, lib/paypal.ts, app/api/subscribe, lib/analytics.ts).
    If a feature changes what is collected or who receives it, update this page. */
 
-const UPDATED = 'November 18, 2026';
+const UPDATED = 'December 11, 2026';
 
 export default function Privacy() {
   return (
@@ -30,6 +30,7 @@ export default function Privacy() {
               <li><strong>Your account:</strong> name, email address, the month and year you were born, a scrambled (hashed) copy of your password, and whether you are a student, parent or tutor. We ask for your full date of birth to check your age when you sign up, but keep only the month and year.</li>
               <li><strong>What you put in your notebook:</strong> grades and test scores, activities, essays and drafts, college lists, deadlines and notes, résumé details you choose to add (such as a phone number), Study Pod messages and files. Documents you import activities from are read on your device and not uploaded; only the activities you add are saved.</li>
               <li><strong>For tutors:</strong> students on your roster, sessions, lesson notes, reviews and earnings you record.</li>
+                <li><strong>Session rooms and lesson pages:</strong> video and audio in a session room go directly between the people in it and are never recorded or stored by us. If everyone in the session agrees to a lesson page, each person&apos;s browser turns their own speech into text using the browser&apos;s built-in speech service (Google&apos;s in Chrome, Apple&apos;s in Safari). We use that text to write the lesson page with Anthropic&apos;s AI, then delete it when the session ends; we keep only the finished page, which the tutor reviews before sharing it with the student. Anyone in the session can pause the lesson page at any time.</li>
               <li><strong>How the site is used:</strong> pages visited, buttons used and time spent, so we can tell what works. When you are signed in, this is linked to your account.</li>
               <li><strong>If you subscribe to the newsletter:</strong> name, email, region and district, and a phone number only if you choose to give one.</li>
             </ul>

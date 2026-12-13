@@ -23,6 +23,7 @@ interface StudentOption { id: string; studentName: string }
 interface ServiceOption { id: string; name: string; duration: number; price: number }
 
 const PLATFORMS = [
+  { value: 'admitsonly', label: 'AdmitsOnly Room' },
   { value: 'zoom', label: 'Zoom' },
   { value: 'google_meet', label: 'Google Meet' },
   { value: 'in_person', label: 'In Person' },
@@ -51,7 +52,7 @@ export default function EducatorSchedule() {
   const [sessionNotes, setSessionNotes] = useState('');
   const [newBooking, setNewBooking] = useState({
     title: '', studentId: '', serviceId: '', date: '', time: '',
-    duration: 60, platform: 'zoom', meetingLink: '', amount: 0, paid: false,
+    duration: 60, platform: 'admitsonly', meetingLink: '', amount: 0, paid: false,
   });
 
   useEffect(() => {
@@ -95,7 +96,7 @@ export default function EducatorSchedule() {
     });
     if (res.ok) {
       setShowAddModal(false);
-      setNewBooking({ title: '', studentId: '', serviceId: '', date: '', time: '', duration: 60, platform: 'zoom', meetingLink: '', amount: 0, paid: false });
+      setNewBooking({ title: '', studentId: '', serviceId: '', date: '', time: '', duration: 60, platform: 'admitsonly', meetingLink: '', amount: 0, paid: false });
       fetchBookings();
     }
     setSaving(false);
@@ -225,7 +226,7 @@ export default function EducatorSchedule() {
                           <span>&middot;</span>
                           <span>{booking.duration}min</span>
                           <span>&middot;</span>
-                          <span className="capitalize">{booking.platform.replace('_', ' ')}</span>
+                          <span className="capitalize">{PLATFORMS.find((p) => p.value === booking.platform)?.label || booking.platform.replace('_', ' ')}</span>
                           <span>&middot;</span>
                           {booking.amount > 0 ? (
                             <button
@@ -415,7 +416,7 @@ export default function EducatorSchedule() {
               </div>
               <div>
                 <label className="block mb-1.5 text-sm font-semibold text-primary">Platform</label>
-                <div className="grid grid-cols-4 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
                   {PLATFORMS.map(p => (
                     <button
                       key={p.value}
@@ -430,6 +431,11 @@ export default function EducatorSchedule() {
                   ))}
                 </div>
               </div>
+              {newBooking.platform === 'admitsonly' ? (
+                <p className="text-sm text-slate-600 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3">
+                  A private room is created for this session, with a lesson page that writes itself as you teach. Your student joins from their Tutor Sessions page.
+                </p>
+              ) : newBooking.platform === 'in_person' ? null : (
               <div>
                 <label className="block mb-1.5 text-sm font-semibold text-primary">Meeting Link</label>
                 <input
@@ -440,6 +446,7 @@ export default function EducatorSchedule() {
                   placeholder="https://zoom.us/j/... or meet.google.com/..."
                 />
               </div>
+              )}
               <div className="flex gap-3 pt-2">
                 <button type="button" onClick={() => setShowAddModal(false)} className="flex-1 py-3 rounded-xl border border-slate-200 text-sm font-semibold text-slate-500 hover:bg-slate-50">Cancel</button>
                 <button type="submit" disabled={saving} className="flex-1 btn-primary text-sm disabled:opacity-60">{saving ? 'Scheduling...' : 'Schedule Session'}</button>

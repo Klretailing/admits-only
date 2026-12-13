@@ -19,7 +19,7 @@ import { tracker } from '../lib/analytics'
 import { ThemeProvider } from '../lib/themeContext'
 
 // Pages that use their own layout (no Layout wrapper)
-const customLayoutPrefixes = ['/dashboard', '/educator', '/parent', '/admin', '/auth/'];
+const customLayoutPrefixes = ['/dashboard', '/educator', '/parent', '/admin', '/auth/', '/room/'];
 
 class ErrorBoundary extends ReactComponent<{ children: ReactNode }, { error: Error | null }> {
   constructor(props: { children: ReactNode }) {
