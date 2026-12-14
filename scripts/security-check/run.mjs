@@ -315,6 +315,61 @@ async function round(n) {
     const steal = await teen.req('POST', `/api/rooms/${roomId}/join`, { peerId: 'tutorpeer1', notesConsent: true }, h);
     expect(steal.status === 409, `taking the tutor's peer id: expected 409, got ${steal.status}`);
   });
+  await check('rooms', 'a student can pause the lesson page, only the tutor turns it on', async () => {
+    const h = { headers: { 'x-room-key': key } };
+    const on = await teen.req('PATCH', `/api/rooms/${roomId}`, { notesOn: true }, h);
+    expect(on.status === 403, `student turning it on: expected 403, got ${on.status}`);
+    const off = await teen.req('PATCH', `/api/rooms/${roomId}`, { notesOn: false }, h);
+    expect(off.status === 200, `student pausing: expected 200, got ${off.status}`);
+    const paused = await tutor.req('POST', `/api/rooms/${roomId}/transcript`, { peerId: 'tutorpeer1', lines: ['while paused'] });
+    expect(paused.status === 409 && paused.json?.error === 'paused', `while paused: expected 409 paused, got ${paused.status} ${paused.json?.error}`);
+    const back = await tutor.req('PATCH', `/api/rooms/${roomId}`, { notesOn: true });
+    expect(back.status === 200, `tutor turning it on: expected 200, got ${back.status}`);
+  });
+  await check('rooms', 'each person can change only their own OK, at any time', async () => {
+    const h = { headers: { 'x-room-key': key } };
+    const other = await teen.req('PATCH', `/api/rooms/${roomId}`, { peerId: 'tutorpeer1', notesConsent: false }, h);
+    expect(other.status === 403, `changing the tutor's OK: expected 403, got ${other.status}`);
+    const mine = await teen.req('PATCH', `/api/rooms/${roomId}`, { peerId: 'teenpeer01', notesConsent: true }, h);
+    expect(mine.status === 200, `giving your own OK: expected 200, got ${mine.status}`);
+    const tr = await tutor.req('POST', `/api/rooms/${roomId}/transcript`, { peerId: 'tutorpeer1', lines: ['now we can start'] });
+    expect(tr.status === 200, `after everyone agreed: expected 200, got ${tr.status} ${tr.json?.error || ''}`);
+    await teen.req('PATCH', `/api/rooms/${roomId}`, { peerId: 'teenpeer01', notesConsent: false }, h);
+    const tr2 = await tutor.req('POST', `/api/rooms/${roomId}/transcript`, { peerId: 'tutorpeer1', lines: ['should not be kept'] });
+    expect(tr2.status === 409 && tr2.json?.error === 'consent', `after the OK was taken back: expected 409 consent, got ${tr2.status} ${tr2.json?.error}`);
+    const kept = await q(`SELECT COUNT(*)::int AS n FROM "room_transcript" WHERE "roomId" = $1 AND "text" LIKE '%should not be kept%'`, [roomId]);
+    expect(kept[0].n === 0, 'a line was stored after the OK was taken back');
+    await teen.req('PATCH', `/api/rooms/${roomId}`, { peerId: 'teenpeer01', notesConsent: true }, h);
+  });
+  await check('rooms', 'only an admin can see or flip the site-wide lesson-page switch', async () => {
+    for (const [who, c] of [['signed out', new Client()], ['student', teen], ['tutor', tutor]]) {
+      const g = await c.req('GET', '/api/admin/lesson-pages');
+      const p = await c.req('PUT', '/api/admin/lesson-pages', { on: false });
+      expect(g.status === 403 && p.status === 403, `${who}: expected 403/403, got ${g.status}/${p.status}`);
+    }
+  });
+  // Flipping the switch affects every session on the site, so this one only runs against a local server.
+  if (process.env.ADMIN_PASSWORD && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(BASE)) {
+    await check('rooms', 'the site-wide switch stops transcription everywhere', async () => {
+      const admin = new Client();
+      const a = await admin.signIn((process.env.ADMIN_EMAIL || 'admin@admitsonly.com'), process.env.ADMIN_PASSWORD);
+      expect(a.ok, 'admin could not sign in');
+      try {
+        const off = await admin.req('PUT', '/api/admin/lesson-pages', { on: false });
+        expect(off.status === 200, `switching off returned ${off.status}`);
+        const tr = await tutor.req('POST', `/api/rooms/${roomId}/transcript`, { peerId: 'tutorpeer1', lines: ['site is off'] });
+        expect(tr.status === 409 && tr.json?.error === 'off', `while switched off: expected 409 off, got ${tr.status} ${tr.json?.error}`);
+        const gen = await tutor.req('POST', `/api/rooms/${roomId}/page`, {});
+        expect(gen.json?.skipped === 'off', `page update while switched off: expected skipped=off, got ${gen.status} ${JSON.stringify(gen.json)}`);
+        const view = await tutor.req('GET', `/api/rooms/${roomId}`);
+        expect(view.json?.lessonPagesOn === false, 'the room does not report lesson pages as off');
+      } finally {
+        await admin.req('PUT', '/api/admin/lesson-pages', { on: true });
+      }
+      const g = await admin.req('GET', '/api/admin/lesson-pages');
+      expect(g.status === 200 && g.json?.on === true && g.json?.month, `switch did not come back on (${g.status} ${JSON.stringify(g.json)})`);
+    });
+  }
   await check('rooms', 'ending deletes the transcript and closes the room', async () => {
     await q(`INSERT INTO "room_transcript" ("roomId", "role", "text", "at") VALUES ($1, 'tutor', 'test line', 0)`, [roomId]);
     const e = await tutor.req('POST', `/api/rooms/${roomId}/end`, {});

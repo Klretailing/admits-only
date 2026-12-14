@@ -38,7 +38,7 @@ export function useLocalMedia(): LocalMedia {
   const camIdRef = useRef<string | undefined>(undefined);
 
   const listDevices = useCallback(async () => {
-    const all = await navigator.mediaDevices.enumerateDevices().catch(() => []);
+    const all = await navigator.mediaDevices.enumerateDevices().catch((): MediaDeviceInfo[] => []);
     setDevices({ mics: all.filter((d) => d.kind === 'audioinput'), cams: all.filter((d) => d.kind === 'videoinput') });
   }, []);
 

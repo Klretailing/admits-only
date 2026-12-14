@@ -1,5 +1,5 @@
 import Head from 'next/head';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import AdminLayout from '../../components/AdminLayout';
 import { useAdminGuard } from '../../hooks/useAdminGuard';
 import ChangePasswordForm from '../../components/ChangePasswordForm';
@@ -33,6 +33,45 @@ function Toggle({ enabled, onChange, label, description }: {
         <p className="text-xs text-slate-400 mt-0.5">{description}</p>
       </div>
     </label>
+  );
+}
+
+/* ──────────────── LESSON PAGES (saves on its own, right away) ──────────────── */
+
+function LessonPagesCard() {
+  const [d, setD] = useState<{ on: boolean; changedAt: string | null; models: { live: string; final: string }; month: { sessions: number; tutors: number; pageHours: number; aiCostUsd: number } } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  useEffect(() => { fetch('/api/admin/lesson-pages').then((r) => (r.ok ? r.json() : null)).then(setD).catch(() => setErr('Couldn’t load lesson page settings.')); }, []);
+  const flip = async () => {
+    if (!d) return;
+    setBusy(true); setErr('');
+    const r = await fetch('/api/admin/lesson-pages', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ on: !d.on }) }).catch(() => null);
+    setBusy(false);
+    if (r?.ok) setD({ ...d, on: !d.on, changedAt: new Date().toISOString() });
+    else setErr('Couldn’t save. Try again.');
+  };
+  const name = (m: string) => m.replace(/^claude-/, '').replace(/-(\d)-(\d)$/, ' $1.$2').replace(/^./, (c) => c.toUpperCase());
+  return (
+    <div className="bg-white rounded-2xl border border-slate-100 p-6">
+      <h3 className="text-lg font-bold font-display text-primary mb-1">Lesson pages</h3>
+      <p className="text-sm text-slate-400 mb-3">The AI study notes written during tutor sessions. Pausing stops new pages for everyone within about 15 seconds; video sessions keep working. This switch saves on its own.</p>
+      {d ? (
+        <>
+          <div className="-mx-4">
+            <Toggle enabled={d.on} onChange={() => { if (!busy) flip(); }} label={d.on ? 'Lesson pages are on' : 'Lesson pages are paused'} description={d.changedAt ? `Last changed ${new Date(d.changedAt).toLocaleString()}` : 'On since launch'} />
+          </div>
+          <dl className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
+            <div><dt className="text-xs text-slate-400">Sessions this month</dt><dd className="font-semibold text-primary tabular-nums">{d.month.sessions}</dd></div>
+            <div><dt className="text-xs text-slate-400">Tutors</dt><dd className="font-semibold text-primary tabular-nums">{d.month.tutors}</dd></div>
+            <div><dt className="text-xs text-slate-400">Page hours</dt><dd className="font-semibold text-primary tabular-nums">{d.month.pageHours.toFixed(1)}</dd></div>
+            <div><dt className="text-xs text-slate-400">AI cost</dt><dd className="font-semibold text-primary tabular-nums">${d.month.aiCostUsd.toFixed(2)}</dd></div>
+          </dl>
+          <p className="text-xs text-slate-400 mt-3">Live updates: {name(d.models.live)} · final page: {name(d.models.final)}</p>
+        </>
+      ) : !err && <p className="text-sm text-slate-400">Loading…</p>}
+      {err && <p role="alert" className="text-sm text-red-700 mt-2">{err}</p>}
+    </div>
   );
 }
 
@@ -164,6 +203,8 @@ export default function AdminSettings() {
           {/* ─── GENERAL TAB ─── */}
           {activeTab === 'general' && (
             <>
+              <LessonPagesCard />
+
               {/* Master Controls */}
               <div className="bg-white rounded-2xl border border-slate-100 p-6">
                 <h3 className="text-lg font-bold font-display text-primary mb-2">Master Controls</h3>

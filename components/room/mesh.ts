@@ -13,6 +13,8 @@
    place, so it needs no new handshake.
    ══════════════════════════════════════════════════════════════════════ */
 
+/** What every poll reports about the room. siteOn: lesson pages aren't paused site-wide by an admin. */
+export interface RoomState { status: string; notesOn: boolean; pageStatus: string; pageUpdatedAt: string | null; siteOn: boolean }
 export interface PeerInfo { peerId: string; userId: string; role: 'tutor' | 'student'; name: string; notesConsent: boolean }
 export interface Remote { peerId: string; name: string; role: 'tutor' | 'student'; stream: MediaStream | null; state: string; quality: 'good' | 'fair' | 'poor' | null }
 
@@ -34,7 +36,7 @@ export class Mesh {
     readonly peerId: string,
     private ice: RTCIceServer[],
     local: MediaStream,
-    private onChange: (remotes: Remote[], room: { status: string; notesOn: boolean; pageStatus: string; pageUpdatedAt: string | null }, peers: PeerInfo[]) => void,
+    private onChange: (remotes: Remote[], room: RoomState, peers: PeerInfo[]) => void,
   ) {
     this.videoTrack = local.getVideoTracks()[0] || null;
     this.audioTrack = local.getAudioTracks()[0] || null;
@@ -70,9 +72,9 @@ export class Mesh {
     this.statsTimer = setInterval(() => this.measure(), 3000);
   }
 
-  private lastRoom = { status: 'open', notesOn: true, pageStatus: 'none', pageUpdatedAt: null as string | null };
+  private lastRoom: RoomState = { status: 'open', notesOn: true, pageStatus: 'none', pageUpdatedAt: null, siteOn: true };
   private lastPeers: PeerInfo[] = [];
-  private emit(room?: typeof this.lastRoom, peers?: PeerInfo[]) {
+  private emit(room?: RoomState, peers?: PeerInfo[]) {
     if (room) this.lastRoom = room;
     if (peers) this.lastPeers = peers;
     this.onChange(Array.from(this.conns.values()).map((c) => ({ peerId: c.info.peerId, name: c.info.name, role: c.info.role, stream: c.stream, state: c.pc.connectionState, quality: c.quality })), this.lastRoom, this.lastPeers);

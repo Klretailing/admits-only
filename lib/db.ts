@@ -575,6 +575,8 @@ export async function ensureSchema() {
     `);
     await prisma.$executeRawUnsafe(`CREATE INDEX IF NOT EXISTS "rooms_educatorId_idx" ON "rooms"("educatorId", "createdAt");`);
     await prisma.$executeRawUnsafe(`CREATE INDEX IF NOT EXISTS "rooms_bookingId_idx" ON "rooms"("bookingId");`);
+    // What the AI behind each lesson page cost, in millionths of a dollar.
+    await prisma.$executeRawUnsafe(`ALTER TABLE "rooms" ADD COLUMN IF NOT EXISTS "aiCostMicros" BIGINT NOT NULL DEFAULT 0;`);
     await prisma.$executeRawUnsafe(`
       CREATE TABLE IF NOT EXISTS "room_peers" (
         "roomId"       TEXT NOT NULL,
@@ -624,6 +626,16 @@ export async function ensureSchema() {
         "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
         CONSTRAINT "tutor_plans_pkey" PRIMARY KEY ("userId"),
         CONSTRAINT "tutor_plans_userId_fkey" FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE
+      );
+    `);
+    // Site-wide switches an admin can flip without a redeploy (see lib/settings.ts).
+    await prisma.$executeRawUnsafe(`
+      CREATE TABLE IF NOT EXISTS "app_settings" (
+        "key"       TEXT NOT NULL,
+        "value"     JSONB NOT NULL,
+        "updatedBy" TEXT,
+        "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        CONSTRAINT "app_settings_pkey" PRIMARY KEY ("key")
       );
     `);
 

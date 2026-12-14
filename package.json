@@ -16,7 +16,8 @@
     "test:essays": "tsx scripts/essay-calibration/run.ts --strict",
     "test:import": "tsx scripts/activity-import/run.ts",
     "test:lesson": "tsx scripts/lesson-page/run.ts",
-    "lesson:try": "tsx scripts/lesson-page/try.ts"
+    "lesson:try": "tsx scripts/lesson-page/compare.ts --setups=default",
+    "lesson:compare": "tsx scripts/lesson-page/compare.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.39.0",

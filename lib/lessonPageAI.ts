@@ -1,25 +1,62 @@
 /* ══════════════════════════════════════════════════════════════════════
    Lesson page updates from the live session transcript (server only).
 
-   Every ~5 minutes the room sends the newest transcript lines and the page
-   so far; Claude returns only the sections that are new or changed, as
-   typed blocks (see lib/lessonPage.ts), constrained by a JSON schema so the
-   reply always parses. When the session ends, one final pass rewrites the
-   whole page cleanly. Sending only new lines and getting back only changed
-   sections keeps each update small: that is most of what keeps the cost
-   per tutoring hour low.
+   Two models, each where it pays off:
+     • Live updates (every ~5 minutes during the session): a fast, low-cost
+       model reads the newest transcript lines and the page so far and
+       returns only the sections that are new or changed, as typed blocks
+       (see lib/lessonPage.ts). Students glance at this draft while they
+       learn. Default: Claude Haiku 5.5.
+     • The final page (once, when the session ends): a stronger model reads
+       the whole transcript plus the live draft and writes the page the
+       tutor reviews and the student keeps. Default: Claude Sonnet 5.5.
+   Both replies are constrained by a JSON schema, so they always parse.
 
-   Model: Claude Opus 5.5 by default (LESSON_PAGE_MODEL to override), with
-   the server-side refusal fallback on, so a declined request is re-run on a
-   fallback model instead of leaving the page blank.
+   Settings (environment variables, no code change needed):
+     LESSON_LIVE_MODEL   / LESSON_LIVE_EFFORT    default claude-haiku-5-5 / medium
+     LESSON_FINAL_MODEL  / LESSON_FINAL_EFFORT   default claude-sonnet-5-5 / medium
+
+   Models that support it get the server-side refusal fallback, so a
+   declined request is re-run on another model instead of leaving the page
+   blank. Claude Haiku 5.5 has no such fallback: a declined live update is
+   skipped and the next one, five minutes later, tries again.
+
+   Every call's cost is worked out from the token counts it reports and the
+   price table below, and added to the room (rooms.aiCostMicros), so real
+   costs can be read back per session and per month.
    ══════════════════════════════════════════════════════════════════════ */
 
 import Anthropic from '@anthropic-ai/sdk';
 import { getAIClient } from './ai';
 import { PAGE_SCHEMA, applyUpdate, cleanPage, type LessonPage } from './lessonPage';
 
-export const LESSON_MODEL = process.env.LESSON_PAGE_MODEL || 'claude-opus-5-5';
-const EFFORT = process.env.LESSON_PAGE_EFFORT || 'medium';
+export const LIVE_MODEL = process.env.LESSON_LIVE_MODEL || 'claude-haiku-5-5';
+export const FINAL_MODEL = process.env.LESSON_FINAL_MODEL || 'claude-sonnet-5-5';
+const LIVE_EFFORT = process.env.LESSON_LIVE_EFFORT || 'medium';
+const FINAL_EFFORT = process.env.LESSON_FINAL_EFFORT || 'medium';
+
+/* US dollars per million tokens (platform.claude.com pricing, checked
+   December 2026): input, output, cache read, 5-minute cache write. Claude
+   Haiku 5.5 costs more when one request's prompt is over 100,000 tokens. */
+interface Price { in: number; out: number; read: number; write: number }
+const PRICES: Record<string, { base: Price; over100k?: Price }> = {
+  'claude-opus-5-5': { base: { in: 4, out: 20, read: 0.2, write: 5 } },
+  'claude-sonnet-5-5': { base: { in: 2, out: 10, read: 0.1, write: 2.5 } },
+  'claude-haiku-5-5': { base: { in: 0.1, out: 0.5, read: 0.01, write: 0.125 }, over100k: { in: 0.5, out: 2.5, read: 0.05, write: 0.625 } },
+};
+/** Models that accept the server-side refusal fallback (`fallbacks: "default"`). */
+const HAS_SERVER_FALLBACK = /^claude-(opus-5|sonnet-5-5|fable-5|mythos-5)/;
+
+export interface CallUsage { model: string; input: number; output: number; cacheRead: number; cacheWrite: number; costMicros: number; ms: number }
+
+/** What one call cost, in millionths of a dollar (0 for a model not in the table). */
+export function costMicros(model: string, u: { input: number; output: number; cacheRead: number; cacheWrite: number }): number {
+  const p = PRICES[model] || PRICES[Object.keys(PRICES).find((k) => model.startsWith(k)) || ''];
+  if (!p) return 0;
+  const prompt = u.input + u.cacheRead + u.cacheWrite;
+  const r = prompt > 100_000 && p.over100k ? p.over100k : p.base;
+  return Math.round(u.input * r.in + u.output * r.out + u.cacheRead * r.read + u.cacheWrite * r.write);
+}
 
 export interface TranscriptLine { role: 'tutor' | 'student'; text: string; at: number }
 
@@ -37,64 +74,83 @@ Updating the page
 - title: the topic in a few words (for example "Solving quadratic equations"). subject: the school subject. summary: one or two sentences on the session so far. Return "" for any of these to keep the current value.
 - next: homework or next steps only if they were mentioned; otherwise return [].`;
 
-const FINAL = `The session has ended. Rewrite the whole page as the final version the student will keep: merge overlapping sections, order them the way the lesson built up, keep the best visual for each idea, use 3 to 8 sections, include 2 or 3 "check" questions covering the main ideas if there are none, and write a summary of the whole session. Return every section.`;
+const FINAL = `The session has ended. Write the final lesson page the student will keep, from the whole transcript below. The live draft was written in pieces during the session and can miss things or get them slightly wrong: use it as a starting point, and let the transcript decide. Merge overlapping sections, order them the way the lesson built up, keep the best visual for each idea, use 3 to 8 sections, include 2 or 3 "check" questions covering the main ideas, and write a summary of the whole session. Return every section.`;
 
 export function transcriptText(lines: TranscriptLine[]): string {
   const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   return lines.map((l) => `[${mmss(l.at)}] ${l.role === 'tutor' ? 'Tutor' : 'Student'}: ${l.text}`).join('\n');
 }
 
-export interface AIResult { page: LessonPage; usage: { input: number; output: number; cacheRead: number } }
+/** page is null when there was no usable reply; usage is null when the call never completed. Record usage either way: a declined reply is still billed. */
+export interface AIResult { page: LessonPage | null; usage: CallUsage | null }
 
-async function ask(user: string): Promise<{ raw: unknown; usage: AIResult['usage'] } | null> {
+/* Time limits. Our server functions may run for 60 seconds, so a request
+   that hangs must give up in time for the page to be saved either way. */
+const LIVE_TIMEOUT_MS = 25_000;   // one retry allowed
+const FINAL_TIMEOUT_MS = 48_000;  // no retry: the live draft is kept instead
+
+async function ask(model: string, effort: string, user: string, timeoutMs: number, retries: number): Promise<{ raw: unknown; usage: CallUsage | null }> {
   const client = getAIClient();
-  if (!client) return null;
+  if (!client) return { raw: null, usage: null };
+  const started = Date.now();
   // Fields newer than the installed SDK's types (structured outputs, effort,
-  // fallbacks) are passed through as-is.
-  const params = {
-    model: LESSON_MODEL,
+  // fallbacks) are passed through as-is. Thinking is adaptive by default.
+  const params: Record<string, unknown> = {
+    model,
     max_tokens: 16000,
-    betas: ['server-side-fallback-2026-07-01'],
-    fallbacks: 'default',
-    output_config: { effort: EFFORT, format: { type: 'json_schema', schema: PAGE_SCHEMA } },
+    output_config: { effort, format: { type: 'json_schema', schema: PAGE_SCHEMA } },
     system: [{ type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } }],
     messages: [{ role: 'user', content: user }],
-  } as unknown as Anthropic.Beta.Messages.MessageCreateParamsNonStreaming;
+  };
+  if (HAS_SERVER_FALLBACK.test(model)) { params.betas = ['server-side-fallback-2026-07-01']; params.fallbacks = 'default'; }
   try {
-    const res = (await client.beta.messages.create(params)) as unknown as {
-      stop_reason: string; content: { type: string; text?: string }[];
-      usage: { input_tokens: number; output_tokens: number; cache_read_input_tokens?: number };
+    const res = (await client.beta.messages.create(
+      params as unknown as Anthropic.Beta.Messages.MessageCreateParamsNonStreaming,
+      { timeout: timeoutMs, maxRetries: retries },
+    )) as unknown as {
+      model?: string; stop_reason: string; content: { type: string; text?: string }[];
+      usage: { input_tokens: number; output_tokens: number; cache_read_input_tokens?: number | null; cache_creation_input_tokens?: number | null };
     };
+    const served = res.model || model;
+    const t = { input: res.usage.input_tokens, output: res.usage.output_tokens, cacheRead: res.usage.cache_read_input_tokens || 0, cacheWrite: res.usage.cache_creation_input_tokens || 0 };
+    const usage: CallUsage = { model: served, ...t, costMicros: costMicros(served, t), ms: Date.now() - started };
     if (res.stop_reason === 'refusal' || res.stop_reason === 'max_tokens') {
-      console.warn('lesson page: no update, stop_reason', res.stop_reason);
-      return null;
+      console.warn(`lesson page: no update from ${served}, stop_reason ${res.stop_reason}`);
+      return { raw: null, usage };
     }
     const text = res.content.filter((b) => b.type === 'text').map((b) => b.text || '').join('');
-    return { raw: JSON.parse(text), usage: { input: res.usage.input_tokens, output: res.usage.output_tokens, cacheRead: res.usage.cache_read_input_tokens || 0 } };
+    try { return { raw: JSON.parse(text), usage }; } catch { console.error('lesson page: reply was not JSON'); return { raw: null, usage }; }
   } catch (e) {
-    if (e instanceof Anthropic.RateLimitError) console.warn('lesson page: rate limited');
+    if (e instanceof Anthropic.APIConnectionTimeoutError) console.warn(`lesson page: ${model} took longer than ${timeoutMs / 1000}s`);
+    else if (e instanceof Anthropic.RateLimitError) console.warn('lesson page: rate limited');
     else if (e instanceof Anthropic.APIError) console.error(`lesson page: API error ${e.status}:`, e.message);
-    else if (e instanceof SyntaxError) console.error('lesson page: reply was not JSON');
     else console.error('lesson page:', (e as Error).message);
-    return null;
+    return { raw: null, usage: null };
   }
 }
 
 /** A 5-minute update: merge the new and changed sections into the page. */
-export async function updateLessonPage(page: LessonPage, lines: TranscriptLine[]): Promise<AIResult | null> {
-  if (!lines.length) return null;
+export async function updateLessonPage(page: LessonPage, lines: TranscriptLine[], opts: { model?: string; effort?: string } = {}): Promise<AIResult> {
+  if (!lines.length) return { page: null, usage: null };
   const from = lines[0].at, to = lines[lines.length - 1].at;
   const user = `Page so far (JSON):\n${JSON.stringify(page)}\n\nNew transcript, ${Math.floor(from / 60)} to ${Math.ceil(to / 60)} minutes into the session:\n${transcriptText(lines)}\n\nReturn the update.`;
-  const r = await ask(user);
-  return r ? { page: applyUpdate(page, r.raw), usage: r.usage } : null;
+  const r = await ask(opts.model || LIVE_MODEL, opts.effort || LIVE_EFFORT, user, LIVE_TIMEOUT_MS, 1);
+  return { page: r.raw ? applyUpdate(page, r.raw) : null, usage: r.usage };
 }
 
-/** End of session: one pass over the page (and any lines not yet used) that returns the final page. */
-export async function finalizeLessonPage(page: LessonPage, unusedLines: TranscriptLine[]): Promise<AIResult | null> {
-  if (!page.sections.length && !unusedLines.length) return null;
-  const user = `Page so far (JSON):\n${JSON.stringify(page)}\n\n${unusedLines.length ? `Transcript since the last update:\n${transcriptText(unusedLines)}\n\n` : ''}${FINAL}`;
-  const r = await ask(user);
-  if (!r) return null;
-  const final = cleanPage(r.raw);
-  return final.sections.length ? { page: final, usage: r.usage } : null;
+/** About 100,000 tokens: far more than a long session needs. */
+const MAX_TRANSCRIPT_CHARS = 360_000;
+
+/** End of session: read the whole transcript and the live draft, and return the final page. */
+export async function finalizeLessonPage(draft: LessonPage, allLines: TranscriptLine[], opts: { model?: string; effort?: string; timeoutMs?: number } = {}): Promise<AIResult> {
+  if (!draft.sections.length && !allLines.length) return { page: null, usage: null };
+  let text = transcriptText(allLines);
+  let clipped = false;
+  if (text.length > MAX_TRANSCRIPT_CHARS) { text = text.slice(text.length - MAX_TRANSCRIPT_CHARS); text = text.slice(text.indexOf('\n') + 1); clipped = true; }
+  const user = `Live draft of the page (JSON):\n${JSON.stringify(draft)}\n\n`
+    + (allLines.length ? `The ${clipped ? 'later part of the ' : ''}session transcript${clipped ? ' (the draft covers what came before)' : ''}:\n${text}\n\n` : '')
+    + FINAL;
+  const r = await ask(opts.model || FINAL_MODEL, opts.effort || FINAL_EFFORT, user, opts.timeoutMs || FINAL_TIMEOUT_MS, 0);
+  const final = r.raw ? cleanPage(r.raw) : null;
+  return { page: final && final.sections.length ? final : null, usage: r.usage };
 }

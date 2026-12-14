@@ -5,7 +5,7 @@ import Head from 'next/head';
 import Link from 'next/link';
 import LogoMark from '../../../components/LogoMark';
 import LessonPageView, { EmptyPageHint } from '../../../components/lesson/LessonPageView';
-import { Mesh, type PeerInfo, type Remote } from '../../../components/room/mesh';
+import { Mesh, type PeerInfo, type Remote, type RoomState } from '../../../components/room/mesh';
 import { useLocalMedia } from '../../../components/room/useLocalMedia';
 import { useSpeechNotes, speechSupported } from '../../../components/room/useSpeechNotes';
 import { EMPTY_PAGE, type LessonPage } from '../../../lib/lessonPage';
@@ -24,6 +24,8 @@ interface RoomInfo {
   page: LessonPage | null;
   inviteLink?: string;
   usage?: { leftSeconds: number; plan: { name: string } };
+  /** false while an admin has paused lesson pages site-wide (video still works) */
+  lessonPagesOn?: boolean;
 }
 const UPDATE_MS = 5 * 60 * 1000;
 
@@ -71,19 +73,23 @@ function Lobby({ info, media, peerId, headers, onJoined, onFull }: {
   onJoined: (j: JoinInfo) => void; onFull: () => void;
 }) {
   const tutor = info.me.role === 'tutor';
-  const [consent, setConsent] = useState(tutor);
+  const siteOn = info.lessonPagesOn !== false;
+  // tutor: start with the lesson page on? student: OK to be included? (both can change it later)
+  const [consent, setConsent] = useState(tutor ? info.room.notesOn : false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const video = useRef<HTMLVideoElement>(null);
   useEffect(() => { if (video.current) video.current.srcObject = media.stream; }, [media.stream]);
   const join = async () => {
     setBusy(true); setErr('');
-    const r = await fetch(`/api/rooms/${info.room.id}/join`, { method: 'POST', headers, body: JSON.stringify({ peerId, notesConsent: consent }) });
+    const body = tutor ? { peerId, notesOn: siteOn ? consent : info.room.notesOn } : { peerId, notesConsent: consent };
+    const r = await fetch(`/api/rooms/${info.room.id}/join`, { method: 'POST', headers, body: JSON.stringify(body) });
     setBusy(false);
     if (r.status === 403) { onFull(); return; }
     if (!r.ok) { setErr((await r.json().catch(() => ({}))).error || 'Couldn’t join. Try again.'); return; }
     const d = await r.json();
-    onJoined({ ice: d.iceServers, startedAt: d.startedAt, consent });
+    onJoined({ ice: d.iceServers, startedAt: d.startedAt, consent: tutor ? true : consent });
+    if (tutor && siteOn) info.room.notesOn = consent;
   };
   const canSpeech = speechSupported();
   return (
@@ -115,17 +121,21 @@ function Lobby({ info, media, peerId, headers, onJoined, onFull }: {
         <h1 className="text-3xl font-bold font-display text-primary mt-1">{info.room.title}</h1>
         <p className="text-sm text-slate-500 mt-1">You’ll appear as <b className="text-primary">{info.me.name}</b>.</p>
 
+        {siteOn ? (<>
         <label className={`mt-6 flex items-start gap-3 rounded-2xl border-[1.5px] p-4 cursor-pointer ${consent ? 'border-ink bg-white' : 'border-slate-200'}`}>
           <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1 w-4 h-4" />
           <span>
-            <span className="font-semibold text-primary">{tutor ? 'Write a lesson page during this session' : 'I agree to a lesson page for this session'}</span>
+            <span className="font-semibold text-primary">{tutor ? 'Start with the lesson page on' : 'I agree to a lesson page for this session'}</span>
             <span className="block text-sm text-slate-600 mt-1 leading-relaxed">
-              What you both say becomes study notes: key ideas, diagrams and worked examples. Audio is never recorded. The words are used to write the page and then deleted. Anyone can pause it at any time.
+              What you both say becomes study notes: key ideas, diagrams and worked examples. Audio is never recorded. The words are used to write the page and then deleted. {tutor ? 'You can pause it or turn it on at any time during the session.' : 'Anyone can pause it at any time.'}
             </span>
             {!canSpeech && <span className="block text-xs text-amber-800 mt-2">This browser can’t turn your speech into text, so only the other side will be noted. Chrome, Edge or Safari can do both.</span>}
           </span>
         </label>
-        {!tutor && <p className="text-xs text-slate-500 mt-2">If you don’t agree, the session still works; there just won’t be a lesson page.</p>}
+        {!tutor && <p className="text-xs text-slate-500 mt-2">If you don’t agree, the session still works; there just won’t be a lesson page. You can change your mind during the session.</p>}
+        </>) : (
+          <p className="mt-6 rounded-2xl border-[1.5px] border-slate-200 p-4 text-sm text-slate-600">Lesson pages are switched off for now. Video, sound and screen sharing work as usual.</p>
+        )}
 
         {tutor && info.inviteLink && <InviteLink link={info.inviteLink} />}
         {err && <p role="alert" className="mt-3 text-sm text-red-700">{err}</p>}
@@ -147,7 +157,8 @@ function Live({ info, setInfo, media, peerId, roomKey, headers, join, onLeave }:
   const tutor = info.me.role === 'tutor';
   const [remotes, setRemotes] = useState<Remote[]>([]);
   const [peers, setPeers] = useState<PeerInfo[]>([]);
-  const [roomState, setRoomState] = useState({ status: 'open', notesOn: info.room.notesOn, pageStatus: info.room.pageStatus, pageUpdatedAt: info.room.pageUpdatedAt as string | null });
+  const [roomState, setRoomState] = useState<RoomState>({ status: 'open', notesOn: info.room.notesOn, pageStatus: info.room.pageStatus, pageUpdatedAt: info.room.pageUpdatedAt, siteOn: info.lessonPagesOn !== false });
+  const [myConsent, setMyConsent] = useState(join.consent);
   const [page, setPage] = useState<LessonPage>(info.page || EMPTY_PAGE);
   const [fresh, setFresh] = useState<string[]>([]);
   const [showPage, setShowPage] = useState(true);
@@ -190,7 +201,8 @@ function Live({ info, setInfo, media, peerId, roomKey, headers, join, onLeave }:
 
   // lesson page: everyone in the room must have agreed
   const everyoneAgreed = peers.length > 0 && peers.every((p) => p.notesConsent);
-  const listening = join.consent && roomState.notesOn && everyoneAgreed && media.micOn;
+  const siteOn = roomState.siteOn !== false;
+  const listening = siteOn && myConsent && roomState.notesOn && everyoneAgreed && media.micOn;
   const speech = useSpeechNotes({ roomId: info.room.id, roomKey, peerId, active: listening });
 
   // the tutor's browser asks for a page update every 5 minutes
@@ -202,21 +214,27 @@ function Live({ info, setInfo, media, peerId, roomKey, headers, join, onLeave }:
     if (r.status === 402) setNote('You’ve used this month’s lesson-page hours. The session continues without a page.');
     else if (d.page) { setPage(d.page); setFresh(d.fresh || []); setNote(''); }
     else if (force && d.skipped === 'not-enough-said') setNote('Not enough has been said yet for a page update.');
+    else if (d.skipped === 'off') setNote('');
     else if (r.status === 503) setNote(d.error || '');
   }, [info.room.id, headers]);
   useEffect(() => {
-    if (!tutor || !roomState.notesOn) return;
+    if (!tutor || !roomState.notesOn || !siteOn) return;
     const t = setInterval(() => {
       const left = UPDATE_MS - (Date.now() - lastUpdate.current);
       setNextIn(Math.max(0, left));
       if (left <= 0 && everyoneAgreed) requestUpdate(false);
     }, 1000);
     return () => clearInterval(t);
-  }, [tutor, roomState.notesOn, everyoneAgreed, requestUpdate]);
+  }, [tutor, roomState.notesOn, siteOn, everyoneAgreed, requestUpdate]);
 
   const setNotes = async (on: boolean) => {
     setRoomState((s) => ({ ...s, notesOn: on }));
+    if (on) lastUpdate.current = Date.now();
     await fetch(`/api/rooms/${info.room.id}`, { method: 'PATCH', headers, body: JSON.stringify({ notesOn: on }) }).catch(() => {});
+  };
+  const setConsent = async (ok: boolean) => {
+    setMyConsent(ok);
+    await fetch(`/api/rooms/${info.room.id}`, { method: 'PATCH', headers, body: JSON.stringify({ peerId, notesConsent: ok }) }).catch(() => {});
   };
   const toggleCam = async () => { const t = await media.toggleCam(); if (!media.sharing) await meshRef.current?.setVideoTrack(t); };
   const toggleShare = async () => {
@@ -238,7 +256,9 @@ function Live({ info, setInfo, media, peerId, roomKey, headers, join, onLeave }:
   const elapsed = useElapsed(join.startedAt);
   const others = remotes.filter((r) => r.stream || r.state !== 'closed');
   const quality = others.map((r) => r.quality).find((q) => q === 'poor') || others.map((r) => r.quality).find((q) => q === 'fair') || (others.some((r) => r.quality === 'good') ? 'good' : null);
-  const notesLabel = !join.consent ? 'Lesson page off for you'
+  const pageRunning = siteOn && roomState.notesOn && everyoneAgreed && myConsent;
+  const notesLabel = !siteOn ? 'Lesson pages are off'
+    : !myConsent ? 'Lesson page off for you'
     : !roomState.notesOn ? 'Lesson page paused'
     : !everyoneAgreed ? 'Lesson page waits for everyone to agree'
     : speech === 'unsupported' ? 'Lesson page on (your browser can’t add your words)'
@@ -250,24 +270,36 @@ function Live({ info, setInfo, media, peerId, roomKey, headers, join, onLeave }:
       <div className="px-5 pt-4 pb-3 border-b border-slate-200 flex items-center justify-between gap-2">
         <div className="min-w-0">
           <p className="text-sm font-bold text-primary">Lesson page</p>
-          <p className="text-xs text-slate-500 truncate">{roomState.notesOn ? (tutor ? `Next update in ${Math.ceil(nextIn / 60000)} min` : 'Writes itself as you go') : 'Paused'}</p>
+          <p className="text-xs text-slate-500 truncate">{!siteOn ? 'Switched off for now' : !roomState.notesOn ? (tutor ? 'Paused' : 'Paused · your tutor can turn it back on') : !everyoneAgreed ? 'Waiting for everyone’s OK' : tutor ? `Next update in ${Math.ceil(nextIn / 60000)} min` : 'Writes itself as you go'}</p>
         </div>
         <div className="flex items-center gap-1.5 flex-shrink-0">
-          {tutor && roomState.notesOn && <button onClick={() => requestUpdate(true)} className="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 hover:bg-slate-50">Update now</button>}
-          <button onClick={() => setNotes(!roomState.notesOn)} className="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 hover:bg-slate-50" aria-pressed={!roomState.notesOn}>{roomState.notesOn ? 'Pause' : 'Resume'}</button>
+          {tutor && pageRunning && <button onClick={() => requestUpdate(true)} className="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 hover:bg-slate-50">Update now</button>}
+          {siteOn && (tutor || roomState.notesOn) && <button onClick={() => setNotes(!roomState.notesOn)} className={`px-2.5 py-1.5 text-xs font-semibold rounded-lg border ${roomState.notesOn ? 'border-slate-200 hover:bg-slate-50' : 'border-ink bg-ink text-paper'}`} aria-pressed={roomState.notesOn}>{roomState.notesOn ? 'Pause' : 'Turn on'}</button>}
           <button onClick={() => setSheet(false)} className="lg:hidden p-1.5 text-slate-400" aria-label="Close lesson page">✕</button>
         </div>
       </div>
       <div className="flex-1 overflow-y-auto px-5 py-4">
         {note && <p className="mb-3 text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">{note}</p>}
-        {page.sections.length ? <LessonPageView page={page} fresh={fresh} compact /> : (
+        {siteOn && !myConsent && (
+          <div className="mb-3 rounded-xl border-[1.5px] border-ink bg-white px-4 py-3">
+            <p className="text-sm font-semibold text-primary">The lesson page needs your OK</p>
+            <p className="text-xs text-slate-600 mt-0.5">What you say is turned into study notes, then the words are deleted. Audio is never recorded.</p>
+            <button onClick={() => setConsent(true)} className="mt-2 px-3 py-1.5 text-xs font-semibold rounded-lg bg-ink text-paper">I agree</button>
+          </div>
+        )}
+        {siteOn && myConsent && tutor && roomState.notesOn && !everyoneAgreed && peers.length > 1 && (
+          <p className="mb-3 text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">Waiting for your student to agree. They’ll see a prompt next to their lesson page.</p>
+        )}
+        {!siteOn && !page.sections.length ? (
+          <EmptyPageHint>Lesson pages are switched off for now. The session works as usual.</EmptyPageHint>
+        ) : page.sections.length ? <LessonPageView page={page} fresh={fresh} compact /> : (
           <EmptyPageHint>
             <span className="note text-xl block text-slate-600 mb-1">a blank page, for now</span>
             The page starts filling in a few minutes into the lesson, from what’s taught: key ideas, diagrams, worked examples.
           </EmptyPageHint>
         )}
       </div>
-      <p className="px-5 py-2.5 border-t border-slate-200 text-[11px] text-slate-500">Audio isn’t recorded. {tutor ? 'You’ll review the page before your student gets it.' : 'Your tutor reviews the page before you get it.'}</p>
+      <p className="px-5 py-2.5 border-t border-slate-200 text-[11px] text-slate-500">Audio isn’t recorded. {tutor ? 'You’ll review the page before your student gets it.' : 'Your tutor reviews the page before you get it.'}{!tutor && siteOn && myConsent && <> <button onClick={() => setConsent(false)} className="underline">Leave me out</button></>}</p>
     </div>
   );
 
@@ -277,8 +309,8 @@ function Live({ info, setInfo, media, peerId, roomKey, headers, join, onLeave }:
       <header className="h-14 flex-shrink-0 px-4 flex items-center gap-3 border-b border-slate-200 bg-white/70">
         <span className="w-8 h-8 rounded-lg logo-tile flex items-center justify-center flex-shrink-0"><LogoMark size={16} /></span>
         <p className="font-semibold truncate min-w-0">{info.room.title}</p>
-        <span className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${roomState.notesOn && everyoneAgreed && join.consent ? 'bg-emerald-50 text-emerald-800' : 'bg-slate-100 text-slate-600'}`} aria-live="polite">
-          <span className={`w-1.5 h-1.5 rounded-full ${roomState.notesOn && everyoneAgreed && join.consent ? 'bg-emerald-600 animate-pulse' : 'bg-slate-400'}`} />{notesLabel}
+        <span className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${pageRunning ? 'bg-emerald-50 text-emerald-800' : 'bg-slate-100 text-slate-600'}`} aria-live="polite">
+          <span className={`w-1.5 h-1.5 rounded-full ${pageRunning ? 'bg-emerald-600 animate-pulse' : 'bg-slate-400'}`} />{notesLabel}
         </span>
         <span className="ml-auto flex items-center gap-3 text-sm text-slate-500">
           {quality && <span className="flex items-center gap-1.5" title={`Connection: ${quality}`}><span className={`w-2 h-2 rounded-full ${quality === 'good' ? 'bg-emerald-500' : quality === 'fair' ? 'bg-amber-500' : 'bg-red-500'}`} /><span className="hidden sm:inline capitalize">{quality}</span></span>}
