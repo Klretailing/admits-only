@@ -5,6 +5,7 @@ import { authOptions } from '../../../lib/auth';
 import { prisma, ensureSchema } from '../../../lib/db';
 import { isAIEnabled, getAIClient } from '../../../lib/ai';
 import { ADAM_PERSONA, ADAM_KNOWLEDGE } from '../../../lib/adamKnowledge';
+import { ADAM_DAILY_LIMIT, ADAM_MAX_CHARS, dailyUse, returnDailyUse, takeDailyUse, type DailyUse } from '../../../lib/aiLimits';
 
 // Adam — the deeply-knowledgeable, memory-having AI college counselor.
 //
@@ -217,6 +218,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   const session = await getServerSession(req, res, authOptions);
   if (!session?.user) return res.status(401).json({ error: 'Unauthorized' });
   const userId = (session.user as any).id;
+  // Admins test Adam often, so the daily limit doesn't apply to them.
+  const limited = (session.user as any).role !== 'admin';
   await ensureSchema();
 
   // ---- GET: restore the persisted thread --------------------------------
@@ -233,7 +236,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         content: m.content,
         createdAt: m.createdAt,
       }));
-      return res.json({ messages, available: isAIEnabled() });
+      const limit = limited ? await dailyUse(userId, 'adam', ADAM_DAILY_LIMIT).catch(() => null) : null;
+      return res.json({ messages, available: isAIEnabled(), limit });
     } catch {
       return res.json({ messages: [], available: isAIEnabled() });
     }
@@ -259,6 +263,18 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   }
 
   // ---- POST: a new chat turn --------------------------------------------
+  const message = typeof req.body?.message === 'string' ? req.body.message.trim() : '';
+  if (!message) {
+    return res.status(400).json({ error: 'message is required' });
+  }
+  if (message.length > ADAM_MAX_CHARS) {
+    return res.status(400).json({ error: 'too_long', errorCode: 'TOO_LONG', maxChars: ADAM_MAX_CHARS });
+  }
+  if (limited) {
+    const today = await dailyUse(userId, 'adam', ADAM_DAILY_LIMIT);
+    if (!today.ok) return res.status(429).json({ error: 'daily_limit', errorCode: 'DAILY_LIMIT', limit: today });
+  }
+
   if (!isAIEnabled()) {
     return res.status(503).json({
       error: 'Adam is not configured. Add ANTHROPIC_API_KEY to enable.',
@@ -266,9 +282,14 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     });
   }
 
-  const message = typeof req.body?.message === 'string' ? req.body.message.trim() : '';
-  if (!message) {
-    return res.status(400).json({ error: 'message is required' });
+  // 0. The daily limit. Counted before the model call so parallel requests
+  //    can't slip past it; given back below if the call fails.
+  let limit: DailyUse | null = null;
+  if (limited) {
+    limit = await takeDailyUse(userId, 'adam', ADAM_DAILY_LIMIT);
+    if (!limit.ok) {
+      return res.status(429).json({ error: 'daily_limit', errorCode: 'DAILY_LIMIT', limit });
+    }
   }
 
   // 1. Load prior turns (chronological).
@@ -323,6 +344,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   } catch (e: any) {
     const errMsg = e?.message || String(e);
     console.error('Adam chat error:', errMsg);
+    if (limited) await returnDailyUse(userId, 'adam').catch(() => {});
 
     if (errMsg.includes('credit balance is too low') || errMsg.includes('billing')) {
       return res.status(503).json({ error: 'billing', errorCode: 'BILLING', available: false });
@@ -376,5 +398,5 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   }
 
   // 7. Return the reply.
-  return res.json({ reply, available: true });
+  return res.json({ reply, available: true, limit });
 }

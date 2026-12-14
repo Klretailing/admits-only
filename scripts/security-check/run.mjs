@@ -417,6 +417,36 @@ async function round(n) {
   });
 
   /* ai */
+  await check('ai', 'the old unlimited AI endpoints are gone', async () => {
+    for (const p of ['/api/ai/chat', '/api/ai/agent', '/api/ai/essay-feedback']) {
+      const r = await teen.req('POST', p, { message: 'hi', messages: [{ role: 'user', content: 'hi' }] });
+      expect(r.status === 404, `${p} returned ${r.status}`);
+    }
+  });
+  await check('ai', 'Adam stops at the daily limit, and clearing the chat does not reset it', async () => {
+    const me = (await teen.req('GET', '/api/auth/session')).json?.user?.id;
+    expect(me, 'no user id in the session');
+    const perDay = Math.max(1, Number(process.env.ADAM_DAILY_LIMIT) || 30);
+    await teen.req('GET', '/api/ai/adam'); // makes sure the table exists
+    await q(`INSERT INTO "ai_daily_usage" ("userId", "feature", "day", "count") VALUES ($1, 'adam', (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date, $2)
+             ON CONFLICT ("userId", "feature", "day") DO UPDATE SET "count" = $2`, [me, perDay]);
+    try {
+      const r = await teen.req('POST', '/api/ai/adam', { message: 'one more question' });
+      expect(r.status === 429 && r.json?.errorCode === 'DAILY_LIMIT', `at the limit: expected 429 DAILY_LIMIT, got ${r.status} ${r.json?.errorCode}`);
+      expect(r.json?.limit?.left === 0 && r.json?.limit?.resetsAt, 'the reply does not say when the limit resets');
+      await teen.req('DELETE', '/api/ai/adam');
+      const again = await teen.req('POST', '/api/ai/adam', { message: 'after clearing' });
+      expect(again.status === 429, `after clearing the chat: expected 429, got ${again.status}`);
+      const g = await teen.req('GET', '/api/ai/adam');
+      expect(g.json?.limit?.left === 0, `GET reports ${g.json?.limit?.left} left`);
+    } finally {
+      await q(`DELETE FROM "ai_daily_usage" WHERE "userId" = $1`, [me]);
+    }
+  });
+  await check('ai', 'Adam refuses a very long message before it reaches the model', async () => {
+    const r = await teen.req('POST', '/api/ai/adam', { message: 'a'.repeat(4001) });
+    expect(r.status === 400 && r.json?.errorCode === 'TOO_LONG', `expected 400 TOO_LONG, got ${r.status} ${r.json?.errorCode}`);
+  });
   await check('ai', "Adam's instructions disclose it's an AI and carry teen-safety rules", async () => {
     const src = fs.readFileSync(path.join(ROOT, 'lib/adamKnowledge.ts'), 'utf8');
     expect(/an AI college admissions guide/.test(src), 'no AI disclosure');

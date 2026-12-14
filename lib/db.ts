@@ -639,6 +639,18 @@ export async function ensureSchema() {
       );
     `);
 
+    // ─── Daily limits on AI features (see lib/aiLimits.ts) ───
+    await prisma.$executeRawUnsafe(`
+      CREATE TABLE IF NOT EXISTS "ai_daily_usage" (
+        "userId"  TEXT NOT NULL,
+        "feature" TEXT NOT NULL,
+        "day"     DATE NOT NULL,
+        "count"   INTEGER NOT NULL DEFAULT 0,
+        CONSTRAINT "ai_daily_usage_pkey" PRIMARY KEY ("userId", "feature", "day"),
+        CONSTRAINT "ai_daily_usage_userId_fkey" FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE CASCADE
+      );
+    `);
+
     // ─── Résumé: what a résumé needs on top of the Activity Tracker ───
     await prisma.$executeRawUnsafe(`
       CREATE TABLE IF NOT EXISTS "resumes" (

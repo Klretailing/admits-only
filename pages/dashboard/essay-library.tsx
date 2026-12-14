@@ -45,7 +45,6 @@ interface PaypalTier {
   name: string;
   scope: string;
   price: number;
-  anchor: number;
   includes: string;
   currency?: string;
 }
@@ -293,7 +292,6 @@ export default function EssaySamples() {
   const allTier = config?.tiers?.find((t) => t.id === 'all') || null;
   const readerIsUc = reader?.essay?.schoolSlug === UC_SLUG;
   const ownsUc = (access.schools || []).includes(UC_SLUG);
-  const savePct = (t: PaypalTier) => Math.round(((t.anchor - t.price) / t.anchor) * 100);
 
   return (
     <DashboardLayout>
@@ -484,9 +482,6 @@ export default function EssaySamples() {
                           You&rsquo;re previewing ~{Math.round((reader.previewFraction ?? 0.25) * 100)}% of this{' '}
                           <span className="font-medium text-slate-600">{reader.essay.school}</span> essay. Unlock the full text (plus downloads):
                         </p>
-                        <span className="inline-flex items-center gap-1.5 mt-2.5 text-[11px] font-bold text-rose-600 bg-rose-50 border border-rose-100 rounded-full px-2.5 py-1">
-                          🔥 Launch pricing — limited time
-                        </span>
                       </div>
 
                       {config === null ? (
@@ -530,8 +525,7 @@ export default function EssaySamples() {
                               </div>
                               <div className="mt-3 flex items-end gap-2">
                                 <span className="text-2xl font-bold font-display text-primary">${ucTier.price.toFixed(2)}</span>
-                                <span className="text-sm text-slate-400 line-through mb-1">${ucTier.anchor.toFixed(2)}</span>
-                                <span className="mb-1.5 text-[10px] font-bold text-emerald-700 bg-emerald-50 rounded px-1.5 py-0.5">SAVE {savePct(ucTier)}%</span>
+                                <span className="text-sm text-slate-500 mb-1">one-time</span>
                               </div>
                               <div className="mt-4"><div id="paypal-btn-uc" className="min-h-[42px]" /></div>
                               {!readerIsUc && (
@@ -556,8 +550,7 @@ export default function EssaySamples() {
                               </div>
                               <div className="mt-3 flex items-end gap-2">
                                 <span className="text-2xl font-bold font-display text-primary">${allTier.price.toFixed(2)}</span>
-                                <span className="text-sm text-slate-400 line-through mb-1">${allTier.anchor.toFixed(2)}</span>
-                                <span className="mb-1.5 text-[10px] font-bold text-emerald-700 bg-emerald-50 rounded px-1.5 py-0.5">SAVE {savePct(allTier)}%</span>
+                                <span className="text-sm text-slate-500 mb-1">one-time</span>
                               </div>
                               <div className="mt-4"><div id="paypal-btn-all" className="min-h-[42px]" /></div>
                             </div>

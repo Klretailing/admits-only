@@ -1,9 +1,17 @@
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/router';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
 import EducatorDashboardLayout from '../../components/EducatorDashboardLayout';
+import TutorPlanCards from '../../components/TutorPlanCards';
+import { BETA_EVERYONE_PRO } from '../../lib/tutorPlans';
+
+/* Tutor billing: the plan you're on, how much of its lesson-page time is
+   used, and the plans (the same cards as on Lesson Pages, from
+   lib/tutorPlans.ts). Nothing is charged yet. */
+
+interface Usage { plan: { id: string; name: string; pageHours: number }; usedSeconds: number; limitSeconds: number; leftSeconds: number }
 
 const ComingSoonChip = () => (
   <span className="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-500">
@@ -11,42 +19,22 @@ const ComingSoonChip = () => (
   </span>
 );
 
-interface PlanCard {
-  name: string;
-  tagline: string;
-  features: string[];
-  current?: boolean;
-  note?: string;
-}
-
-const planCards: PlanCard[] = [
-  {
-    name: 'Free',
-    tagline: 'Everything you need to get started',
-    features: ['Up to 3 active students', 'Core CRM & student profiles', 'Essay reviews'],
-    current: true,
-  },
-  {
-    name: 'Pro',
-    tagline: 'For growing tutoring practices',
-    features: ['Unlimited students', 'Advanced analytics', 'Branded invites', 'Priority support'],
-  },
-  {
-    name: 'Marketplace',
-    tagline: 'Get discovered & paid in-app',
-    features: ['Accept payments through AdmitsOnly', 'Automatic invoicing', 'Small per-transaction fee'],
-    note: 'Optional add-on',
-  },
-];
+const fmtH = (s: number) => (s >= 3600 ? `${(s / 3600).toFixed(1)} h` : `${Math.round(s / 60)} min`);
 
 export default function EducatorBilling() {
   const { data: session, status } = useSession();
   const router = useRouter();
+  const [usage, setUsage] = useState<Usage | null | undefined>(undefined);
 
   useEffect(() => {
     if (status === 'unauthenticated') router.push('/auth/login');
     if (status === 'authenticated' && !['educator','admin'].includes((session?.user as any)?.role)) router.push('/dashboard');
   }, [status, session, router]);
+
+  useEffect(() => {
+    if (status !== 'authenticated') return;
+    fetch('/api/rooms').then((r) => (r.ok ? r.json() : null)).then((d) => setUsage(d?.usage || null)).catch(() => setUsage(null));
+  }, [status]);
 
   if (status === 'loading' || status === 'unauthenticated') {
     return (
@@ -59,6 +47,8 @@ export default function EducatorBilling() {
     );
   }
 
+  const pct = usage ? Math.min(100, Math.round((usage.usedSeconds / Math.max(1, usage.limitSeconds)) * 100)) : 0;
+
   return (
     <EducatorDashboardLayout>
       <Head><title>Billing &amp; Payouts | AdmitsOnly Educator</title></Head>
@@ -67,11 +57,11 @@ export default function EducatorBilling() {
         {/* Header */}
         <div>
           <h1 className="text-2xl font-bold font-display text-primary">Billing &amp; Payouts</h1>
-          <p className="mt-1 text-sm text-slate-500">Manage your plan and payout preferences. Nothing to pay today.</p>
+          <p className="mt-1 text-sm text-slate-500">Your plan and payout preferences. Nothing to pay today.</p>
         </div>
 
         {/* Current plan card */}
-        <section className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
+        <section className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6" aria-busy={usage === undefined}>
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div className="flex items-start gap-4">
               <div className="w-10 h-10 rounded-xl bg-emerald-500 flex items-center justify-center flex-shrink-0">
@@ -79,13 +69,17 @@ export default function EducatorBilling() {
                   <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                 </svg>
               </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <h2 className="text-lg font-bold text-primary">You&apos;re on the Free plan</h2>
-                  <span className="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">Active</span>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 min-h-[1.75rem]">
+                  {usage === undefined
+                    ? <span className="h-5 w-48 rounded bg-slate-100 animate-pulse" />
+                    : <h2 className="text-lg font-bold text-primary">You&apos;re on {usage ? usage.plan.name : BETA_EVERYONE_PRO ? 'Pro' : 'Starter'}</h2>}
+                  <span className="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">{BETA_EVERYONE_PRO ? 'Free during the beta' : 'Active'}</span>
                 </div>
                 <p className="mt-1 text-sm text-slate-500">
-                  AdmitsOnly is free for tutors while we grow. Keep building your practice on us.
+                  {usage
+                    ? `${fmtH(usage.usedSeconds)} of ${usage.plan.pageHours} h of lesson pages used this month.`
+                    : 'Video sessions are unlimited; lesson-page hours reset each month.'}
                 </p>
               </div>
             </div>
@@ -95,56 +89,22 @@ export default function EducatorBilling() {
                 disabled
                 className="rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-white opacity-50 cursor-not-allowed"
               >
-                Upgrade
+                Change plan
               </button>
             </div>
           </div>
+          {usage && (
+            <div className="mt-4 h-2 rounded-full bg-slate-100 overflow-hidden" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Lesson-page hours used">
+              <div className={`h-full rounded-full ${pct >= 90 ? 'bg-amber-500' : 'bg-ink'}`} style={{ width: `${pct}%` }} />
+            </div>
+          )}
+          {usage && <p className="text-xs text-slate-500 mt-2">Video sessions are unlimited on every plan. Only the time a lesson page is being written counts.</p>}
         </section>
 
         {/* Plan comparison */}
-        <section className="space-y-4">
-          <div>
-            <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-wider">Plans</h2>
-            <p className="mt-1 text-xs text-slate-400">Pricing is still being finalized. Displayed for preview only.</p>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {planCards.map((plan) => (
-              <div
-                key={plan.name}
-                className={`bg-white rounded-2xl border shadow-sm p-6 flex flex-col ${
-                  plan.current ? 'border-emerald-200' : 'border-slate-100'
-                }`}
-              >
-                <div className="flex items-center justify-between">
-                  <h3 className="text-base font-bold text-primary">{plan.name}</h3>
-                  {plan.current ? (
-                    <span className="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
-                      Current
-                    </span>
-                  ) : (
-                    <ComingSoonChip />
-                  )}
-                </div>
-                <p className="mt-1 text-xs text-slate-400">{plan.tagline}</p>
-                <p className="mt-3 text-sm font-semibold text-primary">
-                  {plan.current ? 'Free' : 'Price TBD'}
-                </p>
-                <ul className="mt-4 space-y-2 flex-1">
-                  {plan.features.map((f) => (
-                    <li key={f} className="flex items-start gap-2 text-sm text-slate-600">
-                      <svg className="w-4 h-4 text-emerald-500 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                      </svg>
-                      <span>{f}</span>
-                    </li>
-                  ))}
-                </ul>
-                {plan.note && (
-                  <p className="mt-4 text-xs text-slate-400">{plan.note}</p>
-                )}
-              </div>
-            ))}
-          </div>
+        <section>
+          <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-1">Plans</h2>
+          <TutorPlanCards currentId={usage?.plan.id} />
         </section>
 
         {/* Payouts section */}

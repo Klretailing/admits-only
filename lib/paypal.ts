@@ -57,15 +57,15 @@ export async function checkPaypalConnection(): Promise<{ ok: boolean; status?: n
 /**
  * Purchasable access tiers. `scope` is what gets written to essay_purchases
  * and checked by hasEssayAccess(): 'all' unlocks everything; a school slug
- * unlocks just that school. `anchorUsd` is the "was" price shown struck-through.
+ * unlocks just that school. There are no "was" prices: what's shown is what
+ * is charged, with no countdowns or limited-time claims.
  * Prices/names live here so they're easy to change in one place.
  */
 export interface EssayTier {
   id: 'uc' | 'all';
   name: string;
   scope: string;
-  priceUsd: number;   // launch price (what is charged)
-  anchorUsd: number;  // original price, shown struck-through
+  priceUsd: number;   // what is charged
   currency: 'USD';
   description: string; // shown on the PayPal receipt
   includes: string;    // one-line coverage summary for the UI
@@ -77,7 +77,6 @@ export const ESSAY_TIERS: Record<'uc' | 'all', EssayTier> = {
     name: 'UC Essay Vault',
     scope: 'university-of-california',
     priceUsd: 14.99,
-    anchorUsd: 24.99,
     currency: 'USD',
     description: 'AdmitsOnly — UC Essay Vault (all University of California essays)',
     includes: 'Every University of California personal-insight essay',
@@ -87,7 +86,6 @@ export const ESSAY_TIERS: Record<'uc' | 'all', EssayTier> = {
     name: 'Full Repository',
     scope: 'all',
     priceUsd: 29.99,
-    anchorUsd: 44.99,
     currency: 'USD',
     description: 'AdmitsOnly — Full Essay Repository (all schools)',
     includes: 'Every premium essay across all 46 schools (UC included)',

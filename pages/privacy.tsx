@@ -49,7 +49,7 @@ export default function Privacy() {
             <h2 className="text-2xl font-bold text-primary">Services that help us run AdmitsOnly</h2>
             <ul className="mt-3 list-disc pl-5 space-y-2">
               <li><strong>Vercel</strong> hosts the website and its database.</li>
-              <li><strong>Anthropic</strong> powers the AI features, such as Adam and AI essay feedback. When you use one, the text you send it (and the parts of your notebook it needs to answer) goes to Anthropic to produce a reply. Under its commercial terms, Anthropic does not use this data to train its models.</li>
+              <li><strong>Anthropic</strong> powers the AI features: Adam and the lesson pages in session rooms. When you use one, the text you send it (and the parts of your notebook it needs to answer) goes to Anthropic to produce a reply. Under its commercial terms, Anthropic does not use this data to train its models.</li>
               <li><strong>Resend</strong> sends our emails, such as deadline reminders and password resets.</li>
               <li><strong>Beehiiv</strong> runs the newsletter.</li>
               <li><strong>PayPal</strong> handles payments. We never see or store your card details.</li>

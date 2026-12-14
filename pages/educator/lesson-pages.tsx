@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
 import EducatorDashboardLayout from '../../components/EducatorDashboardLayout';
-import { PLANS, PLAN_ORDER, BETA_EVERYONE_PRO } from '../../lib/tutorPlans';
+import TutorPlanCards from '../../components/TutorPlanCards';
 
 /* Tutor: start a session, see recent ones and their lesson pages, and the plan. */
 
@@ -102,24 +102,8 @@ export default function LessonPagesPage() {
         </div>
 
         <div>
-          <h2 className="text-base font-bold text-primary">Plans</h2>
-          <p className="text-sm text-slate-500 mt-1">{BETA_EVERYONE_PRO ? 'During the beta every tutor gets Pro free. Billing opens soon; we’ll email you first.' : 'Pick the plan that fits your schedule.'}</p>
-          <div className="mt-3 grid md:grid-cols-3 gap-4">
-            {PLAN_ORDER.map((id) => {
-              const p = PLANS[id], current = usage?.plan.id === id;
-              return (
-                <div key={id} className={`rounded-2xl border-[1.5px] bg-white p-5 ${current ? 'border-ink' : 'border-slate-200'}`}>
-                  <div className="flex items-baseline justify-between">
-                    <p className="font-bold text-primary">{p.name}</p>
-                    {current && <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-ink text-paper">Your plan</span>}
-                  </div>
-                  <p className="mt-2"><span className="text-3xl font-bold font-display">{p.price ? `$${p.price}` : 'Free'}</span>{p.price ? <span className="text-sm text-slate-500"> / month</span> : null}</p>
-                  <p className="text-sm text-slate-500 mt-1">{p.blurb}</p>
-                  <ul className="mt-3 space-y-1.5 text-sm">{p.features.map((f) => <li key={f} className="flex gap-2"><span aria-hidden className="text-emerald-700">✓</span>{f}</li>)}</ul>
-                </div>
-              );
-            })}
-          </div>
+          <h2 className="text-base font-bold text-primary mb-1">Plans</h2>
+          <TutorPlanCards currentId={usage?.plan.id} />
         </div>
       </div>
     </EducatorDashboardLayout>
