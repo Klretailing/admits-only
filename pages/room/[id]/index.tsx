@@ -304,7 +304,7 @@ function Live({ info, setInfo, media, peerId, roomKey, headers, join, onLeave }:
   );
 
   return (
-    <div className="h-[100dvh] flex flex-col bg-[#f7f3ea] text-primary">
+    <div className="h-[100dvh] flex flex-col bg-[#ffffff] text-primary">
       <Head><title>{info.room.title} | AdmitsOnly</title></Head>
       <header className="h-14 flex-shrink-0 px-4 flex items-center gap-3 border-b border-slate-200 bg-white/70">
         <span className="w-8 h-8 rounded-lg logo-tile flex items-center justify-center flex-shrink-0"><LogoMark size={16} /></span>
@@ -427,7 +427,7 @@ const fmtHours = (sec: number) => { const h = sec / 3600; return h >= 1 ? `${h.t
 
 function Shell({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-[100dvh] bg-[#f7f3ea] text-primary">
+    <div className="min-h-[100dvh] bg-[#ffffff] text-primary">
       <header className="h-14 px-4 sm:px-6 flex items-center border-b border-slate-200 bg-white/70">
         <Link href="/" className="flex items-center gap-2 font-display font-bold"><span className="w-8 h-8 rounded-lg logo-tile flex items-center justify-center flex-shrink-0"><LogoMark size={16} /></span>AdmitsOnly</Link>
       </header>

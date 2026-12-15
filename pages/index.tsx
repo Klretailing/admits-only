@@ -47,10 +47,12 @@ const GRADES: { grade: string; title: string; body: string; tools: string[] }[] 
 ];
 
 type Tool = { name: string; body: string; href: string; tag?: string };
-const SECTIONS: { verb: string; line: string; icon: ReactNode; tools: Tool[] }[] = [
+/* Each section's icon sits on a pastel highlighter sticker (styles/notebook.css). */
+const SECTIONS: { verb: string; line: string; icon: ReactNode; sticker: string; tools: Tool[] }[] = [
   {
     verb: 'Write',
     line: 'Feedback that makes the next draft easier.',
+    sticker: 'sticker-butter',
     icon: <path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4zM13.5 6.5l4 4" />,
     tools: [
       { name: 'Essay coach', body: 'Live notes on structure, rhythm, tone and word choice while you write.', href: '/dashboard/essays' },
@@ -62,6 +64,7 @@ const SECTIONS: { verb: string; line: string; icon: ReactNode; tools: Tool[] }[]
   {
     verb: 'Plan',
     line: 'Know what is due, and what comes next.',
+    sticker: 'sticker-sky',
     icon: <path d="M7 3v3M17 3v3M4 8h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM8 13l2.5 2.5L16 11" />,
     tools: [
       { name: 'Profile & activities', body: 'GPA, test scores (optional) and every activity, with a read on breadth and depth.', href: '/dashboard/profile' },
@@ -72,6 +75,7 @@ const SECTIONS: { verb: string; line: string; icon: ReactNode; tools: Tool[] }[]
   {
     verb: 'Explore',
     line: 'See what is out there before you have to choose.',
+    sticker: 'sticker-mint',
     icon: <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15.5 8.5l-2 5-5 2 2-5 5-2z" />,
     tools: [
       { name: 'Career roadmap', body: 'Pick a major, see the careers it leads to and the path to get there.', href: '/dashboard/career-roadmap' },
@@ -81,6 +85,7 @@ const SECTIONS: { verb: string; line: string; icon: ReactNode; tools: Tool[] }[]
   {
     verb: 'Together',
     line: 'Nobody should do high school alone.',
+    sticker: 'sticker-lavender',
     icon: <path d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2.5 19a5.5 5.5 0 0 1 11 0M10.5 19a5.5 5.5 0 0 1 11 0" />,
     tools: [
       { name: 'Study pods', body: 'Small groups with chat, shared files and a focus timer.', href: '/dashboard/pods' },
@@ -269,7 +274,7 @@ export default function Home() {
           {SECTIONS.map((s) => (
             <section key={s.verb} className="rounded-2xl border bg-white p-6 sm:p-7">
               <div className="flex items-center gap-3">
-                <span className="w-10 h-10 rounded-xl border-[1.5px] border-ink flex items-center justify-center"><Icon>{s.icon}</Icon></span>
+                <span className={`w-10 h-10 rounded-xl border-[1.5px] border-ink flex items-center justify-center ${s.sticker}`}><Icon>{s.icon}</Icon></span>
                 <div>
                   <h3 className="text-2xl font-bold leading-none">{s.verb}</h3>
                   <p className="mt-1 text-sm text-slate-600">{s.line}</p>

@@ -532,7 +532,7 @@ function DeviceDonut({ desktop, mobile }: { desktop: number; mobile: number }) {
 
   return (
     <svg viewBox="0 0 80 80" className="w-full h-full">
-      <circle cx="40" cy="40" r="36" fill="none" stroke="#f9f4eb" strokeWidth="8" />
+      <circle cx="40" cy="40" r="36" fill="none" stroke="#f4f4f4" strokeWidth="8" />
       <circle
         cx="40" cy="40" r="36" fill="none"
         stroke="url(#donut-grad)" strokeWidth="8"

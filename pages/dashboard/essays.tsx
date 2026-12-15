@@ -1565,12 +1565,12 @@ function analyzeMotifs(rawBullets: string[]): MotifAnalysis {
 /* ─── Visual Board: Color palette ─── */
 
 const MOTIF_PALETTE = [
-  { bg: '#f6f2e9', border: '#7a7771', text: '#43433f', accent: '#99958e', light: '#d7d3cb', gradient: 'from-indigo-500 to-violet-500' },
-  { bg: '#f7f2ea', border: '#93908a', text: '#4c4843', accent: '#ccc8c0', light: '#eae6de', gradient: 'from-amber-500 to-orange-500' },
-  { bg: '#f5f0e8', border: '#87837d', text: '#464440', accent: '#c0bab3', light: '#e6e3db', gradient: 'from-emerald-500 to-teal-500' },
-  { bg: '#eeeae2', border: '#cc4440', text: '#891715', accent: '#fb7468', light: '#dcd9d1', gradient: 'from-rose-500 to-pink-500' },
-  { bg: '#f3efe7', border: '#817d76', text: '#474641', accent: '#b4b1aa', light: '#e4dfd7', gradient: 'from-sky-500 to-blue-500' },
-  { bg: '#f0ece3', border: '#6d6a65', text: '#3e3d39', accent: '#a29f98', light: '#e0dad2', gradient: 'from-purple-500 to-fuchsia-500' },
+  { bg: '#f2f2f2', border: '#7a7771', text: '#43433f', accent: '#99958e', light: '#d7d3cb', gradient: 'from-indigo-500 to-violet-500' },
+  { bg: '#f3f3f3', border: '#93908a', text: '#4c4843', accent: '#ccc8c0', light: '#e6e6e6', gradient: 'from-amber-500 to-orange-500' },
+  { bg: '#f1f1f1', border: '#87837d', text: '#464440', accent: '#c0bab3', light: '#e3e3e3', gradient: 'from-emerald-500 to-teal-500' },
+  { bg: '#eaeaea', border: '#cc4440', text: '#891715', accent: '#fb7468', light: '#dcd9d1', gradient: 'from-rose-500 to-pink-500' },
+  { bg: '#efefef', border: '#817d76', text: '#474641', accent: '#b4b1aa', light: '#e0e0e0', gradient: 'from-sky-500 to-blue-500' },
+  { bg: '#ececec', border: '#6d6a65', text: '#3e3d39', accent: '#a29f98', light: '#dbdbdb', gradient: 'from-purple-500 to-fuchsia-500' },
 ];
 
 /* ─── Interactive Storyboard Component (HTML-based, draggable) ─── */

@@ -181,7 +181,7 @@ function ProgressRing({ pct, size = 36, stroke = 3 }: { pct: number; size?: numb
   return (
     <div className="relative flex-shrink-0" style={{ width: size, height: size }}>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
-        <circle cx={center} cy={center} r={r} fill="none" stroke="#ebe7df" strokeWidth={stroke} />
+        <circle cx={center} cy={center} r={r} fill="none" stroke="#e7e7e7" strokeWidth={stroke} />
         <circle
           cx={center} cy={center} r={r} fill="none"
           stroke="#7a7771" strokeWidth={stroke}

@@ -862,7 +862,7 @@ function ClientProfileScorer() {
               <div className="flex flex-col items-center justify-center">
                 <div className="relative w-48 h-48">
                   <svg className="w-full h-full -rotate-90" viewBox="0 0 120 120">
-                    <circle cx="60" cy="60" r="52" fill="none" stroke="#f9f4eb" strokeWidth="10" />
+                    <circle cx="60" cy="60" r="52" fill="none" stroke="#f4f4f4" strokeWidth="10" />
                     <circle cx="60" cy="60" r="52" fill="none" stroke="url(#scoreGrad)" strokeWidth="10"
                       strokeDasharray={`${2 * Math.PI * 52}`}
                       strokeDashoffset={`${2 * Math.PI * 52 * (1 - 0.82)}`}
@@ -924,9 +924,9 @@ function ClientProfileScorer() {
             <div className="mt-8 bg-surface rounded-xl p-5">
               <h4 className="text-sm font-bold text-primary mb-3">Where You Stand (vs. Peer Applicants)</h4>
               <svg viewBox="0 0 500 200" className="w-full">
-                <rect x="300" y="10" width="190" height="90" fill="#fff8ef" rx="4" />
-                <rect x="120" y="50" width="180" height="100" fill="#fffaf4" rx="4" />
-                <rect x="10" y="100" width="110" height="90" fill="#f9f4ec" rx="4" />
+                <rect x="300" y="10" width="190" height="90" fill="#f9f9f9" rx="4" />
+                <rect x="120" y="50" width="180" height="100" fill="#fbfbfb" rx="4" />
+                <rect x="10" y="100" width="110" height="90" fill="#f5f5f5" rx="4" />
                 <text x="395" y="30" textAnchor="middle" className="text-[9px] fill-emerald-600 font-semibold">Competitive</text>
                 <text x="210" y="70" textAnchor="middle" className="text-[9px] fill-amber-600 font-semibold">Developing</text>
                 <text x="65" y="120" textAnchor="middle" className="text-[9px] fill-red-500 font-semibold">Needs Work</text>

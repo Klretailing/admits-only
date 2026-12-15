@@ -1457,7 +1457,7 @@ export default function CollegeHeatmapPage() {
                   sliderDebounceRef.current = setTimeout(() => tracker.feature('college-heatmap', 'gpa_slider', { gpa: v }), 800);
                 }}
                 className="w-full h-2 rounded-full appearance-none cursor-pointer accent-accent"
-                style={{ background: `linear-gradient(to right, #7a7771 ${((gpa - 2) / 2) * 100}%, #ebe7df ${((gpa - 2) / 2) * 100}%)` }}
+                style={{ background: `linear-gradient(to right, #7a7771 ${((gpa - 2) / 2) * 100}%, #e7e7e7 ${((gpa - 2) / 2) * 100}%)` }}
               />
               <div className="flex justify-between text-[10px] text-slate-400 mt-1"><span>2.0</span><span>3.0</span><span>4.0</span></div>
             </div>
@@ -1478,7 +1478,7 @@ export default function CollegeHeatmapPage() {
                   sliderDebounceRef.current = setTimeout(() => tracker.feature('college-heatmap', 'sat_slider', { sat: v }), 800);
                 }}
                 className="w-full h-2 rounded-full appearance-none cursor-pointer accent-accent"
-                style={{ background: `linear-gradient(to right, #7a7771 ${sat ? ((sat - 790) / 810) * 100 : 0}%, #ebe7df ${sat ? ((sat - 790) / 810) * 100 : 0}%)` }}
+                style={{ background: `linear-gradient(to right, #7a7771 ${sat ? ((sat - 790) / 810) * 100 : 0}%, #e7e7e7 ${sat ? ((sat - 790) / 810) * 100 : 0}%)` }}
               />
               <div className="flex justify-between text-xs text-slate-600 mt-1"><span>Off</span><span>1200</span><span>1600</span></div>
             </div>
@@ -1496,7 +1496,7 @@ export default function CollegeHeatmapPage() {
                   sliderDebounceRef.current = setTimeout(() => tracker.feature('college-heatmap', 'act_slider', { act: v }), 800);
                 }}
                 className="w-full h-2 rounded-full appearance-none cursor-pointer accent-accent"
-                style={{ background: `linear-gradient(to right, #7a7771 ${(act / 36) * 100}%, #ebe7df ${(act / 36) * 100}%)` }}
+                style={{ background: `linear-gradient(to right, #7a7771 ${(act / 36) * 100}%, #e7e7e7 ${(act / 36) * 100}%)` }}
               />
               <div className="flex justify-between text-xs text-slate-600 mt-1"><span>Off</span><span>18</span><span>36</span></div>
               {act > 0 && <p className="text-[10px] text-slate-400 mt-1">SAT equivalent: {actToSat(act)}</p>}

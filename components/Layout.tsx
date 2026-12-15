@@ -96,7 +96,7 @@ function FooterNewsletter() {
         required
         className="w-full min-w-0 px-3 py-2 rounded-lg bg-white/10 border border-white/15 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-white/60 focus:ring-1 focus:ring-white/30"
       />
-      <button type="submit" className="self-start px-4 py-2 bg-[#f6f3ec] text-[#1c1b19] text-sm font-semibold rounded-lg hover:bg-[#fffdf8] transition-colors whitespace-nowrap">
+      <button type="submit" className="self-start px-4 py-2 bg-[#f3f3f3] text-[#1c1b19] text-sm font-semibold rounded-lg hover:bg-[#fdfdfd] transition-colors whitespace-nowrap">
         Subscribe
       </button>
     </form>

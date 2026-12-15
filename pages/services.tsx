@@ -180,7 +180,7 @@ function ScoreLoopMotion() {
               </linearGradient>
             </defs>
             {/* base ring */}
-            <circle cx="96" cy="96" r="70" fill="none" stroke="#f9f4eb" strokeWidth="10" />
+            <circle cx="96" cy="96" r="70" fill="none" stroke="#f4f4f4" strokeWidth="10" />
             {/* animated arc */}
             <circle
               cx="96"

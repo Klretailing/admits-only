@@ -38,12 +38,12 @@ module.exports = {
         card: 'rgb(var(--card) / <alpha-value>)',
         'red-pencil': INK.redPencil,
       },
-      /* One handwritten family, two voices (see styles/notebook.css):
-         body text at zero informality so data stays crisp, headings at full
-         informality with a little bounce so they read hand-lettered.
-         Caveat is the margin-note voice; Literata is the student's own page. */
+      /* Two voices (see styles/notebook.css): Shantell Sans, hand-lettered,
+         for headings; Inter for interface text so lists, numbers and
+         deadlines stay crisp. Caveat is the margin-note voice; Literata is
+         the student's own page. */
       fontFamily: {
-        sans: ['"Shantell Sans Variable"', 'ui-rounded', 'system-ui', 'sans-serif'],
+        sans: ['"Inter Variable"', 'Inter', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
         display: ['"Shantell Sans Variable"', 'ui-rounded', 'system-ui', 'sans-serif'],
         hand: ['"Caveat Variable"', 'cursive'],
         serif: ['"Literata Variable"', 'Georgia', 'serif'],

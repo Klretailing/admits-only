@@ -12,7 +12,8 @@
    changes its hue:
 
      • red / rose / pink  → red pencil (OKLCH hue ~27), chroma capped
-     • every other hue    → warm graphite (OKLCH hue ~80, near-zero chroma)
+     • every other hue    → graphite (OKLCH hue ~80 at a chroma so low it
+                            reads as neutral grey on white paper)
 
    WCAG contrast is a function of luminance alone, so every contrast ratio
    measured before the conversion holds after it, by construction. That is
@@ -29,12 +30,18 @@
 /* Deliberate tokens. Everything else is derived. */
 const INK = {
   ink: '#1c1b19',        // primary text, primary buttons, card borders
-  paper: '#f6f3ec',      // page background
-  card: '#fffdf8',       // card / "white"
+  paper: '#ffffff',      // page background: clean white paper
+  card: '#ffffff',       // card / "white"
   redPencil: '#b42318',  // errors, overdue, destructive — nothing else
 };
 
-const GRAPHITE_HUE = 80;   // OKLCH degrees: a faint warm, like pencil on paper
+const GRAPHITE_HUE = 80;   // OKLCH degrees: pencil graphite
+/* Chroma of the graphite at OKLab lightness L. It used to be 0.004 + 0.009L,
+   which tinted every light grey cream (≈0.013 at the top) and made white
+   paper read as oatmeal. Now it fades to zero as L rises: light greys are
+   true neutral on white paper, and only the darkest inks keep a breath of
+   warmth (at most 0.004). */
+const graphiteChroma = (L) => 0.004 * (1 - L);
 const RED_HUE = 27;
 const RED_CHROMA_MAX = 0.17;
 
@@ -119,7 +126,7 @@ function inkify(hex) {
      a neighbour 0.1% away — harmless once, but a drift if repeated. */
   let h0 = (Math.atan2(lab0[2], lab0[1]) * 180) / Math.PI; if (h0 < 0) h0 += 360;
   const nearHue = (a, b, tol) => Math.abs(((a - b + 540) % 360) - 180) <= tol;
-  const isGraphite = origC < 0.006 || (origC <= 0.004 + 0.009 * lab0[0] + 0.004 && nearHue(h0, GRAPHITE_HUE, 45));
+  const isGraphite = origC < 0.006 || (origC <= graphiteChroma(lab0[0]) + 0.004 && nearHue(h0, GRAPHITE_HUE, 45));
   const isPencil = red && nearHue(h0, RED_HUE, 4) && origC <= RED_CHROMA_MAX + 0.004;
   if (isGraphite || isPencil) { cache.set(key, key); return key; }
 
@@ -127,7 +134,7 @@ function inkify(hex) {
   let lo = 0, hi = 1, out = lin;
   for (let i = 0; i < 40; i++) {
     const mid = (lo + hi) / 2;
-    const C = red ? Math.min(origC, RED_CHROMA_MAX) : 0.004 + 0.009 * mid;
+    const C = red ? Math.min(origC, RED_CHROMA_MAX) : graphiteChroma(mid);
     out = oklchToLinFit(mid, C, red ? RED_HUE : GRAPHITE_HUE);
     if (luminanceLin(out) < Y) lo = mid; else hi = mid;
   }

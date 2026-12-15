@@ -74,7 +74,7 @@ export default function LessonNotes() {
   const pending = !tutor && info && info.room.pageStatus !== 'shared';
 
   return (
-    <div className="min-h-[100dvh] bg-[#f7f3ea] text-primary">
+    <div className="min-h-[100dvh] bg-[#ffffff] text-primary">
       <Head><title>{page?.title || info?.room.title || 'Lesson page'} | AdmitsOnly</title></Head>
       <style>{`@media print { .no-print { display: none !important; } html, body { background: #fff !important; } .paper { box-shadow: none !important; border: 0 !important; margin: 0 !important; max-width: none !important; padding: 0 !important; } @page { size: letter; margin: 0.6in; } }`}</style>
       <header className="no-print h-14 px-4 sm:px-6 flex items-center gap-3 border-b border-slate-200 bg-white/70">
