@@ -474,3 +474,25 @@ html.dark :is(.sticker-mint, .sticker-sky, .sticker-lavender, .sticker-butter, .
 /* Untoned duotone fill: a 20% wash of the icon colour, unless a sticker
    above it asks for paper white. */
 .ico:not([class*="tone-"]) [opacity="0.2"] { fill: var(--ico-fill, currentColor); opacity: var(--ico-fill-opacity, 0.2); }
+
+/* ─── news category tags (Sunday Notes) ────────────────────────────────
+   A word run over with a highlighter: the category's pastel behind ink
+   that stays dark in both themes, like the stickers above. */
+.hl-tag {
+  display: inline-flex; align-items: center; gap: 0.25rem;
+  padding: 0.0625rem 0.4375rem; border-radius: 0.3125rem;
+  font-size: 11px; line-height: 1.35rem; font-weight: 600; white-space: nowrap;
+  background-color: rgb(var(--hl, var(--hl-sky))); color: rgb(28 27 25);
+}
+.hl-tag.tone-mint { --hl: var(--hl-mint); }
+.hl-tag.tone-sky { --hl: var(--hl-sky); }
+.hl-tag.tone-lavender { --hl: var(--hl-lavender); }
+.hl-tag.tone-butter { --hl: var(--hl-butter); }
+.hl-tag.tone-peach { --hl: var(--hl-peach); }
+.hl-tag.tone-blush { --hl: var(--hl-blush); }
+/* "Why it matters": a margin note with a highlighter stripe. */
+.why-note { border-left: 4px solid rgb(var(--hl-butter)); background: rgb(var(--hl-butter) / 0.16); }
+html.dark .why-note { background: rgb(var(--hl-butter) / 0.08); }
+@keyframes news-slide-in { from { transform: translateX(100%); } to { transform: translateX(0); } }
+.news-drawer { animation: news-slide-in 0.22s ease-out; }
+@media (prefers-reduced-motion: reduce) { .news-drawer { animation: none; } }

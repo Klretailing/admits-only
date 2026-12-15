@@ -4,7 +4,7 @@ import { useRouter } from 'next/router';
 import { useSession } from 'next-auth/react';
 import { useState, type ReactNode } from 'react';
 import LogoMark from './LogoMark';
-import { Ico, BookOpenText, CalendarDots, ChartLineUp, ChatsCircle, CurrencyDollar, Gauge, GearSix, List, PenNib, ShieldCheck, SignOut, Sparkle, Student, Users, VideoCamera, X } from './icons';
+import { Ico, BookOpenText, CalendarDots, ChartLineUp, ChatsCircle, CurrencyDollar, Gauge, GearSix, List, Newspaper, PenNib, ShieldCheck, SignOut, Sparkle, Student, Users, VideoCamera, X } from './icons';
 
 const adminLinks = [
   {
@@ -60,6 +60,12 @@ const adminLinks = [
     label: 'Demos',
     mobileLabel: 'Demos',
     icon: <Ico icon={CalendarDots} tone="sky" className="quiet" />,
+  },
+  {
+    href: '/admin/news',
+    label: 'News',
+    mobileLabel: 'News',
+    icon: <Ico icon={Newspaper} tone="butter" className="quiet" />,
   },
   {
     href: '/admin/analytics',

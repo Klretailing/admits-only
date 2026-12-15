@@ -8,7 +8,9 @@
    Navigation uses this to colour only the page you are on. */
 import type { Icon as PhosphorIcon } from '@phosphor-icons/react/dist/lib/types';
 
+export { ArrowSquareOut } from '@phosphor-icons/react/dist/csr/ArrowSquareOut';
 export { BookOpenText } from '@phosphor-icons/react/dist/csr/BookOpenText';
+export { CalendarBlank } from '@phosphor-icons/react/dist/csr/CalendarBlank';
 export { CalendarCheck } from '@phosphor-icons/react/dist/csr/CalendarCheck';
 export { CalendarDots } from '@phosphor-icons/react/dist/csr/CalendarDots';
 export { CalendarPlus } from '@phosphor-icons/react/dist/csr/CalendarPlus';
@@ -26,6 +28,7 @@ export { FileText } from '@phosphor-icons/react/dist/csr/FileText';
 export { Gauge } from '@phosphor-icons/react/dist/csr/Gauge';
 export { GearSix } from '@phosphor-icons/react/dist/csr/GearSix';
 export { Globe } from '@phosphor-icons/react/dist/csr/Globe';
+export { GraduationCap } from '@phosphor-icons/react/dist/csr/GraduationCap';
 export { IdentificationCard } from '@phosphor-icons/react/dist/csr/IdentificationCard';
 export { Key } from '@phosphor-icons/react/dist/csr/Key';
 export { Lightbulb } from '@phosphor-icons/react/dist/csr/Lightbulb';
@@ -33,8 +36,10 @@ export { Lightning } from '@phosphor-icons/react/dist/csr/Lightning';
 export { LinkSimple } from '@phosphor-icons/react/dist/csr/LinkSimple';
 export { List } from '@phosphor-icons/react/dist/csr/List';
 export { ListChecks } from '@phosphor-icons/react/dist/csr/ListChecks';
+export { MapPin } from '@phosphor-icons/react/dist/csr/MapPin';
 export { MapTrifold } from '@phosphor-icons/react/dist/csr/MapTrifold';
 export { Moon } from '@phosphor-icons/react/dist/csr/Moon';
+export { Newspaper } from '@phosphor-icons/react/dist/csr/Newspaper';
 export { NotePencil } from '@phosphor-icons/react/dist/csr/NotePencil';
 export { Path } from '@phosphor-icons/react/dist/csr/Path';
 export { PenNib } from '@phosphor-icons/react/dist/csr/PenNib';

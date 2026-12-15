@@ -1,6 +1,8 @@
 {
   "crons": [
-    { "path": "/api/cron/emails?job=daily", "schedule": "0 16 * * *" },
-    { "path": "/api/cron/emails?job=digest", "schedule": "30 16 * * 0" }
+    {"path": "/api/cron/emails?job=daily", "schedule": "0 16 * * *"},
+    {"path": "/api/cron/emails?job=digest", "schedule": "30 16 * * 0"},
+    {"path": "/api/cron/news", "schedule": "0 11 * * 0"},
+    {"path": "/api/cron/news", "schedule": "0 13 * * 0"}
   ]
 }

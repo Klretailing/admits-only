@@ -35,3 +35,9 @@ export async function lessonPagesOn(): Promise<boolean> {
   const v = await getSetting<{ on?: boolean }>('lessonPages', { on: true });
   return v?.on !== false;
 }
+
+/** The weekly news research run (Sunday Notes) is on unless an admin paused it. */
+export async function newsAgentOn(): Promise<boolean> {
+  const v = await getSetting<{ on?: boolean }>('newsAgent', { on: true });
+  return v?.on !== false;
+}

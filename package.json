@@ -16,6 +16,7 @@
     "test:essays": "tsx scripts/essay-calibration/run.ts --strict",
     "test:import": "tsx scripts/activity-import/run.ts",
     "test:lesson": "tsx scripts/lesson-page/run.ts",
+    "test:news": "tsx scripts/news/run.ts",
     "lesson:try": "tsx scripts/lesson-page/compare.ts --setups=default",
     "lesson:compare": "tsx scripts/lesson-page/compare.ts",
     "brand": "node scripts/brand/render.mjs"

@@ -8,13 +8,13 @@ import { useTheme } from '../lib/themeContext';
 import { tracker } from '../lib/analytics';
 import LogoMark from './LogoMark';
 import { useEscapeKey } from '../hooks/useEscapeKey';
-import { Ico, BookOpenText, ClipboardText, FileText, GearSix, List, MapTrifold, Moon, Path, PenNib, ShieldCheck, SignOut, SquaresFour, Sun, UserCircle, UsersThree, VideoCamera, X } from './icons';
+import { Ico, BookOpenText, ClipboardText, FileText, GearSix, List, MapTrifold, Moon, Newspaper, Path, PenNib, ShieldCheck, SignOut, SquaresFour, Sun, UserCircle, UsersThree, VideoCamera, X } from './icons';
 
 /** The desktop sidebar, grouped the way the homepage describes the notebook
  *  (Plan, Write, Together) so ten links read as three short lists. Settings
  *  sits at the bottom with the other account controls. */
 const NAV_GROUPS: { title: string | null; hrefs: string[] }[] = [
-  { title: null, hrefs: ['/dashboard'] },
+  { title: null, hrefs: ['/dashboard', '/dashboard/news'] },
   { title: 'Plan', hrefs: ['/dashboard/profile', '/dashboard/progress', '/dashboard/college-heatmap', '/dashboard/career-roadmap'] },
   { title: 'Write', hrefs: ['/dashboard/essays', '/dashboard/essay-library', '/dashboard/resume'] },
   { title: 'Together', hrefs: ['/dashboard/pods', '/dashboard/sessions'] },
@@ -29,6 +29,12 @@ const sidebarLinks = [
     label: 'Overview',
     mobileLabel: 'Home',
     icon: <Ico icon={SquaresFour} tone="mint" className="quiet" />,
+  },
+  {
+    href: '/dashboard/news',
+    label: 'News',
+    mobileLabel: 'News',
+    icon: <Ico icon={Newspaper} tone="butter" className="quiet" />,
   },
   {
     href: '/dashboard/profile',

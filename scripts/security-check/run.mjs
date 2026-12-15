@@ -388,6 +388,30 @@ async function round(n) {
     const r = await new Client().req('GET', '/api/cron/emails');
     expect(r.status === 401, `expected 401, got ${r.status}`);
   });
+  await check('access', 'the paid weekly news run starts only with the cron secret', async () => {
+    // 401 with CRON_SECRET set, 503 without it; never a run, whatever the headers say.
+    for (const headers of [{}, { authorization: 'Bearer wrong-secret' }, { 'x-vercel-cron': '1' }]) {
+      const r = await new Client().req('GET', '/api/cron/news', undefined, { headers });
+      expect(r.status === 401 || r.status === 503, `${JSON.stringify(headers)}: expected 401 or 503, got ${r.status}`);
+    }
+  });
+  await check('access', 'the news feed needs sign-in', async () => {
+    const out = await new Client().req('GET', '/api/news');
+    expect(out.status === 401, `signed out: expected 401, got ${out.status}`);
+    const r = await teen.req('GET', '/api/news');
+    expect(r.status === 200 && Array.isArray(r.json?.items), `student: expected 200 with items, got ${r.status}`);
+  });
+  await check('access', 'only an admin can see, run or edit the news', async () => {
+    for (const [who, c] of [['signed out', new Client()], ['student', teen], ['tutor', tutor]]) {
+      const codes = [
+        (await c.req('GET', '/api/admin/news')).status,
+        (await c.req('PUT', '/api/admin/news', { on: false })).status,
+        (await c.req('POST', '/api/admin/news', { action: 'run' })).status,
+        (await c.req('PATCH', '/api/admin/news', { itemId: 'x', hidden: true })).status,
+      ];
+      expect(codes.every((x) => x === 403), `${who}: expected 403s, got ${codes.join('/')}`);
+    }
+  });
 
   /* payments */
   await check('payments', 'checkout endpoints require sign-in', async () => {
