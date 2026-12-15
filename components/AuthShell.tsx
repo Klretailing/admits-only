@@ -15,8 +15,8 @@ export default function AuthShell({ title, subtitle, children, footer }: {
             <div className="w-10 h-10 rounded-xl logo-tile flex items-center justify-center">
               <LogoMark size={20} />
             </div>
-            <span className="text-xl font-bold font-display tracking-tight text-primary">
-              Admits<span className="gradient-text">Only</span>
+            <span className="text-xl wordmark text-primary">
+              AdmitsOnly
             </span>
           </Link>
           <h1 className="text-2xl font-bold font-display text-primary">{title}</h1>

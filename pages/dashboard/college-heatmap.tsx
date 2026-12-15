@@ -12,6 +12,7 @@ import DeadlineChips from '../../components/DeadlineChips';
 import PageHeader from '../../components/PageHeader';
 import { deadlinesFor, orderedRounds } from '../../lib/deadlines';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
+import { Ico, TrendUp } from '../../components/icons';
 
 /* ──────────────────────── TYPES ──────────────────────── */
 
@@ -879,9 +880,7 @@ function TrendsView() {
         <div className="flex flex-col sm:flex-row sm:items-start gap-4">
           <div className="flex items-center gap-3 flex-1">
             <div className="w-10 h-10 rounded-xl bg-orange-500 flex items-center justify-center shadow-sm">
-              <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-              </svg>
+              <Ico icon={TrendUp} size={22} className="text-white" />
             </div>
             <div>
               <h2 className="text-lg font-bold font-display text-primary">Admissions Forecast</h2>

@@ -77,7 +77,7 @@ export default function JoinInvite() {
             <div className="w-9 h-9 rounded-xl logo-tile flex items-center justify-center">
               <LogoMark size={18} />
             </div>
-            <span className="text-lg font-bold tracking-tight text-slate-900">AdmitsOnly</span>
+            <span className="text-lg wordmark text-slate-900">AdmitsOnly</span>
           </div>
 
           <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-8">

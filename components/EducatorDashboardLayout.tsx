@@ -6,118 +6,74 @@ import { useState, type ReactNode } from 'react';
 import { useTheme } from '../lib/themeContext';
 import LogoMark from './LogoMark';
 import { useEscapeKey } from '../hooks/useEscapeKey';
+import { Ico, CalendarDots, ChartLineUp, CreditCard, GearSix, List, Moon, NotePencil, PenNib, SignOut, SquaresFour, Storefront, Sun, UsersThree, VideoCamera, Wallet, X } from './icons';
 
 const sidebarLinks = [
   {
     href: '/educator',
     label: 'Overview',
     mobileLabel: 'Home',
-    icon: (
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-      </svg>
-    ),
+    icon: <Ico icon={SquaresFour} tone="mint" className="quiet" />,
   },
   {
     href: '/educator/students',
     label: 'My Students',
     mobileLabel: 'Students',
-    icon: (
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-      </svg>
-    ),
+    icon: <Ico icon={UsersThree} tone="lavender" className="quiet" />,
   },
   {
     href: '/educator/schedule',
     label: 'Schedule',
     mobileLabel: 'Schedule',
-    icon: (
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-      </svg>
-    ),
+    icon: <Ico icon={CalendarDots} tone="sky" className="quiet" />,
   },
   {
     href: '/educator/lesson-pages',
     label: 'Video Sessions',
     mobileLabel: 'Video',
-    icon: (
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M15 10l4.5-2.5v9L15 14M4 7h11v10H4zM7 10.5h5M7 13.5h3" />
-      </svg>
-    ),
+    icon: <Ico icon={VideoCamera} tone="peach" className="quiet" />,
   },
   {
     href: '/educator/earnings',
     label: 'Earnings',
     mobileLabel: 'Earnings',
-    icon: (
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-      </svg>
-    ),
+    icon: <Ico icon={Wallet} tone="mint" className="quiet" />,
   },
   {
     href: '/educator/essay-reviews',
     label: 'Essay Reviews',
     mobileLabel: 'Essays',
-    icon: (
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-      </svg>
-    ),
+    icon: <Ico icon={PenNib} tone="butter" className="quiet" />,
   },
   {
     href: '/educator/student-progress',
     label: 'Student Progress',
     mobileLabel: 'Progress',
-    icon: (
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-      </svg>
-    ),
+    icon: <Ico icon={ChartLineUp} tone="sky" className="quiet" />,
   },
   {
     href: '/educator/session-notes',
     label: 'Session Notes',
     mobileLabel: 'Notes',
-    icon: (
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-      </svg>
-    ),
+    icon: <Ico icon={NotePencil} tone="butter" className="quiet" />,
   },
   {
     href: '/educator/services',
     label: 'Services',
     mobileLabel: 'Services',
-    icon: (
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-      </svg>
-    ),
+    icon: <Ico icon={Storefront} tone="lavender" className="quiet" />,
   },
   {
     href: '/educator/billing',
     label: 'Billing',
     mobileLabel: 'Billing',
-    icon: (
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M3 10h18M7 15h.01M11 15h2M5 6h14a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2z" />
-      </svg>
-    ),
+    icon: <Ico icon={CreditCard} tone="peach" className="quiet" />,
   },
   {
     href: '/educator/settings',
     label: 'Settings',
     mobileLabel: 'Settings',
-    icon: (
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-      </svg>
-    ),
+    icon: <Ico icon={GearSix} tone="peach" className="quiet" />,
   },
 ];
 
@@ -141,8 +97,8 @@ export default function EducatorDashboardLayout({ children }: { children: ReactN
               <LogoMark size={18} />
             </div>
             <div>
-              <span className="text-lg font-bold font-display tracking-tight text-primary">
-                Admits<span className="gradient-text">Only</span>
+              <span className="text-lg wordmark text-primary">
+                AdmitsOnly
               </span>
               <span className="block text-[10px] font-semibold text-emerald-600 uppercase tracking-wider -mt-0.5">Educator</span>
             </div>
@@ -155,6 +111,7 @@ export default function EducatorDashboardLayout({ children }: { children: ReactN
             return (
               <Link
                 key={link.href}
+                aria-current={active ? 'page' : undefined}
                 href={link.href}
                 className={`flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 ${
                   active
@@ -177,13 +134,9 @@ export default function EducatorDashboardLayout({ children }: { children: ReactN
             title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
           >
             {theme === 'dark' ? (
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-              </svg>
+              <Ico icon={Sun} tone="butter" className="quiet" />
             ) : (
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-              </svg>
+              <Ico icon={Moon} tone="lavender" className="quiet" />
             )}
             {theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
           </button>
@@ -191,9 +144,7 @@ export default function EducatorDashboardLayout({ children }: { children: ReactN
             onClick={() => signOutAndForget({ callbackUrl: '/' })}
             className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-500 hover:text-red-600 hover:bg-red-50 transition-all mt-1"
           >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-            </svg>
+            <Ico icon={SignOut} />
             Sign Out
           </button>
         </div>
@@ -210,14 +161,14 @@ export default function EducatorDashboardLayout({ children }: { children: ReactN
                   <LogoMark size={18} />
                 </div>
                 <div>
-                  <span className="text-lg font-bold font-display tracking-tight text-primary">
-                    Admits<span className="gradient-text">Only</span>
+                  <span className="text-lg wordmark text-primary">
+                    AdmitsOnly
                   </span>
                   <span className="block text-[10px] font-semibold text-emerald-600 uppercase tracking-wider -mt-0.5">Educator</span>
                 </div>
               </Link>
               <button onClick={() => setMobileMenuOpen(false)} aria-label="Close menu" className="p-2 rounded-lg text-slate-600 hover:text-primary hover:bg-slate-50">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+                <Ico icon={X} />
               </button>
             </div>
             <nav className="flex-1 p-4 space-y-1">
@@ -226,6 +177,7 @@ export default function EducatorDashboardLayout({ children }: { children: ReactN
                 return (
                   <Link
                     key={link.href}
+                    aria-current={active ? 'page' : undefined}
                     href={link.href}
                     onClick={() => setMobileMenuOpen(false)}
                     className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${
@@ -252,9 +204,7 @@ export default function EducatorDashboardLayout({ children }: { children: ReactN
                 onClick={() => { setMobileMenuOpen(false); signOutAndForget({ callbackUrl: '/' }); }}
                 className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-500 hover:text-red-600 hover:bg-red-50 transition-all"
               >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                </svg>
+                <Ico icon={SignOut} />
                 Sign Out
               </button>
             </div>
@@ -273,13 +223,11 @@ export default function EducatorDashboardLayout({ children }: { children: ReactN
               aria-label="Open menu"
               className="lg:hidden p-1.5 rounded-lg text-slate-500 hover:text-primary hover:bg-slate-50 transition-all"
             >
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M4 6h16M4 12h16M4 18h16" />
-              </svg>
+              <Ico icon={List} size={24} />
             </button>
             <div className="lg:hidden">
-              <span className="text-base font-bold font-display text-primary">
-                Admits<span className="gradient-text">Only</span>
+              <span className="text-base wordmark text-primary">
+                AdmitsOnly
               </span>
             </div>
             <div className="hidden lg:flex items-center gap-3">
@@ -304,13 +252,9 @@ export default function EducatorDashboardLayout({ children }: { children: ReactN
               title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
             >
               {theme === 'dark' ? (
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-                </svg>
+                <Ico icon={Sun} tone="butter" className="quiet" />
               ) : (
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-                </svg>
+                <Ico icon={Moon} tone="lavender" className="quiet" />
               )}
             </button>
             <div className="text-right hidden sm:block">
@@ -336,6 +280,7 @@ export default function EducatorDashboardLayout({ children }: { children: ReactN
             return (
               <Link
                 key={link.href}
+                aria-current={active ? 'page' : undefined}
                 href={link.href}
                 className={`flex flex-col items-center justify-center gap-0.5 flex-1 h-full transition-all relative ${
                   active ? 'text-emerald-600' : 'text-slate-400'

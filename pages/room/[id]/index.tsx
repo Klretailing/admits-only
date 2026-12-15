@@ -429,7 +429,7 @@ function Shell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-[100dvh] bg-[#ffffff] text-primary">
       <header className="h-14 px-4 sm:px-6 flex items-center border-b border-slate-200 bg-white/70">
-        <Link href="/" className="flex items-center gap-2 font-display font-bold"><span className="w-8 h-8 rounded-lg logo-tile flex items-center justify-center flex-shrink-0"><LogoMark size={16} /></span>AdmitsOnly</Link>
+        <Link href="/" className="flex items-center gap-2 wordmark"><span className="w-8 h-8 rounded-lg logo-tile flex items-center justify-center flex-shrink-0"><LogoMark size={16} /></span>AdmitsOnly</Link>
       </header>
       {children}
     </div>

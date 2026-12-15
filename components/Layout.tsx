@@ -18,8 +18,8 @@ function Logo() {
         <LogoMark size={20} />
       </div>
       <div className="flex flex-col">
-        <span className="text-xl font-bold font-display tracking-tight text-primary leading-none">
-          Admits<span className="gradient-text">Only</span>
+        <span className="text-xl wordmark text-primary leading-none">
+          AdmitsOnly
         </span>
         <span className="text-[10px] font-medium text-slate-400 tracking-widest uppercase leading-none mt-1.5">
           Learning Collective
@@ -306,7 +306,7 @@ export default function Layout({ children }: LayoutProps) {
                   <div className="w-9 h-9 rounded-xl logo-tile flex items-center justify-center">
                     <LogoMark size={18} />
                   </div>
-                  <span className="text-lg font-bold font-display">AdmitsOnly</span>
+                  <span className="text-lg wordmark">AdmitsOnly</span>
                 </div>
                 <p className="mt-4 text-slate-400 text-sm leading-relaxed max-w-sm">
                   The notebook for all four years of high school. Activities and grades, writing feedback, study

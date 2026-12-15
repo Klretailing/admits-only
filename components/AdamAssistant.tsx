@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { useEscapeKey } from '../hooks/useEscapeKey';
+import { Sparkle } from './icons';
 
 /* ──────────────────────────────────────────────────────────────
    Adam — AI college-admissions assistant.
@@ -40,17 +41,10 @@ function resetLabel(iso?: string): string {
   return `after ${t} ${d.toDateString() === new Date().toDateString() ? 'today' : 'tomorrow'}`;
 }
 
+/* Adam's mark: the duotone sparkle from the site's icon set. Sized by the
+   w-/h- classes callers already pass. */
 function AdamMark({ className = 'w-5 h-5' }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor">
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth={2}
-        d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9L12 2.5z"
-      />
-    </svg>
-  );
+  return <Sparkle weight="duotone" aria-hidden="true" focusable="false" className={`ico ${className}`} />;
 }
 
 /* ── Render Adam's prose: paragraphs split on blank lines, light **bold** ── */

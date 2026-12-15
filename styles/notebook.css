@@ -71,7 +71,10 @@ html.dark {
 html, body { background-color: rgb(var(--paper)); }
 body {
   color: rgb(var(--ink));
-  letter-spacing: 0;
+  /* Inter is drawn for screens at a slightly loose default; -0.011em is its
+     own recommended tracking at 14-16px, and reads tighter and more finished.
+     Small print (12px and under) goes back to zero so it stays legible. */
+  letter-spacing: -0.011em;
   font-feature-settings: normal;
   font-variation-settings: normal;
   /* A light dot grid: you notice paper, not a pattern. Fixed so it reads as
@@ -85,19 +88,30 @@ body {
    80px, each letter's baseline varied by:
      informality 100 + bounce 45 (first version) .. 10px — read as uneven
      informality 100, no bounce ..................  7px
-     informality 50,  no bounce ..................  4px  ← here
-     informality 0 (body text) ...................  0px
+     informality 50,  no bounce ..................  4px
+   Now at informality 35 (between the last two, not re-measured).
    Bounce is off entirely: it moves letters up and down on purpose, which is
-   charming once on a poster and tiring on a page used every day. Half
-   informality keeps the hand-lettered character. Body text stays at zero so
-   numbers and deadlines are crisp. */
+   charming once on a poster and tiring on a page used every day. A third of
+   full informality keeps the hand-lettered character while reading crisper,
+   and Shantell's wide letters close up with a little negative tracking. */
 h1, h2, h3, .font-display {
   font-family: 'Shantell Sans Variable', ui-rounded, system-ui, sans-serif;
-  letter-spacing: 0;
+  letter-spacing: -0.018em;
   font-feature-settings: normal;
-  font-variation-settings: 'INFM' 50, 'BNCE' 0;
+  font-variation-settings: 'INFM' 35, 'BNCE' 0;
 }
-h4, h5, h6 { letter-spacing: 0; font-feature-settings: normal; }
+:is(h1, h2, h3, .font-display):is(.text-3xl, .text-4xl, .text-5xl, .text-6xl, .text-7xl) { letter-spacing: -0.028em; }
+h4, h5, h6 { letter-spacing: -0.011em; font-feature-settings: normal; }
+.text-xs, .text-\[10px\], .text-\[11px\] { letter-spacing: 0; }
+
+/* The wordmark: Inter at its heaviest, set tight. The ticket mark carries
+   the personality; the name stays plain and sure of itself. */
+.wordmark {
+  font-family: 'Inter Variable', Inter, system-ui, sans-serif !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.035em !important;
+  font-variation-settings: normal !important;
+}
 
 /* The margin-note voice: a teacher's pencil aside. Use sparingly. */
 .font-hand, .note {
@@ -285,16 +299,19 @@ input:focus-visible, textarea:focus-visible, select:focus-visible, button:focus-
   .surface-interactive:active, .card:active, .btn-primary:active, .btn-secondary:active { transform: none !important; }
 }
 
-/* ─── the logo tile ─── ink with a paper mark; chalk with an ink mark on the
-   dark theme, so it never disappears into the page. */
+/* ─── the logo tile ─── always ink, so the yellow ticket (LogoMark) reads the
+   same everywhere. On the chalkboard and the ink footer a faint chalk edge
+   keeps the tile's shape from melting into the ground. */
 .logo-tile {
   background-color: rgb(28 27 25) !important;
   color: rgb(255 255 255) !important;
   box-shadow: 2px 2px 0 0 rgb(var(--shadow-ink) / 0.25);
+  overflow: hidden;
 }
-html.dark .logo-tile { background-color: rgb(240 236 227) !important; color: rgb(28 27 25) !important; box-shadow: none; }
-/* The footer and admin sidebar are ink in both themes: invert the tile there. */
-.bg-primary .logo-tile, .bg-slate-900 .logo-tile { background-color: rgb(255 255 255) !important; color: rgb(28 27 25) !important; }
+html.dark .logo-tile, .bg-primary .logo-tile, .bg-slate-900 .logo-tile {
+  background-color: rgb(28 27 25) !important;
+  box-shadow: inset 0 0 0 1px rgb(240 236 227 / 0.22);
+}
 
 /* Section labels were small tracked pills; in the notebook they are margin
    notes in pencil, which every page that uses them picks up at once. */
@@ -392,6 +409,10 @@ html:not(.dark) .text-slate-300 { color: #6b6863; }
   color: rgb(28 27 25) !important;
   border: 1.5px solid rgb(28 27 25) !important;
   box-shadow: none !important;
+  /* Duotone icons on a sticker get a paper-white fill (see .ico below), so
+     they read as cut-outs on the pastel rather than grey smudges. */
+  --ico-fill: #fff;
+  --ico-fill-opacity: 1;
 }
 .sticker-mint > svg, .sticker-sky > svg, .sticker-lavender > svg,
 .sticker-butter > svg, .sticker-peach > svg, .sticker-blush > svg,
@@ -434,3 +455,23 @@ html.dark :is(.sticker-mint, .sticker-sky, .sticker-lavender, .sticker-butter, .
   [class~="bg-rose-500"], [class~="bg-rose-600"], [class~="from-rose-500"],
   [class~="bg-pink-500"], [class~="bg-pink-600"], [class~="from-pink-500"]
 ):is(:has(> svg), .rounded-full.text-white)) { border-color: rgb(0 0 0 / 0.35) !important; }
+
+/* ─── icons ─────────────────────────────────────────────────────────────
+   Phosphor duotone (components/icons.tsx): an outline plus a soft fill
+   layer, which Phosphor draws at 20% of the icon's colour. With a tone, the
+   fill becomes that highlighter pastel. `quiet` icons (navigation) keep the
+   faint wash until they are the current page or under the pointer, so the
+   sidebar stays calm and the page you are on is the one that's marked. */
+.ico { flex: none; }
+.ico.tone-mint { --hl: var(--hl-mint); }
+.ico.tone-sky { --hl: var(--hl-sky); }
+.ico.tone-lavender { --hl: var(--hl-lavender); }
+.ico.tone-butter { --hl: var(--hl-butter); }
+.ico.tone-peach { --hl: var(--hl-peach); }
+.ico.tone-blush { --hl: var(--hl-blush); }
+.ico[class*="tone-"] [opacity="0.2"] { fill: rgb(var(--hl)); opacity: 1; }
+.ico.quiet [opacity="0.2"] { fill: currentColor; opacity: 0.12; }
+:is([aria-current="page"], a:hover, button:hover) .ico.quiet[class*="tone-"] [opacity="0.2"] { fill: rgb(var(--hl)); opacity: 1; }
+/* Untoned duotone fill: a 20% wash of the icon colour, unless a sticker
+   above it asks for paper white. */
+.ico:not([class*="tone-"]) [opacity="0.2"] { fill: var(--ico-fill, currentColor); opacity: var(--ico-fill-opacity, 0.2); }

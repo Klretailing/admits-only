@@ -6,78 +6,50 @@ import { useState, type ReactNode } from 'react';
 import { useTheme } from '../lib/themeContext';
 import LogoMark from './LogoMark';
 import { useEscapeKey } from '../hooks/useEscapeKey';
+import { Ico, CalendarDots, ChartLineUp, GearSix, List, ListChecks, Moon, Scales, SignOut, SquaresFour, Sun, Wallet, X } from './icons';
 
 const sidebarLinks = [
   {
     href: '/parent',
     label: 'Overview',
     mobileLabel: 'Home',
-    icon: (
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-4 0a1 1 0 01-1-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 01-1 1h-2z" />
-      </svg>
-    ),
+    icon: <Ico icon={SquaresFour} tone="mint" className="quiet" />,
   },
   {
     href: '/parent/progress',
     label: 'Progress',
     mobileLabel: 'Progress',
-    icon: (
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-      </svg>
-    ),
+    icon: <Ico icon={ChartLineUp} tone="sky" className="quiet" />,
   },
   {
     href: '/parent/calendar',
     label: 'Calendar',
     mobileLabel: 'Calendar',
-    icon: (
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-      </svg>
-    ),
+    icon: <Ico icon={CalendarDots} tone="sky" className="quiet" />,
   },
   {
     href: '/parent/financial',
     label: 'Financial',
     mobileLabel: 'Finance',
-    icon: (
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-      </svg>
-    ),
+    icon: <Ico icon={Wallet} tone="mint" className="quiet" />,
   },
   {
     href: '/parent/compare',
     label: 'Compare',
     mobileLabel: 'Compare',
-    icon: (
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3" />
-      </svg>
-    ),
+    icon: <Ico icon={Scales} tone="lavender" className="quiet" />,
   },
   {
     href: '/parent/action-items',
     label: 'Action Items',
     mobileLabel: 'Actions',
-    icon: (
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M13 10V3L4 14h7v7l9-11h-7z" />
-      </svg>
-    ),
+    icon: <Ico icon={ListChecks} tone="butter" className="quiet" />,
   },
   {
     href: '/parent/settings',
     label: 'Settings',
     mobileLabel: 'Settings',
-    icon: (
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-      </svg>
-    ),
+    icon: <Ico icon={GearSix} tone="peach" className="quiet" />,
   },
 ];
 
@@ -101,8 +73,8 @@ export default function ParentLayout({ children }: { children: ReactNode }) {
               <LogoMark size={18} />
             </div>
             <div className="flex flex-col">
-              <span className="text-lg font-bold font-display tracking-tight text-primary leading-tight">
-                Admits<span className="gradient-text">Only</span>
+              <span className="text-lg wordmark text-primary leading-tight">
+                AdmitsOnly
               </span>
               <span className="text-[10px] font-semibold text-emerald-600 uppercase tracking-wider leading-tight">Parent</span>
             </div>
@@ -115,6 +87,7 @@ export default function ParentLayout({ children }: { children: ReactNode }) {
             return (
               <Link
                 key={link.href}
+                aria-current={active ? 'page' : undefined}
                 href={link.href}
                 className={`flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 ${
                   active
@@ -137,13 +110,9 @@ export default function ParentLayout({ children }: { children: ReactNode }) {
             title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
           >
             {theme === 'dark' ? (
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-              </svg>
+              <Ico icon={Sun} tone="butter" className="quiet" />
             ) : (
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-              </svg>
+              <Ico icon={Moon} tone="lavender" className="quiet" />
             )}
             {theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
           </button>
@@ -151,9 +120,7 @@ export default function ParentLayout({ children }: { children: ReactNode }) {
             onClick={() => signOutAndForget({ callbackUrl: '/' })}
             className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-500 hover:text-red-600 hover:bg-red-50 transition-all mt-1"
           >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-            </svg>
+            <Ico icon={SignOut} />
             Sign Out
           </button>
         </div>
@@ -170,14 +137,14 @@ export default function ParentLayout({ children }: { children: ReactNode }) {
                   <LogoMark size={18} />
                 </div>
                 <div className="flex flex-col">
-                  <span className="text-lg font-bold font-display tracking-tight text-primary leading-tight">
-                    Admits<span className="gradient-text">Only</span>
+                  <span className="text-lg wordmark text-primary leading-tight">
+                    AdmitsOnly
                   </span>
                   <span className="text-[10px] font-semibold text-emerald-600 uppercase tracking-wider leading-tight">Parent</span>
                 </div>
               </Link>
               <button onClick={() => setMobileMenuOpen(false)} aria-label="Close menu" className="p-2 rounded-lg text-slate-600 hover:text-primary hover:bg-slate-50">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+                <Ico icon={X} />
               </button>
             </div>
             <nav className="flex-1 p-4 space-y-1">
@@ -186,6 +153,7 @@ export default function ParentLayout({ children }: { children: ReactNode }) {
                 return (
                   <Link
                     key={link.href}
+                    aria-current={active ? 'page' : undefined}
                     href={link.href}
                     onClick={() => setMobileMenuOpen(false)}
                     className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${
@@ -213,13 +181,9 @@ export default function ParentLayout({ children }: { children: ReactNode }) {
                 className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-500 hover:text-primary hover:bg-slate-50 transition-all mb-1"
               >
                 {theme === 'dark' ? (
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-                  </svg>
+                  <Ico icon={Sun} tone="butter" className="quiet" />
                 ) : (
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-                  </svg>
+                  <Ico icon={Moon} tone="lavender" className="quiet" />
                 )}
                 {theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
               </button>
@@ -227,9 +191,7 @@ export default function ParentLayout({ children }: { children: ReactNode }) {
                 onClick={() => { setMobileMenuOpen(false); signOutAndForget({ callbackUrl: '/' }); }}
                 className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-500 hover:text-red-600 hover:bg-red-50 transition-all"
               >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                </svg>
+                <Ico icon={SignOut} />
                 Sign Out
               </button>
             </div>
@@ -250,13 +212,11 @@ export default function ParentLayout({ children }: { children: ReactNode }) {
               aria-label="Open menu"
               className="lg:hidden p-1.5 rounded-lg text-slate-500 hover:text-primary hover:bg-slate-50 transition-all"
             >
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M4 6h16M4 12h16M4 18h16" />
-              </svg>
+              <Ico icon={List} size={24} />
             </button>
             <div className="lg:hidden">
-              <span className="text-base font-bold font-display text-primary">
-                Admits<span className="gradient-text">Only</span>
+              <span className="text-base wordmark text-primary">
+                AdmitsOnly
               </span>
             </div>
             <div className="hidden lg:flex items-center gap-3">
@@ -283,13 +243,9 @@ export default function ParentLayout({ children }: { children: ReactNode }) {
               title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
             >
               {theme === 'dark' ? (
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-                </svg>
+                <Ico icon={Sun} tone="butter" className="quiet" />
               ) : (
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-                </svg>
+                <Ico icon={Moon} tone="lavender" className="quiet" />
               )}
             </button>
             <div className="text-right hidden sm:block">
@@ -316,6 +272,7 @@ export default function ParentLayout({ children }: { children: ReactNode }) {
             return (
               <Link
                 key={link.href}
+                aria-current={active ? 'page' : undefined}
                 href={link.href}
                 className={`flex flex-col items-center justify-center gap-0.5 flex-1 h-full transition-all relative ${
                   active ? 'text-teal-600' : 'text-slate-400'

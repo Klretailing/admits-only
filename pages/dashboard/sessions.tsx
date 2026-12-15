@@ -5,6 +5,7 @@ import Head from 'next/head';
 import DashboardLayout from '../../components/DashboardLayout';
 import PageHeader from '../../components/PageHeader';
 import Link from 'next/link';
+import { Ico, VideoCamera } from '../../components/icons';
 
 interface SessionData {
   id: string;
@@ -193,9 +194,7 @@ export default function Sessions() {
                   {upcoming.map((s) => (
                     <div key={s.id} className="bg-white rounded-2xl border border-slate-100 p-5 flex items-center gap-4 dash-card-hover">
                       <div className="w-12 h-12 rounded-xl bg-accent flex items-center justify-center flex-shrink-0 shadow-sm">
-                        <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                        </svg>
+                        <Ico icon={VideoCamera} size={26} className="text-white" />
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="font-semibold text-primary">{s.title}</p>

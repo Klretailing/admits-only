@@ -1,6 +1,6 @@
 import Head from 'next/head';
 import Link from 'next/link';
-import type { ReactNode } from 'react';
+import { Ico, CalendarCheck, Compass, PenNib, UsersThree, type PhosphorIcon } from '../components/icons';
 
 /* ══════════════════════════════════════════════════════════════════════
    HOME — "the notebook for all four years of high school"
@@ -48,12 +48,12 @@ const GRADES: { grade: string; title: string; body: string; tools: string[] }[] 
 
 type Tool = { name: string; body: string; href: string; tag?: string };
 /* Each section's icon sits on a pastel highlighter sticker (styles/notebook.css). */
-const SECTIONS: { verb: string; line: string; icon: ReactNode; sticker: string; tools: Tool[] }[] = [
+const SECTIONS: { verb: string; line: string; icon: PhosphorIcon; sticker: string; tools: Tool[] }[] = [
   {
     verb: 'Write',
     line: 'Feedback that makes the next draft easier.',
     sticker: 'sticker-butter',
-    icon: <path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4zM13.5 6.5l4 4" />,
+    icon: PenNib,
     tools: [
       { name: 'Essay coach', body: 'Live notes on structure, rhythm, tone and word choice while you write.', href: '/dashboard/essays' },
       { name: 'Essay checker', body: 'Paste a draft, get feedback in seconds. No account needed.', href: '/essay-checker', tag: 'free' },
@@ -65,7 +65,7 @@ const SECTIONS: { verb: string; line: string; icon: ReactNode; sticker: string; 
     verb: 'Plan',
     line: 'Know what is due, and what comes next.',
     sticker: 'sticker-sky',
-    icon: <path d="M7 3v3M17 3v3M4 8h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM8 13l2.5 2.5L16 11" />,
+    icon: CalendarCheck,
     tools: [
       { name: 'Profile & activities', body: 'GPA, test scores (optional) and every activity, with a read on breadth and depth.', href: '/dashboard/profile' },
       { name: 'Application tracker', body: 'Deadlines for 170 colleges, with a checklist for each school.', href: '/dashboard/progress' },
@@ -76,7 +76,7 @@ const SECTIONS: { verb: string; line: string; icon: ReactNode; sticker: string; 
     verb: 'Explore',
     line: 'See what is out there before you have to choose.',
     sticker: 'sticker-mint',
-    icon: <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15.5 8.5l-2 5-5 2 2-5 5-2z" />,
+    icon: Compass,
     tools: [
       { name: 'Career roadmap', body: 'Pick a major, see the careers it leads to and the path to get there.', href: '/dashboard/career-roadmap' },
       { name: 'College map', body: 'Reach, match and safety schools from your grades and your major, across 55 fields.', href: '/dashboard/college-heatmap' },
@@ -86,7 +86,7 @@ const SECTIONS: { verb: string; line: string; icon: ReactNode; sticker: string; 
     verb: 'Together',
     line: 'Nobody should do high school alone.',
     sticker: 'sticker-lavender',
-    icon: <path d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2.5 19a5.5 5.5 0 0 1 11 0M10.5 19a5.5 5.5 0 0 1 11 0" />,
+    icon: UsersThree,
     tools: [
       { name: 'Study pods', body: 'Small groups with chat, shared files and a focus timer.', href: '/dashboard/pods' },
       { name: 'Community channels', body: '#CollegeEssays and #CollegeDecisions, open to every student.', href: '/dashboard/pods' },
@@ -96,14 +96,6 @@ const SECTIONS: { verb: string; line: string; icon: ReactNode; sticker: string; 
 ];
 
 /* ─── small drawn pieces ─── */
-
-function Icon({ children, className = 'w-5 h-5' }: { children: ReactNode; className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      {children}
-    </svg>
-  );
-}
 
 /** A pencil arrow. Hand-drawn curves, not a geometric chevron. */
 function Arrow({ className = '', d = 'M4 30C22 8 52 4 74 12' }: { className?: string; d?: string }) {
@@ -274,7 +266,7 @@ export default function Home() {
           {SECTIONS.map((s) => (
             <section key={s.verb} className="rounded-2xl border bg-white p-6 sm:p-7">
               <div className="flex items-center gap-3">
-                <span className={`w-10 h-10 rounded-xl border-[1.5px] border-ink flex items-center justify-center ${s.sticker}`}><Icon>{s.icon}</Icon></span>
+                <span className={`w-10 h-10 rounded-xl border-[1.5px] border-ink flex items-center justify-center ${s.sticker}`}><Ico icon={s.icon} size={22} /></span>
                 <div>
                   <h3 className="text-2xl font-bold leading-none">{s.verb}</h3>
                   <p className="mt-1 text-sm text-slate-600">{s.line}</p>

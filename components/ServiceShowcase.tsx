@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef } from 'react';
 import { useInView } from '../hooks/useAnimations';
 import Link from 'next/link';
+import { Ico, ClipboardText, TrendUp, User } from './icons';
 
 /* ─── Mentoring Roadmap Animation ─── */
 function MentoringRoadmap() {
@@ -47,9 +48,7 @@ function MentoringRoadmap() {
         <div className="px-6 pt-5 pb-4 border-b border-slate-100">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-accent to-purple-600 flex items-center justify-center">
-              <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-              </svg>
+              <Ico icon={User} size={18} className="text-white" />
             </div>
             <div>
               <p className="text-xs font-semibold text-accent uppercase tracking-wider">AdmitsOnly Mentoring</p>
@@ -186,9 +185,7 @@ function ApplicationTracker() {
         <div className="px-6 pt-5 pb-4 border-b border-slate-100">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center">
-              <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-              </svg>
+              <Ico icon={ClipboardText} size={18} className="text-white" />
             </div>
             <div>
               <p className="text-xs font-semibold text-emerald-600 uppercase tracking-wider">AdmitsOnly Applications</p>
@@ -288,9 +285,7 @@ function SATScoreTracker() {
         <div className="px-6 pt-5 pb-4 border-b border-slate-100">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center">
-              <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-              </svg>
+              <Ico icon={TrendUp} size={18} className="text-white" />
             </div>
             <div>
               <p className="text-xs font-semibold text-amber-600 uppercase tracking-wider">AdmitsOnly SAT/ACT Prep</p>

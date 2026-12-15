@@ -16,6 +16,7 @@ import type { ScoreDetail } from '../../lib/essayScore';
 import { tracker } from '../../lib/analytics';
 import { analyzeActivities } from '../../lib/motifEngine';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
+import { Ico, LinkSimple, Question, Stack, TextAlignLeft } from '../../components/icons';
 
 /* ══════════════════════════════════════════════════════════════════════
    TYPES
@@ -1612,7 +1613,7 @@ function MotifStoryboard({ analysis, expandedCard, setExpandedCard }: {
               <div className="px-5 py-4 border-b" style={{ borderColor: pal.border + '20', background: pal.bg }}>
                 <div className="flex items-center gap-3">
                   <div className="w-8 h-8 rounded-xl flex items-center justify-center" style={{ backgroundColor: pal.border }}>
-                    <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" /></svg>
+                    <Ico icon={LinkSimple} size={18} className="text-white" />
                   </div>
                   <div>
                     <h4 className="text-sm font-bold" style={{ color: pal.text }}>{motif.name}</h4>
@@ -1720,7 +1721,7 @@ function MotifStoryboard({ analysis, expandedCard, setExpandedCard }: {
             <div className="px-5 py-4 border-b border-slate-200 bg-slate-50">
               <div className="flex items-center gap-3">
                 <div className="w-8 h-8 rounded-xl bg-slate-300 flex items-center justify-center">
-                  <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                  <Ico icon={Question} size={18} className="text-white" />
                 </div>
                 <div>
                   <h4 className="text-sm font-bold text-slate-500">Standalone Ideas</h4>
@@ -1826,7 +1827,7 @@ function MotifWorkbench({
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-100">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-indigo-500 flex items-center justify-center">
-              <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h7" /></svg>
+              <Ico icon={TextAlignLeft} size={18} className="text-white" />
             </div>
             <div>
               <h3 className="text-sm font-bold text-primary">Idea Board</h3>
@@ -1923,7 +1924,7 @@ function MotifWorkbench({
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-100">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-emerald-500 flex items-center justify-center">
-              <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>
+              <Ico icon={Stack} size={18} className="text-white" />
             </div>
             <div>
               <h3 className="text-sm font-bold text-primary">Your Activities</h3>
@@ -2081,7 +2082,7 @@ function MotifBoard({ analysis, expandedCard, setExpandedCard }: {
             {/* Header */}
             <div className={`px-4 py-3 border-b border-slate-100 ${tone.bgSoft} flex items-center gap-3`}>
               <div className={`w-8 h-8 rounded-lg ${tone.iconBg} flex items-center justify-center flex-shrink-0`}>
-                <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" /></svg>
+                <Ico icon={LinkSimple} size={18} className="text-white" />
               </div>
               <div className="min-w-0 flex-1">
                 <h4 className={`text-sm font-bold ${tone.text} truncate`}>{motif.name}</h4>
@@ -2180,7 +2181,7 @@ function MotifBoard({ analysis, expandedCard, setExpandedCard }: {
         <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm">
           <div className="px-4 py-3 border-b border-slate-100 bg-slate-50/60 flex items-center gap-3">
             <div className="w-8 h-8 rounded-lg bg-slate-400 flex items-center justify-center flex-shrink-0">
-              <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+              <Ico icon={Question} size={18} className="text-white" />
             </div>
             <div className="min-w-0">
               <h4 className="text-sm font-bold text-slate-600">Standalone</h4>
@@ -3057,7 +3058,7 @@ export default function Essays() {
                             <div className="flex items-center justify-between">
                               <div className="flex items-center gap-3">
                                 <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ backgroundColor: pal.border }}>
-                                  <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" /></svg>
+                                  <Ico icon={LinkSimple} size={22} className="text-white" />
                                 </div>
                                 <div>
                                   <h3 className="text-base font-bold" style={{ color: pal.text }}>{motif.name}</h3>
