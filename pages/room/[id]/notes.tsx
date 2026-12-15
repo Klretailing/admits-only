@@ -79,7 +79,7 @@ export default function LessonNotes() {
       <style>{`@media print { .no-print { display: none !important; } html, body { background: #fff !important; } .paper { box-shadow: none !important; border: 0 !important; margin: 0 !important; max-width: none !important; padding: 0 !important; } @page { size: letter; margin: 0.6in; } }`}</style>
       <header className="no-print h-14 px-4 sm:px-6 flex items-center gap-3 border-b border-slate-200 bg-white/70">
         <Link href={back} className="flex items-center gap-2 font-display font-bold"><span className="w-8 h-8 rounded-lg logo-tile flex items-center justify-center"><LogoMark size={16} /></span><span className="hidden sm:inline">AdmitsOnly</span></Link>
-        <Link href={back} className="text-sm text-slate-500 hover:text-primary">← {tutor ? 'Lesson pages' : 'Tutor sessions'}</Link>
+        <Link href={back} className="text-sm text-slate-500 hover:text-primary">← {tutor ? 'Video sessions' : 'Tutor sessions'}</Link>
         {page && !pending && (
           <div className="ml-auto flex items-center gap-2">
             <button onClick={copy} className="btn-secondary text-sm !px-3.5 !py-2">{copied ? 'Copied' : 'Copy text'}</button>

@@ -1,6 +1,6 @@
 import { PLANS, PLAN_ORDER, EVERY_PLAN, BETA_EVERYONE_PRO, type PlanId } from '../lib/tutorPlans';
 
-/* The tutor plans, from lib/tutorPlans.ts. Shown on Lesson Pages and on
+/* The tutor plans, from lib/tutorPlans.ts. Shown on Video Sessions and on
    Billing, so both always say the same thing. */
 
 const money = (v: number) => (Number.isInteger(v) ? `$${v}` : `$${v.toFixed(2)}`);

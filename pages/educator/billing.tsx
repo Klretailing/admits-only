@@ -8,7 +8,7 @@ import TutorPlanCards from '../../components/TutorPlanCards';
 import { BETA_EVERYONE_PRO } from '../../lib/tutorPlans';
 
 /* Tutor billing: the plan you're on, how much of its lesson-page time is
-   used, and the plans (the same cards as on Lesson Pages, from
+   used, and the plans (the same cards as on Video Sessions, from
    lib/tutorPlans.ts). Nothing is charged yet. */
 
 interface Usage { plan: { id: string; name: string; pageHours: number }; usedSeconds: number; limitSeconds: number; leftSeconds: number }

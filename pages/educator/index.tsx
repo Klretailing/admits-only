@@ -129,6 +129,16 @@ export default function EducatorOverview() {
   const [data, setData] = useState<OverviewData | null>(null);
   // A failed load used to read "You're all caught up".
   const [loadFailed, setLoadFailed] = useState(false);
+  const [starting, setStarting] = useState(false);
+  const [startErr, setStartErr] = useState('');
+  // Opens a video session room right away (same as Video Sessions → Start a session now).
+  const startSession = async () => {
+    setStarting(true); setStartErr('');
+    const r = await fetch('/api/rooms', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: 'Tutoring session' }) }).catch(() => null);
+    // a full page load: the room's camera and microphone permission comes from its own page headers
+    if (r?.ok) { const d = await r.json(); window.location.assign(d.link); return; }
+    setStarting(false); setStartErr('The session couldn’t be started. Try again.');
+  };
 
   useEffect(() => {
     if (status === 'unauthenticated') router.push('/auth/login');
@@ -191,11 +201,20 @@ export default function EducatorOverview() {
 
       <div className="space-y-8">
         {/* Greeting header */}
-        <div>
-          <h1 className="text-2xl font-bold font-display text-primary">
-            {greeting()}, {session.user?.name?.split(' ')[0] || 'Educator'}
-          </h1>
-          <p className="mt-1 text-slate-500">{summary}</p>
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-bold font-display text-primary">
+              {greeting()}, {session.user?.name?.split(' ')[0] || 'Educator'}
+            </h1>
+            <p className="mt-1 text-slate-500">{summary}</p>
+          </div>
+          <div className="flex-shrink-0 sm:text-right">
+            <button onClick={startSession} disabled={starting} className="btn-primary text-sm !px-5 !py-3 inline-flex items-center gap-2 disabled:opacity-60">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M15 10l4.5-2.5v9L15 14M4 7h11v10H4z" /></svg>
+              {starting ? 'Opening…' : 'Start a video session'}
+            </button>
+            {startErr && <p role="alert" className="text-xs text-red-700 mt-1.5">{startErr}</p>}
+          </div>
         </div>
 
         {/* Action Queue — the centerpiece */}
@@ -421,8 +440,8 @@ export default function EducatorOverview() {
                   <svg className="w-5 h-5 text-paper" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M15 10l4.5-2.5v9L15 14M4 7h11v10H4z" /></svg>
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold text-primary">Start a Session</p>
-                  <p className="text-xs text-slate-500 mt-0.5">Video with a lesson page that writes itself</p>
+                  <p className="text-sm font-semibold text-primary">Video Sessions</p>
+                  <p className="text-xs text-slate-500 mt-0.5">Meet students here instead of Zoom, with a lesson page that writes itself</p>
                 </div>
                 <svg className="w-5 h-5 text-slate-300 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
               </Link>
