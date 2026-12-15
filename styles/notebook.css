@@ -104,7 +104,7 @@ h1, h2, h3, .font-display {
 h4, h5, h6 { letter-spacing: -0.011em; font-feature-settings: normal; }
 .text-xs, .text-\[10px\], .text-\[11px\] { letter-spacing: 0; }
 
-/* The wordmark: Inter at its heaviest, set tight. The A+O mark carries
+/* The wordmark: Inter at its heaviest, set tight. The pen-line mark carries
    the personality; the name stays plain and sure of itself. */
 .wordmark {
   font-family: 'Inter Variable', Inter, system-ui, sans-serif !important;
