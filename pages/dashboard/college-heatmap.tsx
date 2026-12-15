@@ -1562,8 +1562,8 @@ export default function CollegeHeatmapPage() {
                 <button
                   key={tile.college.id}
                   onClick={() => setSelectedTile(tile)}
-                  className="relative group text-left rounded-xl border-[1.5px] border-ink overflow-hidden surface-interactive"
-                  style={{ ...tierPaint(tile.tier), boxShadow: '2px 2px 0 0 rgb(var(--shadow-ink) / 0.9)' }}
+                  className="relative group text-left rounded-xl border overflow-hidden surface-interactive"
+                  style={{ ...tierPaint(tile.tier), borderColor: 'rgb(var(--ink) / 0.14)' }}
                 >
                   <div className="p-3 min-h-[90px] flex flex-col justify-between">
                     <div>

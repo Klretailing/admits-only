@@ -21,7 +21,7 @@ import { fileURLToPath } from 'url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const require = createRequire(join(ROOT, 'package.json'));
 const logo = JSON.parse(readFileSync(join(ROOT, 'design/logo.json'), 'utf8'));
-const { ink, ticket } = logo.colors;
+const { tile: ink, accent } = logo.colors;
 
 function loadPlaywright() {
   for (const id of ['playwright', '@playwright/test', '/opt/node22/lib/node_modules/playwright/index.js']) {
@@ -32,10 +32,7 @@ function loadPlaywright() {
 }
 
 /* ─── the mark ─── */
-const p = logo.perforation;
-const markInner = `<g transform="rotate(${logo.rotate} 200 200)"><path d="${logo.ticket}" fill="${ticket}"/>`
-  + `<line x1="${p.x1}" y1="${p.y1}" x2="${p.x2}" y2="${p.y2}" stroke="${ink}" stroke-width="${p.width}" stroke-linecap="round" stroke-dasharray="${p.dash}"/>`
-  + `<path d="${logo.letter}" fill="${ink}"/></g>`;
+const markInner = logo.layers.map((l) => `<path d="${l.d}" fill="${logo.colors[l.fill]}"/>`).join('');
 /** The square mark: ink tile (rx 0 = full bleed, for platforms that round it themselves). */
 const markSvg = (rx = 0) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><rect width="400" height="400" rx="${rx}" fill="${ink}"/>${markInner}</svg>`;
 
@@ -62,8 +59,8 @@ body { font-family: 'Inter'; color: ${ink}; letter-spacing: -0.011em; }
 .paper { background: #fff radial-gradient(rgb(112 118 130 / 0.2) 1.4px, transparent 1.8px) 0 0 / 26px 26px; }
 .display { font-family: 'Shantell'; font-weight: 800; font-variation-settings: 'INFM' 35, 'BNCE' 0; letter-spacing: -0.028em; }
 .note { font-family: 'Caveat'; font-weight: 500; transform: rotate(-2deg); display: inline-block; }
-.hl { background: linear-gradient(transparent 58%, ${ticket} 58%, ${ticket} 92%, transparent 92%); padding: 0 0.06em; }
-.card { background: #fff; border: 2px solid ${ink}; border-radius: 16px; box-shadow: 4px 4px 0 0 ${ink}; }
+.hl { background: linear-gradient(transparent 58%, ${accent} 58%, ${accent} 92%, transparent 92%); padding: 0 0.06em; }
+.card { background: #fff; border: 1px solid rgb(28 27 25 / 0.14); border-radius: 16px; box-shadow: 0 12px 32px -8px rgb(16 24 40 / 0.16), 0 2px 6px rgb(16 24 40 / 0.05); }
 .box { width: 22px; height: 22px; border: 2px solid ${ink}; border-radius: 5px; flex: none; }
 .box.done { background: ${ink}; }`;
 
@@ -74,7 +71,7 @@ const OG = `<div class="paper" style="width:1200px;height:630px;position:relativ
     <h1 class="display" style="font-size:74px;line-height:1.04;margin-top:6px">All four years of high school, in <span class="hl">one notebook.</span></h1>
   </div>
   <div style="position:absolute;left:80px;bottom:60px;font-weight:700;font-size:26px;letter-spacing:-0.02em">admitsonly.com</div>
-  <div class="card" style="position:absolute;right:76px;top:186px;width:330px;padding:28px 30px;transform:rotate(1.5deg)">
+  <div class="card" style="position:absolute;right:76px;top:186px;width:330px;padding:28px 30px">
     <div class="display" style="font-size:28px">This week</div>
     ${[['Log robotics hours', true], ['Draft essay #2'], ['Chem study pod'], ['Check UCLA deadline']].map(([t, d]) =>
       `<div style="display:flex;align-items:center;gap:14px;margin-top:16px;font-size:22px;font-weight:500">

@@ -9,10 +9,10 @@
 
      PAPER     clean white page with a light dot grid, like a bullet journal
      INK       one near-black for text, borders and primary actions
-     CARDS     a drawn ink outline and a hard, unblurred offset shadow: paper
-               lifted off the page. No glows, gradients or glass.
-     PRESS     interactive cards lift on hover and press flat on click, the
-               shadow shrinking under them — a physical "3D" without blur
+     CARDS     flat white sheets with a light grey edge and a barely-there
+               soft shadow. No glows, gradients, glass or offset "3D".
+     HOVER     interactive cards and buttons darken their edge and deepen
+               the shadow a little. Nothing moves.
      VOICES    Shantell Sans, hand-lettered, for headings. Inter for
                interface text, so lists, numbers and deadlines stay crisp.
                Caveat for margin notes. Literata for the student's own writing.
@@ -30,7 +30,7 @@
   --card: 255 255 255;
   --line: 28 27 25;         /* card outlines */
   --rule: 226 228 232;      /* hairlines, dividers — a light pencil line */
-  --shadow-ink: 28 27 25;
+  --edge: 224 226 231;      /* card edges: a shade darker than --rule */
   --red-pencil: 180 35 24;  /* #af2b27: 6.4:1 on paper */
   --green-pencil: 45 106 62;  /* #2d6a3e: 5.8:1 on paper, 6.4:1 on card */
   --amber-pencil: 138 80 0;   /* #8a5000: 5.9:1 on paper, 6.4:1 on card */
@@ -51,7 +51,7 @@ html.dark {
   --card: 33 32 29;
   --line: 240 236 227;
   --rule: 64 61 56;
-  --shadow-ink: 0 0 0;
+  --edge: 62 60 55;
   --red-pencil: 248 113 102;
   --green-pencil: 143 203 156;  /* 8.7:1 on the chalkboard card */
   --amber-pencil: 233 183 100;  /* 8.9:1 */
@@ -104,7 +104,7 @@ h1, h2, h3, .font-display {
 h4, h5, h6 { letter-spacing: -0.011em; font-feature-settings: normal; }
 .text-xs, .text-\[10px\], .text-\[11px\] { letter-spacing: 0; }
 
-/* The wordmark: Inter at its heaviest, set tight. The ticket mark carries
+/* The wordmark: Inter at its heaviest, set tight. The A+O mark carries
    the personality; the name stays plain and sure of itself. */
 .wordmark {
   font-family: 'Inter Variable', Inter, system-ui, sans-serif !important;
@@ -144,42 +144,43 @@ h4, h5, h6 { letter-spacing: -0.011em; font-feature-settings: normal; }
 .border-slate-100, .border-slate-200, .border-gray-100, .border-gray-200,
 .divide-slate-100 > * + *, .divide-slate-200 > * + * { border-color: rgb(var(--rule)) !important; }
 
-/* THE CARD. Any rounded-2xl box with a border is a card: drawn outline plus
-   a hard offset shadow. Nested cards drop to a rule and no shadow, so depth
-   only ever reads at one level. */
+/* THE CARD. Any rounded-2xl box with a border is a card: a flat white sheet
+   with a light edge and a soft shadow. Nested cards drop to a rule and no
+   shadow, so depth only ever reads at one level. */
 .rounded-2xl.border:not(.border-dashed):not(.border-transparent):not(.border-0), .card, .surface, .surface-raised, .dash-stat-card, .modal-card {
-  border: 1.5px solid rgb(var(--line) / 0.9) !important;
-  box-shadow: 2px 2px 0 0 rgb(var(--shadow-ink) / 0.9) !important;
+  border: 1px solid rgb(var(--edge)) !important;
+  box-shadow: 0 1px 2px rgb(16 24 40 / 0.04), 0 1px 3px rgb(16 24 40 / 0.03) !important;
   background-color: rgb(var(--card));
 }
 html.dark .rounded-2xl.border, html.dark .card, html.dark .surface, html.dark .surface-raised,
 html.dark .dash-stat-card, html.dark .modal-card {
-  border-color: rgb(var(--line) / 0.55) !important;
-  box-shadow: 3px 3px 0 0 rgb(0 0 0 / 0.75) !important;
+  border-color: rgb(var(--edge)) !important;
+  box-shadow: none !important;
 }
 .rounded-2xl .rounded-2xl.border, .rounded-2xl .surface, .modal-card .rounded-2xl.border {
   border: 1px solid rgb(var(--rule)) !important;
   box-shadow: none !important;
 }
-.surface-raised, .modal-card { box-shadow: 4px 4px 0 0 rgb(var(--shadow-ink) / 0.9) !important; }
+.surface-raised, .modal-card { box-shadow: 0 16px 40px -12px rgb(16 24 40 / 0.22), 0 2px 6px rgb(16 24 40 / 0.06) !important; }
+html.dark .surface-raised, html.dark .modal-card { box-shadow: 0 16px 40px -12px rgb(0 0 0 / 0.6) !important; }
 .modal-card { animation: modalIn 0.18s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
 .modal-backdrop { background: rgb(var(--ink) / 0.28) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
-.slideover-panel { border-left: 1.5px solid rgb(var(--line) / 0.9); box-shadow: -5px 0 0 0 rgb(var(--shadow-ink) / 0.12) !important; }
+.slideover-panel { border-left: 1px solid rgb(var(--edge)); box-shadow: -16px 0 40px -16px rgb(16 24 40 / 0.18) !important; }
 
-/* PRESS. Cards you can click lift toward you on hover and press flat when
-   clicked — the shadow grows and shrinks under them like real paper. */
+/* HOVER. Cards you can click darken their edge and deepen their shadow a
+   little. Nothing lifts or presses (globals.css still asks for a lift). */
 .surface-interactive, .card, .dash-card-hover, .dash-stat-card {
-  transition: transform 140ms cubic-bezier(0.3, 0.7, 0.4, 1), box-shadow 140ms cubic-bezier(0.3, 0.7, 0.4, 1) !important;
+  transition: border-color 140ms ease, box-shadow 140ms ease !important;
 }
 .surface-interactive:hover, .card:hover, .dash-card-hover:hover, a.dash-stat-card:hover {
-  transform: translate(-2px, -2px) !important;
-  box-shadow: 4px 4px 0 0 rgb(var(--shadow-ink) / 0.9) !important;
+  transform: none !important;
+  border-color: rgb(var(--ink) / 0.28) !important;
+  box-shadow: 0 6px 16px -6px rgb(16 24 40 / 0.12), 0 1px 3px rgb(16 24 40 / 0.05) !important;
 }
-.surface-interactive:active, .card:active, .dash-card-hover:active, a.dash-stat-card:active {
-  transform: translate(2px, 2px) !important;
-  box-shadow: 0 0 0 0 rgb(var(--shadow-ink) / 0.9) !important;
+html.dark .surface-interactive:hover, html.dark .card:hover, html.dark .dash-card-hover:hover, html.dark a.dash-stat-card:hover {
+  border-color: rgb(var(--ink) / 0.3) !important;
+  box-shadow: none !important;
 }
-html.dark .surface-interactive:hover, html.dark .card:hover, html.dark .dash-card-hover:hover { box-shadow: 6px 6px 0 0 rgb(0 0 0 / 0.75) !important; }
 .dash-stat-card::before { display: none !important; }  /* the old coloured top bar */
 
 /* ─── buttons ──────────────────────────────────────────────────────── */
@@ -188,16 +189,17 @@ html.dark .surface-interactive:hover, html.dark .card:hover, html.dark .dash-car
   color: rgb(var(--paper)) !important;
 }
 .btn-primary, .btn-secondary {
-  border: 1.5px solid rgb(var(--ink)) !important;
+  border: 1px solid rgb(var(--ink)) !important;
   border-radius: 0.625rem;
-  box-shadow: 2px 2px 0 0 rgb(var(--shadow-ink) / 0.9) !important;
-  transition: transform 120ms ease, box-shadow 120ms ease !important;
+  box-shadow: 0 1px 2px rgb(16 24 40 / 0.08) !important;
+  transform: none !important;
+  transition: background-color 120ms ease, border-color 120ms ease !important;
 }
-.btn-secondary { background-color: rgb(var(--card)) !important; color: rgb(var(--ink)) !important; }
-.btn-primary:hover, .btn-secondary:hover { transform: translate(-1px, -1px) !important; box-shadow: 3px 3px 0 0 rgb(var(--shadow-ink) / 0.9) !important; }
-.btn-primary:active, .btn-secondary:active { transform: translate(2px, 2px) !important; box-shadow: 0 0 0 0 rgb(var(--shadow-ink) / 0.9) !important; }
-.btn-primary:disabled, .btn-primary[aria-disabled="true"] { transform: none !important; box-shadow: none !important; }
-html.dark .btn-primary, html.dark .btn-secondary { box-shadow: 2px 2px 0 0 rgb(0 0 0 / 0.75) !important; }
+.btn-secondary { background-color: rgb(var(--card)) !important; color: rgb(var(--ink)) !important; border-color: rgb(var(--ink) / 0.2) !important; }
+.btn-primary:hover { background-color: rgb(var(--ink) / 0.86) !important; }
+.btn-secondary:hover { background-color: rgb(var(--ink) / 0.04) !important; border-color: rgb(var(--ink) / 0.35) !important; }
+.btn-primary:disabled, .btn-primary[aria-disabled="true"] { box-shadow: none !important; }
+html.dark .btn-primary, html.dark .btn-secondary { box-shadow: none !important; }
 /* On a chalkboard the primary action is chalk, not ink. */
 html.dark .btn-primary, html.dark .bg-accent, html.dark .bg-indigo-500, html.dark .bg-indigo-600 {
   background-color: rgb(var(--ink)) !important;
@@ -295,17 +297,14 @@ input:focus-visible, textarea:focus-visible, select:focus-visible, button:focus-
 
 @media (prefers-reduced-motion: reduce) {
   .surface-interactive, .card, .dash-card-hover, .dash-stat-card, .btn-primary, .btn-secondary { transition: none !important; }
-  .surface-interactive:hover, .card:hover, .dash-card-hover:hover, .btn-primary:hover, .btn-secondary:hover,
-  .surface-interactive:active, .card:active, .btn-primary:active, .btn-secondary:active { transform: none !important; }
 }
 
-/* ─── the logo tile ─── always ink, so the yellow ticket (LogoMark) reads the
+/* ─── the logo tile ─── always ink, so the mark (LogoMark) reads the
    same everywhere. On the chalkboard and the ink footer a faint chalk edge
    keeps the tile's shape from melting into the ground. */
 .logo-tile {
   background-color: rgb(28 27 25) !important;
   color: rgb(255 255 255) !important;
-  box-shadow: 2px 2px 0 0 rgb(var(--shadow-ink) / 0.25);
   overflow: hidden;
 }
 html.dark .logo-tile, .bg-primary .logo-tile, .bg-slate-900 .logo-tile {

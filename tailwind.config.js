@@ -9,11 +9,6 @@ const FAMILIES = ['slate', 'gray', 'zinc', 'neutral', 'stone', 'red', 'orange', 
   'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose'];
 const inked = Object.fromEntries(FAMILIES.map((f) => [f, inkPalette(twColors[f])]));
 
-/* Hard "pencil" shadows: a solid offset, no blur — paper cards lifted off
-   the page, the 3D feel without the soft glow every AI-generated UI uses.
-   The colour is a CSS variable so dark mode can swap it (theme-tokens.css). */
-const sh = (x, a) => `${x}px ${x}px 0 0 rgb(var(--shadow-ink) / ${a})`;
-
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   darkMode: 'class',
@@ -57,12 +52,13 @@ module.exports = {
         '3xl': '1rem',
       },
       boxShadow: {
-        sm: sh(1.5, 0.14),
-        DEFAULT: sh(2, 0.18),
-        md: sh(3, 0.9),
-        lg: sh(4, 0.9),
-        xl: sh(5, 0.9),
-        '2xl': sh(7, 0.9),
+        // Soft, low shadows: cards sit flat on the paper (styles/notebook.css).
+        sm: '0 1px 2px rgb(16 24 40 / 0.05)',
+        DEFAULT: '0 1px 3px rgb(16 24 40 / 0.07), 0 1px 2px rgb(16 24 40 / 0.04)',
+        md: '0 4px 8px -2px rgb(16 24 40 / 0.08), 0 2px 4px -2px rgb(16 24 40 / 0.04)',
+        lg: '0 12px 16px -4px rgb(16 24 40 / 0.08), 0 4px 6px -2px rgb(16 24 40 / 0.03)',
+        xl: '0 20px 24px -4px rgb(16 24 40 / 0.08), 0 8px 8px -4px rgb(16 24 40 / 0.03)',
+        '2xl': '0 24px 48px -12px rgb(16 24 40 / 0.18)',
         none: 'none',
       },
       animation: {
