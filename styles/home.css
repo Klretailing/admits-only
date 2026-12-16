@@ -1,0 +1,173 @@
+/* ══════════════════════════════════════════════════════════════════════
+   HOMEPAGE — the notebook, in colour
+
+   The app stays graphite (see notebook.css); the front page is where the
+   highlighters come out. Everything here is prefixed `home-` and used only
+   by pages/index.tsx and components/home/*.
+
+   Motion rules: everything is decoration, so all of it stops under
+   prefers-reduced-motion, and nothing is hidden waiting for JavaScript
+   (components/home/fx.tsx only hides what is still below the fold).
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ─── the hero's wash: four soft highlighter clouds, drifting ─── */
+.home-hero { position: relative; isolation: isolate; }
+.home-wash {
+  position: absolute; inset: -12% -8% 0 -8%; z-index: -1; pointer-events: none; overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent);
+  mask-image: linear-gradient(to bottom, #000 60%, transparent);
+}
+.home-wash > span {
+  position: absolute; width: 46rem; height: 46rem; max-width: 90vw; max-height: 90vw; border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(var(--c) / 0.75), rgb(var(--c) / 0));
+  animation: home-drift 24s ease-in-out infinite alternate;
+}
+.home-wash .w1 { --c: var(--hl-butter); top: 0; left: -8%; }
+.home-wash .w2 { --c: var(--hl-sky); top: -6%; right: -10%; animation-delay: -8s; }
+.home-wash .w3 { --c: var(--hl-lavender); top: 34%; right: 14%; animation-delay: -15s; }
+.home-wash .w4 { --c: var(--hl-mint); top: 42%; left: 4%; animation-delay: -4s; }
+html.dark .home-wash > span { opacity: 0.2; }
+@keyframes home-drift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(4%, 5%, 0) scale(1.1); }
+}
+
+/* ─── a highlighter pulled across a word ─── */
+.home-swipe { position: relative; z-index: 0; white-space: nowrap; }
+.home-swipe::before {
+  content: ''; position: absolute; z-index: -1; left: -0.1em; right: -0.12em; bottom: 0.04em; height: 0.52em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 24' preserveAspectRatio='none'%3E%3Cpath d='M3 6.5C40 3 90 4.5 140 3.2S190 3 197 4.8L198.5 19C170 21.5 120 20 80 21.3S20 22 2 19.5Z' fill='%23ffd43b' fill-opacity='.62'/%3E%3C/svg%3E") no-repeat 0 0 / 100% 100%;
+  transform-origin: left center; transform: scaleX(0);
+  animation: home-swipe 0.9s 0.35s cubic-bezier(0.65, 0, 0.25, 1) forwards;
+}
+html.dark .home-swipe::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 24' preserveAspectRatio='none'%3E%3Cpath d='M3 6.5C40 3 90 4.5 140 3.2S190 3 197 4.8L198.5 19C170 21.5 120 20 80 21.3S20 22 2 19.5Z' fill='%23e0b62e' fill-opacity='.4'/%3E%3C/svg%3E");
+}
+@keyframes home-swipe { to { transform: scaleX(1); } }
+/* Below the fold, the stroke waits for its section to scroll in (fx.tsx's
+   Reveal removes data-hidden, which starts the animation). */
+[data-hidden] .home-swipe::before { animation: none; }
+
+/* ─── scroll reveal (fx.tsx sets data-hidden only below the fold) ─── */
+.reveal { transition: opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.reveal[data-hidden] { opacity: 0; transform: translateY(18px); transition-delay: 0s !important; }
+
+/* ─── cards that catch the light under the pointer ─── */
+.home-spot { position: relative; isolation: isolate; transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease; }
+.home-spot::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  opacity: 0; transition: opacity 0.25s ease;
+  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgb(var(--spot, var(--hl-butter)) / 0.55), transparent 70%);
+}
+html.dark .home-spot::before { background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgb(var(--spot, var(--hl-butter)) / 0.16), transparent 70%); }
+@media (hover: hover) {
+  .home-spot:hover::before { opacity: 1; }
+  a.home-spot:hover { transform: translateY(-2px); box-shadow: 0 14px 30px -18px rgb(28 27 25 / 0.35); border-color: rgb(var(--ink) / 0.18); }
+}
+
+/* Tone variables, so one class colours a tile, a tint or a spotlight. */
+.tone-mint { --tone: var(--hl-mint); --spot: var(--hl-mint); }
+.tone-sky { --tone: var(--hl-sky); --spot: var(--hl-sky); }
+.tone-lavender { --tone: var(--hl-lavender); --spot: var(--hl-lavender); }
+.tone-butter { --tone: var(--hl-butter); --spot: var(--hl-butter); }
+.tone-peach { --tone: var(--hl-peach); --spot: var(--hl-peach); }
+.tone-blush { --tone: var(--hl-blush); --spot: var(--hl-blush); }
+/* A pastel icon tile with no ink outline: softer than the app's stickers. */
+.home-tile {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  background-color: rgb(var(--tone)); color: rgb(28 27 25);
+  --ico-fill: #fff; --ico-fill-opacity: 1;
+}
+.home-tile > svg { color: rgb(28 27 25) !important; }
+.home-tint { background-color: rgb(var(--tone) / 0.34); }
+html.dark .home-tint { background-color: rgb(var(--tone) / 0.12); }
+
+/* ─── hero preview ─── */
+.home-window { box-shadow: 0 40px 80px -40px rgb(28 27 25 / 0.35), 0 2px 6px rgb(28 27 25 / 0.05); }
+html.dark .home-window { box-shadow: 0 40px 80px -40px rgb(0 0 0 / 0.8); }
+.home-float { animation: home-float 7s ease-in-out infinite; }
+.home-float.late { animation-delay: -3.5s; }
+@keyframes home-float {
+  0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
+  50% { transform: translateY(-7px) rotate(var(--r, 0deg)); }
+}
+.home-draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: home-draw 1.4s 0.7s cubic-bezier(0.65, 0, 0.25, 1) forwards; }
+@keyframes home-draw { to { stroke-dashoffset: 0; } }
+.home-strike {
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 58% / 0% 1.5px;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;  /* strike every line of a wrapped label */
+  transition: background-size 0.35s ease, color 0.35s ease;
+}
+.is-done .home-strike { background-size: 100% 1.5px; color: rgb(var(--ink) / 0.45); }
+.home-check { transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease; }
+.is-done .home-check { animation: home-pop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1); }
+@keyframes home-pop { 50% { transform: scale(1.22); } }
+.home-ring circle:last-child { transition: stroke-dashoffset 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.home-burst { position: absolute; inset: 50% auto auto 50%; pointer-events: none; }
+.home-burst > i {
+  position: absolute; width: 7px; height: 7px; border-radius: 2px; background: rgb(var(--c));
+  animation: home-burst 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+@keyframes home-burst {
+  from { transform: translate(-50%, -50%) rotate(0); opacity: 1; }
+  to { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); opacity: 0; }
+}
+
+/* ─── tabs and panels ─── */
+.home-in { animation: home-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1); }
+@keyframes home-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.home-track-fill { transition: width 0.55s cubic-bezier(0.65, 0, 0.25, 1), background-color 0.55s ease; }
+.home-stop { transition: background-color 0.3s ease, transform 0.3s ease, border-color 0.3s ease; }
+.home-tabs { scrollbar-width: none; }
+.home-tabs::-webkit-scrollbar { display: none; }
+
+/* ─── essay demo ─── */
+.home-flag {
+  text-decoration: underline wavy rgb(var(--amber-pencil)); text-decoration-thickness: 1.5px; text-underline-offset: 5px;
+  background-color: rgb(var(--amber-pencil) / 0.08); border-radius: 4px; padding: 0 2px; margin: 0 -2px;
+  cursor: pointer; transition: background-color 0.15s ease;
+}
+.home-flag:hover, .home-flag:focus-visible { background-color: rgb(var(--amber-pencil) / 0.18); }
+.home-fixed { border-radius: 4px; animation: home-fixed 1.4s ease forwards; }
+@keyframes home-fixed { from { background-color: rgb(var(--hl-mint) / 0.9); } to { background-color: transparent; } }
+html.dark .home-fixed { animation-name: home-fixed-dark; }
+@keyframes home-fixed-dark { from { background-color: rgb(var(--green-pencil) / 0.35); } to { background-color: transparent; } }
+.home-bar > i { display: block; height: 100%; border-radius: inherit; transition: width 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), background-color 0.4s ease; }
+
+/* ─── closing panel ─── */
+.home-finale {
+  background:
+    radial-gradient(60% 90% at 0% 0%, rgb(var(--hl-butter) / 0.75), transparent 70%),
+    radial-gradient(55% 80% at 100% 10%, rgb(var(--hl-sky) / 0.7), transparent 70%),
+    radial-gradient(60% 90% at 80% 100%, rgb(var(--hl-lavender) / 0.7), transparent 70%),
+    radial-gradient(50% 70% at 10% 100%, rgb(var(--hl-mint) / 0.65), transparent 70%),
+    rgb(var(--card));
+}
+html.dark .home-finale {
+  background:
+    radial-gradient(60% 90% at 0% 0%, rgb(var(--hl-butter) / 0.16), transparent 70%),
+    radial-gradient(55% 80% at 100% 10%, rgb(var(--hl-sky) / 0.16), transparent 70%),
+    radial-gradient(60% 90% at 80% 100%, rgb(var(--hl-lavender) / 0.16), transparent 70%),
+    radial-gradient(50% 70% at 10% 100%, rgb(var(--hl-mint) / 0.14), transparent 70%),
+    rgb(var(--card));
+}
+
+/* Buttons: the arrow leans in on hover. */
+.home-arrow { display: inline-block; transition: transform 0.2s ease; }
+a:hover > .home-arrow, button:hover > .home-arrow { transform: translateX(3px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .home-wash > span, .home-float, .home-burst > i, .home-in, .home-fixed, .is-done .home-check { animation: none !important; }
+  .home-swipe::before { animation: none; transform: none; }
+  .home-draw { animation: none; stroke-dashoffset: 0; }
+  .reveal, .home-spot, .home-strike, .home-track-fill, .home-stop, .home-bar > i, .home-arrow, .home-ring circle { transition: none !important; }
+  a.home-spot:hover { transform: none; }
+}
+
+/* A small white tile on a tinted panel. It follows the theme (card colour,
+   ink icon), unlike .home-tile, whose pastel stays light in dark mode. */
+.home-tile-plain {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  background-color: rgb(var(--card)); color: rgb(var(--ink));
+}
+.home-tile-plain > svg { color: rgb(var(--ink)); }

@@ -9,6 +9,8 @@ import '@fontsource-variable/caveat'
 import '@fontsource-variable/literata'
 // Last, so the notebook design layer is the final word (see the file header).
 import '../styles/notebook.css'
+// The homepage's colour and motion (home-* classes only).
+import '../styles/home.css'
 import type { AppProps } from 'next/app'
 import Head from 'next/head'
 import { SessionProvider, useSession } from 'next-auth/react'
