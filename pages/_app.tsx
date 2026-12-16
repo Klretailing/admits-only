@@ -4,6 +4,7 @@ import '../styles/theme-dark.css'
 // Self-hosted type (no request to Google at runtime). Shantell's "full" build
 // carries the informality and bounce axes the headings use.
 import '@fontsource-variable/shantell-sans/full.css'
+import '@fontsource-variable/inter'
 import '@fontsource-variable/caveat'
 import '@fontsource-variable/literata'
 // Last, so the notebook design layer is the final word (see the file header).
@@ -40,7 +41,7 @@ class ErrorBoundary extends ReactComponent<{ children: ReactNode }, { error: Err
       return (
         <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24, background: '#f8fafc', fontFamily: 'system-ui, -apple-system, sans-serif' }}>
           <div style={{ maxWidth: 440, textAlign: 'center' }}>
-            <div style={{ width: 56, height: 56, borderRadius: 16, background: '#f9f4ec', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px', fontSize: 26 }}>⚠️</div>
+            <div style={{ width: 56, height: 56, borderRadius: 16, background: '#f5f5f5', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px', fontSize: 26 }}>⚠️</div>
             <h1 style={{ fontSize: 18, fontWeight: 700, color: '#1a1714', margin: '0 0 8px' }}>This page hit a snag</h1>
             <p style={{ fontSize: 14, color: '#77726d', margin: '0 0 20px', lineHeight: 1.5 }}>
               Sorry about that — something didn&rsquo;t load correctly. Reloading the page usually fixes it, and your data is safe.
@@ -49,7 +50,7 @@ class ErrorBoundary extends ReactComponent<{ children: ReactNode }, { error: Err
               <button onClick={() => { if (typeof window !== 'undefined') window.location.reload(); }} style={{ padding: '10px 18px', background: '#62605a', color: '#fff', border: 'none', borderRadius: 10, fontWeight: 600, cursor: 'pointer', fontSize: 14 }}>
                 Reload page
               </button>
-              <a href="/dashboard" style={{ padding: '10px 18px', background: '#fff', color: '#42403b', border: '1px solid #ebe7df', borderRadius: 10, fontWeight: 600, textDecoration: 'none', fontSize: 14 }}>
+              <a href="/dashboard" style={{ padding: '10px 18px', background: '#fff', color: '#42403b', border: '1px solid #e7e7e7', borderRadius: 10, fontWeight: 600, textDecoration: 'none', fontSize: 14 }}>
                 Back to dashboard
               </a>
             </div>

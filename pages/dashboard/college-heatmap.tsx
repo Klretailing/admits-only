@@ -12,6 +12,7 @@ import DeadlineChips from '../../components/DeadlineChips';
 import PageHeader from '../../components/PageHeader';
 import { deadlinesFor, orderedRounds } from '../../lib/deadlines';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
+import { Ico, TrendUp } from '../../components/icons';
 
 /* ──────────────────────── TYPES ──────────────────────── */
 
@@ -879,9 +880,7 @@ function TrendsView() {
         <div className="flex flex-col sm:flex-row sm:items-start gap-4">
           <div className="flex items-center gap-3 flex-1">
             <div className="w-10 h-10 rounded-xl bg-orange-500 flex items-center justify-center shadow-sm">
-              <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-              </svg>
+              <Ico icon={TrendUp} size={22} className="text-white" />
             </div>
             <div>
               <h2 className="text-lg font-bold font-display text-primary">Admissions Forecast</h2>
@@ -1457,7 +1456,7 @@ export default function CollegeHeatmapPage() {
                   sliderDebounceRef.current = setTimeout(() => tracker.feature('college-heatmap', 'gpa_slider', { gpa: v }), 800);
                 }}
                 className="w-full h-2 rounded-full appearance-none cursor-pointer accent-accent"
-                style={{ background: `linear-gradient(to right, #7a7771 ${((gpa - 2) / 2) * 100}%, #ebe7df ${((gpa - 2) / 2) * 100}%)` }}
+                style={{ background: `linear-gradient(to right, #7a7771 ${((gpa - 2) / 2) * 100}%, #e7e7e7 ${((gpa - 2) / 2) * 100}%)` }}
               />
               <div className="flex justify-between text-[10px] text-slate-400 mt-1"><span>2.0</span><span>3.0</span><span>4.0</span></div>
             </div>
@@ -1478,7 +1477,7 @@ export default function CollegeHeatmapPage() {
                   sliderDebounceRef.current = setTimeout(() => tracker.feature('college-heatmap', 'sat_slider', { sat: v }), 800);
                 }}
                 className="w-full h-2 rounded-full appearance-none cursor-pointer accent-accent"
-                style={{ background: `linear-gradient(to right, #7a7771 ${sat ? ((sat - 790) / 810) * 100 : 0}%, #ebe7df ${sat ? ((sat - 790) / 810) * 100 : 0}%)` }}
+                style={{ background: `linear-gradient(to right, #7a7771 ${sat ? ((sat - 790) / 810) * 100 : 0}%, #e7e7e7 ${sat ? ((sat - 790) / 810) * 100 : 0}%)` }}
               />
               <div className="flex justify-between text-xs text-slate-600 mt-1"><span>Off</span><span>1200</span><span>1600</span></div>
             </div>
@@ -1496,7 +1495,7 @@ export default function CollegeHeatmapPage() {
                   sliderDebounceRef.current = setTimeout(() => tracker.feature('college-heatmap', 'act_slider', { act: v }), 800);
                 }}
                 className="w-full h-2 rounded-full appearance-none cursor-pointer accent-accent"
-                style={{ background: `linear-gradient(to right, #7a7771 ${(act / 36) * 100}%, #ebe7df ${(act / 36) * 100}%)` }}
+                style={{ background: `linear-gradient(to right, #7a7771 ${(act / 36) * 100}%, #e7e7e7 ${(act / 36) * 100}%)` }}
               />
               <div className="flex justify-between text-xs text-slate-600 mt-1"><span>Off</span><span>18</span><span>36</span></div>
               {act > 0 && <p className="text-[10px] text-slate-400 mt-1">SAT equivalent: {actToSat(act)}</p>}
@@ -1563,8 +1562,8 @@ export default function CollegeHeatmapPage() {
                 <button
                   key={tile.college.id}
                   onClick={() => setSelectedTile(tile)}
-                  className="relative group text-left rounded-xl border-[1.5px] border-ink overflow-hidden surface-interactive"
-                  style={{ ...tierPaint(tile.tier), boxShadow: '2px 2px 0 0 rgb(var(--shadow-ink) / 0.9)' }}
+                  className="relative group text-left rounded-xl border overflow-hidden surface-interactive"
+                  style={{ ...tierPaint(tile.tier), borderColor: 'rgb(var(--ink) / 0.14)' }}
                 >
                   <div className="p-3 min-h-[90px] flex flex-col justify-between">
                     <div>

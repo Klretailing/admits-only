@@ -6,6 +6,7 @@ import Link from 'next/link';
 import DashboardLayout from '../../components/DashboardLayout';
 import PageHeader from '../../components/PageHeader';
 import ProgressSummary from '../../components/ProgressSummary';
+import NewsColumn from '../../components/news/NewsColumn';
 import { useCountUp, useInView } from '../../hooks/useAnimations';
 import { daysUntilDay } from '../../lib/dateOnly';
 
@@ -248,7 +249,11 @@ export default function Dashboard() {
         <title>Dashboard | AdmitsOnly</title>
       </Head>
 
-      <div className="space-y-6">
+      {/* Two columns on wide screens: the student's own work on the left,
+          this week's news in a narrow column on the right. On smaller
+          screens the news follows the main column. */}
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_19rem] items-start">
+      <div className="space-y-6 min-w-0">
         {router.query.payment === 'success' && (
           <div className="p-4 bg-green-50 border border-green-100 rounded-2xl text-sm text-green-700 font-medium">
             Payment successful! Your subscription is now active.
@@ -341,7 +346,7 @@ export default function Dashboard() {
         {/* Stat cards: real numbers at a glance. Before a profile exists the
             setup steps above carry the asks, so the row waits for numbers. */}
         {stats && hasProfile && (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 xl:grid-cols-2 2xl:grid-cols-4 gap-4">
           {[
             { label: 'SAT Score', value: stats?.satScore || '—', change: stats?.satScore && stats.satScore !== '—' ? 'from profile' : 'optional', positive: !!stats?.satScore && stats.satScore !== '—', accentColor: '#93908a', href: '/dashboard/profile' },
             { label: 'Essays', value: stats?.essayCount || '0', change: stats?.essayStatus || 'none yet', positive: (parseInt(stats?.essayCount || '0') > 0), accentColor: '#7a7771', href: '/dashboard/essays' },
@@ -366,6 +371,10 @@ export default function Dashboard() {
             sidebar; repeating both here made the overview a second menu. */}
         {/* Upcoming Deadlines */}
         <UpcomingDeadlines />
+      </div>
+      <aside className="xl:sticky xl:top-6 min-w-0">
+        <NewsColumn />
+      </aside>
       </div>
     </DashboardLayout>
   );

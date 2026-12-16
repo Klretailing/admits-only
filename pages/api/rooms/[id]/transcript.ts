@@ -1,15 +1,17 @@
 import { prisma } from '../../../../lib/db';
 import { roomRoute } from '../../../../lib/roomApi';
 import { activePeers, isPeerId } from '../../../../lib/rooms';
+import { lessonPagesOn } from '../../../../lib/settings';
 
 /* POST { peerId, lines: [{ text, t }] } → what this person said, as text.
    Each browser turns only its own microphone into text, so every line is
    already labelled tutor or student. Lines are kept only until the final
    lesson page is written, then deleted. Accepted only while the lesson page
-   is on and everyone in the room has agreed to it. */
+   is on (in this room and site-wide) and everyone in the room has agreed. */
 export default roomRoute(['POST'], async (req, res, { room, role, user }) => {
   if (room.status !== 'open') return res.status(410).json({ error: 'This session has ended.' });
   if (!room.notesOn) return res.status(409).json({ error: 'paused' });
+  if (!(await lessonPagesOn())) return res.status(409).json({ error: 'off' });
   const { peerId, lines } = req.body || {};
   if (!isPeerId(peerId) || !Array.isArray(lines)) return res.status(400).json({ error: 'Bad request' });
   const mine = (await prisma.$queryRaw`SELECT "notesConsent" FROM "room_peers" WHERE "roomId" = ${room.id} AND "peerId" = ${peerId} AND "userId" = ${user.id}`) as { notesConsent: boolean }[];

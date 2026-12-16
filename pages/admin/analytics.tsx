@@ -2,6 +2,7 @@ import Head from 'next/head';
 import { useState, useEffect, useMemo } from 'react';
 import AdminLayout from '../../components/AdminLayout';
 import { useAdminGuard } from '../../hooks/useAdminGuard';
+import { Ico, ChartBar } from '../../components/icons';
 
 /* ──────────────────────── TYPES ──────────────────────── */
 
@@ -212,9 +213,7 @@ export default function AdminAnalyticsPage() {
         <div className="flex flex-col sm:flex-row sm:items-center gap-4">
           <div className="flex items-center gap-3 flex-1">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-accent to-purple-600 flex items-center justify-center">
-              <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-              </svg>
+              <Ico icon={ChartBar} size={22} className="text-white" />
             </div>
             <div>
               <h1 className="text-2xl font-bold font-display text-primary">Analytics</h1>
@@ -532,7 +531,7 @@ function DeviceDonut({ desktop, mobile }: { desktop: number; mobile: number }) {
 
   return (
     <svg viewBox="0 0 80 80" className="w-full h-full">
-      <circle cx="40" cy="40" r="36" fill="none" stroke="#f9f4eb" strokeWidth="8" />
+      <circle cx="40" cy="40" r="36" fill="none" stroke="#f4f4f4" strokeWidth="8" />
       <circle
         cx="40" cy="40" r="36" fill="none"
         stroke="url(#donut-grad)" strokeWidth="8"

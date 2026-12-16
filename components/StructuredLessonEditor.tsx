@@ -21,7 +21,7 @@ function MiniChart({ points, kind, max, unit }: { points: { label: string; value
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-32" preserveAspectRatio="none">
       {/* baseline */}
-      <line x1={padL} y1={padT + innerH} x2={W - padR} y2={padT + innerH} stroke="#ebe7df" strokeWidth={1} />
+      <line x1={padL} y1={padT + innerH} x2={W - padR} y2={padT + innerH} stroke="#e7e7e7" strokeWidth={1} />
       {kind === 'bar'
         ? points.map((p, i) => {
             const slot = innerW / n;

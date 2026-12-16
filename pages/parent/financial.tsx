@@ -5,6 +5,7 @@ import Head from 'next/head';
 import Link from 'next/link';
 import ParentLayout from '../../components/ParentLayout';
 import { colleges } from '../../lib/colleges';
+import { Ico, ChartBar, CurrencyDollar, Sparkle, Table } from '../../components/icons';
 
 /* ─────────────────────────── Types ─────────────────────────── */
 
@@ -482,9 +483,7 @@ export default function FinancialPlanner() {
             title="Family budget"
             subtitle="What your family can put toward college each year, plus what you've saved."
             icon={
-              <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
+              <Ico icon={CurrencyDollar} size={18} className="text-white" />
             }
           />
 
@@ -597,9 +596,7 @@ export default function FinancialPlanner() {
                 title="Affordability by school"
                 subtitle="Estimated net price after aid, compared with your annual budget."
                 icon={
-                  <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                  </svg>
+                  <Ico icon={Table} size={18} className="text-white" />
                 }
               />
 
@@ -699,9 +696,7 @@ export default function FinancialPlanner() {
                   title="Scholarship & grant tracker"
                   subtitle="Track outside aid — awarded amounts reduce your remaining gap."
                   icon={
-                    <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
-                    </svg>
+                    <Ico icon={Sparkle} size={18} className="text-white" />
                   }
                 />
                 {!showSchForm && (
@@ -876,9 +871,7 @@ export default function FinancialPlanner() {
                   title="4-year projection"
                   subtitle="Estimated total cost, minus what you've lined up, equals the gap to close."
                   icon={
-                    <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                    </svg>
+                    <Ico icon={ChartBar} size={18} className="text-white" />
                   }
                 />
                 <div className="flex-shrink-0">

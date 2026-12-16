@@ -1,15 +1,22 @@
-/* The mark: a spiral-bound notebook page with a check on it. It replaced a
-   graduation cap, which said "admissions" — the one thing the brand is no
-   longer only about. Drawn in currentColor; the tile it sits in is the
-   `.logo-tile` class (styles/notebook.css), ink on paper and chalk on the
-   dark theme. */
+import logo from '../design/logo.json';
+
+/* The mark: "Ao" written in one pen line, like a note in a notebook: up the
+   A, down, round into the O, and back across as the A's crossbar. None of
+   the usual admissions clichés (caps, crests, shields).
+
+   It sits on the ink `.logo-tile` (styles/notebook.css), which every usage
+   sizes at twice `size`, so the mark fills the tile. The geometry lives in
+   design/logo.json, shared with the favicon and the brand images
+   (`npm run brand`). */
+type Fill = keyof typeof logo.colors;
+
 export default function LogoMark({ size = 20 }: { size?: number }) {
+  const px = size * 2;
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <rect x="6.5" y="3" width="13" height="18" rx="2.2" />
-      <path d="M4 7.5h4M4 12h4M4 16.5h4" />
-      <path d="M10.5 12.2l2.2 2.2 4-4.4" />
+    <svg width={px} height={px} viewBox={logo.viewBox} aria-hidden="true" focusable="false" className="block">
+      {logo.layers.map((l, i) => (
+        <path key={`${l.fill}${i}`} d={l.d} fill={logo.colors[l.fill as Fill]} />
+      ))}
     </svg>
   );
 }

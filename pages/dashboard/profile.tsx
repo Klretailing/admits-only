@@ -383,8 +383,8 @@ function Scatterplot({ userGpa, userSat }: { userGpa: number; userSat: number })
         <text x={PAD.left + plotW - 8} y={PAD.top + 15} textAnchor="end" className="text-[9px] font-bold tracking-wide" fill="#7d7b75" opacity="0.6">TOP-TIER RANGE</text>
 
         {/* Grid lines */}
-        {[2.5, 3.0, 3.5, 4.0].map((g) => (<line key={`gx-${g}`} x1={toX(g)} y1={PAD.top} x2={toX(g)} y2={PAD.top + plotH} stroke="#ebe7df" strokeWidth="0.5" strokeDasharray="4 8" />))}
-        {[900, 1000, 1100, 1200, 1300, 1400, 1500].map((s) => (<line key={`gy-${s}`} x1={PAD.left} y1={toY(s)} x2={PAD.left + plotW} y2={toY(s)} stroke="#ebe7df" strokeWidth="0.5" strokeDasharray="4 8" />))}
+        {[2.5, 3.0, 3.5, 4.0].map((g) => (<line key={`gx-${g}`} x1={toX(g)} y1={PAD.top} x2={toX(g)} y2={PAD.top + plotH} stroke="#e7e7e7" strokeWidth="0.5" strokeDasharray="4 8" />))}
+        {[900, 1000, 1100, 1200, 1300, 1400, 1500].map((s) => (<line key={`gy-${s}`} x1={PAD.left} y1={toY(s)} x2={PAD.left + plotW} y2={toY(s)} stroke="#e7e7e7" strokeWidth="0.5" strokeDasharray="4 8" />))}
 
         {/* Axes */}
         <line x1={PAD.left} y1={PAD.top + plotH} x2={PAD.left + plotW} y2={PAD.top + plotH} stroke="#d9d3cb" strokeWidth="1" />
@@ -501,7 +501,7 @@ function ScoreRing({ score, label, size = 100, color = '#7a7771', glowColor }: {
               <stop offset="100%" stopColor={glow} />
             </linearGradient>
           </defs>
-          <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#ebe7df" strokeWidth="6" opacity="1" />
+          <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#e7e7e7" strokeWidth="6" opacity="1" />
           <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={`url(#ring-grad-${label.replace(/\s/g, '')})`} strokeWidth="7" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={offset} className="transition-all duration-1000" />
         </svg>
         {/* The ring keeps its vivid brand color (a graphic, exempt from text

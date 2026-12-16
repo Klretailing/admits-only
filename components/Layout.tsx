@@ -18,8 +18,8 @@ function Logo() {
         <LogoMark size={20} />
       </div>
       <div className="flex flex-col">
-        <span className="text-xl font-bold font-display tracking-tight text-primary leading-none">
-          Admits<span className="gradient-text">Only</span>
+        <span className="text-xl wordmark text-primary leading-none">
+          AdmitsOnly
         </span>
         <span className="text-[10px] font-medium text-slate-400 tracking-widest uppercase leading-none mt-1.5">
           Learning Collective
@@ -96,7 +96,7 @@ function FooterNewsletter() {
         required
         className="w-full min-w-0 px-3 py-2 rounded-lg bg-white/10 border border-white/15 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-white/60 focus:ring-1 focus:ring-white/30"
       />
-      <button type="submit" className="self-start px-4 py-2 bg-[#f6f3ec] text-[#1c1b19] text-sm font-semibold rounded-lg hover:bg-[#fffdf8] transition-colors whitespace-nowrap">
+      <button type="submit" className="self-start px-4 py-2 bg-[#f3f3f3] text-[#1c1b19] text-sm font-semibold rounded-lg hover:bg-[#fdfdfd] transition-colors whitespace-nowrap">
         Subscribe
       </button>
     </form>
@@ -306,7 +306,7 @@ export default function Layout({ children }: LayoutProps) {
                   <div className="w-9 h-9 rounded-xl logo-tile flex items-center justify-center">
                     <LogoMark size={18} />
                   </div>
-                  <span className="text-lg font-bold font-display">AdmitsOnly</span>
+                  <span className="text-lg wordmark">AdmitsOnly</span>
                 </div>
                 <p className="mt-4 text-slate-400 text-sm leading-relaxed max-w-sm">
                   The notebook for all four years of high school. Activities and grades, writing feedback, study

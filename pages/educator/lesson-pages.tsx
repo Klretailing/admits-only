@@ -4,9 +4,10 @@ import { useEffect, useState } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
 import EducatorDashboardLayout from '../../components/EducatorDashboardLayout';
-import { PLANS, PLAN_ORDER, BETA_EVERYONE_PRO } from '../../lib/tutorPlans';
+import TutorPlanCards from '../../components/TutorPlanCards';
 
-/* Tutor: start a session, see recent ones and their lesson pages, and the plan. */
+/* Tutor: Video Sessions. Start a session, see recent ones and their lesson pages, and the plan.
+   (The route keeps its original name, /educator/lesson-pages, so old links still work.) */
 
 interface RoomRow { id: string; title: string; status: string; pageStatus: string; createdAt: string; startedAt: string | null; endedAt: string | null; sharedAt: string | null; studentName: string | null }
 interface Usage { plan: { id: string; name: string; pageHours: number }; usedSeconds: number; limitSeconds: number; leftSeconds: number }
@@ -42,13 +43,13 @@ export default function LessonPagesPage() {
 
   return (
     <EducatorDashboardLayout>
-      <Head><title>Lesson Pages | AdmitsOnly Educator</title></Head>
+      <Head><title>Video Sessions | AdmitsOnly Educator</title></Head>
       <div className="max-w-5xl mx-auto space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <p className="note text-xl text-slate-500 leading-none">sessions</p>
-            <h1 className="text-2xl font-bold font-display text-primary mt-1">Lesson Pages</h1>
-            <p className="text-sm text-slate-500 mt-1 max-w-xl">Meet your student here instead of Zoom. While you teach, a lesson page writes itself: key ideas, diagrams, worked examples. You review it, then share it.</p>
+            <h1 className="text-2xl font-bold font-display text-primary mt-1">Video Sessions</h1>
+            <p className="text-sm text-slate-500 mt-1 max-w-xl">Meet your students here instead of Zoom: video, sound and screen sharing right in the browser, nothing to install. Start a session, send the invite link, and while you teach a lesson page writes itself. You review it, then share it.</p>
           </div>
           <button onClick={start} disabled={starting} className="btn-primary text-sm !px-5 !py-3 flex-shrink-0 disabled:opacity-60">{starting ? 'Opening…' : 'Start a session now'}</button>
         </div>
@@ -102,24 +103,8 @@ export default function LessonPagesPage() {
         </div>
 
         <div>
-          <h2 className="text-base font-bold text-primary">Plans</h2>
-          <p className="text-sm text-slate-500 mt-1">{BETA_EVERYONE_PRO ? 'During the beta every tutor gets Pro free. Billing opens soon; we’ll email you first.' : 'Pick the plan that fits your schedule.'}</p>
-          <div className="mt-3 grid md:grid-cols-3 gap-4">
-            {PLAN_ORDER.map((id) => {
-              const p = PLANS[id], current = usage?.plan.id === id;
-              return (
-                <div key={id} className={`rounded-2xl border-[1.5px] bg-white p-5 ${current ? 'border-ink' : 'border-slate-200'}`}>
-                  <div className="flex items-baseline justify-between">
-                    <p className="font-bold text-primary">{p.name}</p>
-                    {current && <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-ink text-paper">Your plan</span>}
-                  </div>
-                  <p className="mt-2"><span className="text-3xl font-bold font-display">{p.price ? `$${p.price}` : 'Free'}</span>{p.price ? <span className="text-sm text-slate-500"> / month</span> : null}</p>
-                  <p className="text-sm text-slate-500 mt-1">{p.blurb}</p>
-                  <ul className="mt-3 space-y-1.5 text-sm">{p.features.map((f) => <li key={f} className="flex gap-2"><span aria-hidden className="text-emerald-700">✓</span>{f}</li>)}</ul>
-                </div>
-              );
-            })}
-          </div>
+          <h2 className="text-base font-bold text-primary mb-1">Plans</h2>
+          <TutorPlanCards currentId={usage?.plan.id} />
         </div>
       </div>
     </EducatorDashboardLayout>

@@ -315,6 +315,61 @@ async function round(n) {
     const steal = await teen.req('POST', `/api/rooms/${roomId}/join`, { peerId: 'tutorpeer1', notesConsent: true }, h);
     expect(steal.status === 409, `taking the tutor's peer id: expected 409, got ${steal.status}`);
   });
+  await check('rooms', 'a student can pause the lesson page, only the tutor turns it on', async () => {
+    const h = { headers: { 'x-room-key': key } };
+    const on = await teen.req('PATCH', `/api/rooms/${roomId}`, { notesOn: true }, h);
+    expect(on.status === 403, `student turning it on: expected 403, got ${on.status}`);
+    const off = await teen.req('PATCH', `/api/rooms/${roomId}`, { notesOn: false }, h);
+    expect(off.status === 200, `student pausing: expected 200, got ${off.status}`);
+    const paused = await tutor.req('POST', `/api/rooms/${roomId}/transcript`, { peerId: 'tutorpeer1', lines: ['while paused'] });
+    expect(paused.status === 409 && paused.json?.error === 'paused', `while paused: expected 409 paused, got ${paused.status} ${paused.json?.error}`);
+    const back = await tutor.req('PATCH', `/api/rooms/${roomId}`, { notesOn: true });
+    expect(back.status === 200, `tutor turning it on: expected 200, got ${back.status}`);
+  });
+  await check('rooms', 'each person can change only their own OK, at any time', async () => {
+    const h = { headers: { 'x-room-key': key } };
+    const other = await teen.req('PATCH', `/api/rooms/${roomId}`, { peerId: 'tutorpeer1', notesConsent: false }, h);
+    expect(other.status === 403, `changing the tutor's OK: expected 403, got ${other.status}`);
+    const mine = await teen.req('PATCH', `/api/rooms/${roomId}`, { peerId: 'teenpeer01', notesConsent: true }, h);
+    expect(mine.status === 200, `giving your own OK: expected 200, got ${mine.status}`);
+    const tr = await tutor.req('POST', `/api/rooms/${roomId}/transcript`, { peerId: 'tutorpeer1', lines: ['now we can start'] });
+    expect(tr.status === 200, `after everyone agreed: expected 200, got ${tr.status} ${tr.json?.error || ''}`);
+    await teen.req('PATCH', `/api/rooms/${roomId}`, { peerId: 'teenpeer01', notesConsent: false }, h);
+    const tr2 = await tutor.req('POST', `/api/rooms/${roomId}/transcript`, { peerId: 'tutorpeer1', lines: ['should not be kept'] });
+    expect(tr2.status === 409 && tr2.json?.error === 'consent', `after the OK was taken back: expected 409 consent, got ${tr2.status} ${tr2.json?.error}`);
+    const kept = await q(`SELECT COUNT(*)::int AS n FROM "room_transcript" WHERE "roomId" = $1 AND "text" LIKE '%should not be kept%'`, [roomId]);
+    expect(kept[0].n === 0, 'a line was stored after the OK was taken back');
+    await teen.req('PATCH', `/api/rooms/${roomId}`, { peerId: 'teenpeer01', notesConsent: true }, h);
+  });
+  await check('rooms', 'only an admin can see or flip the site-wide lesson-page switch', async () => {
+    for (const [who, c] of [['signed out', new Client()], ['student', teen], ['tutor', tutor]]) {
+      const g = await c.req('GET', '/api/admin/lesson-pages');
+      const p = await c.req('PUT', '/api/admin/lesson-pages', { on: false });
+      expect(g.status === 403 && p.status === 403, `${who}: expected 403/403, got ${g.status}/${p.status}`);
+    }
+  });
+  // Flipping the switch affects every session on the site, so this one only runs against a local server.
+  if (process.env.ADMIN_PASSWORD && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(BASE)) {
+    await check('rooms', 'the site-wide switch stops transcription everywhere', async () => {
+      const admin = new Client();
+      const a = await admin.signIn((process.env.ADMIN_EMAIL || 'admin@admitsonly.com'), process.env.ADMIN_PASSWORD);
+      expect(a.ok, 'admin could not sign in');
+      try {
+        const off = await admin.req('PUT', '/api/admin/lesson-pages', { on: false });
+        expect(off.status === 200, `switching off returned ${off.status}`);
+        const tr = await tutor.req('POST', `/api/rooms/${roomId}/transcript`, { peerId: 'tutorpeer1', lines: ['site is off'] });
+        expect(tr.status === 409 && tr.json?.error === 'off', `while switched off: expected 409 off, got ${tr.status} ${tr.json?.error}`);
+        const gen = await tutor.req('POST', `/api/rooms/${roomId}/page`, {});
+        expect(gen.json?.skipped === 'off', `page update while switched off: expected skipped=off, got ${gen.status} ${JSON.stringify(gen.json)}`);
+        const view = await tutor.req('GET', `/api/rooms/${roomId}`);
+        expect(view.json?.lessonPagesOn === false, 'the room does not report lesson pages as off');
+      } finally {
+        await admin.req('PUT', '/api/admin/lesson-pages', { on: true });
+      }
+      const g = await admin.req('GET', '/api/admin/lesson-pages');
+      expect(g.status === 200 && g.json?.on === true && g.json?.month, `switch did not come back on (${g.status} ${JSON.stringify(g.json)})`);
+    });
+  }
   await check('rooms', 'ending deletes the transcript and closes the room', async () => {
     await q(`INSERT INTO "room_transcript" ("roomId", "role", "text", "at") VALUES ($1, 'tutor', 'test line', 0)`, [roomId]);
     const e = await tutor.req('POST', `/api/rooms/${roomId}/end`, {});
@@ -332,6 +387,30 @@ async function round(n) {
   await check('access', 'cron jobs need authorization', async () => {
     const r = await new Client().req('GET', '/api/cron/emails');
     expect(r.status === 401, `expected 401, got ${r.status}`);
+  });
+  await check('access', 'the paid weekly news run starts only with the cron secret', async () => {
+    // 401 with CRON_SECRET set, 503 without it; never a run, whatever the headers say.
+    for (const headers of [{}, { authorization: 'Bearer wrong-secret' }, { 'x-vercel-cron': '1' }]) {
+      const r = await new Client().req('GET', '/api/cron/news', undefined, { headers });
+      expect(r.status === 401 || r.status === 503, `${JSON.stringify(headers)}: expected 401 or 503, got ${r.status}`);
+    }
+  });
+  await check('access', 'the news feed needs sign-in', async () => {
+    const out = await new Client().req('GET', '/api/news');
+    expect(out.status === 401, `signed out: expected 401, got ${out.status}`);
+    const r = await teen.req('GET', '/api/news');
+    expect(r.status === 200 && Array.isArray(r.json?.items), `student: expected 200 with items, got ${r.status}`);
+  });
+  await check('access', 'only an admin can see, run or edit the news', async () => {
+    for (const [who, c] of [['signed out', new Client()], ['student', teen], ['tutor', tutor]]) {
+      const codes = [
+        (await c.req('GET', '/api/admin/news')).status,
+        (await c.req('PUT', '/api/admin/news', { on: false })).status,
+        (await c.req('POST', '/api/admin/news', { action: 'run' })).status,
+        (await c.req('PATCH', '/api/admin/news', { itemId: 'x', hidden: true })).status,
+      ];
+      expect(codes.every((x) => x === 403), `${who}: expected 403s, got ${codes.join('/')}`);
+    }
   });
 
   /* payments */
@@ -362,6 +441,36 @@ async function round(n) {
   });
 
   /* ai */
+  await check('ai', 'the old unlimited AI endpoints are gone', async () => {
+    for (const p of ['/api/ai/chat', '/api/ai/agent', '/api/ai/essay-feedback']) {
+      const r = await teen.req('POST', p, { message: 'hi', messages: [{ role: 'user', content: 'hi' }] });
+      expect(r.status === 404, `${p} returned ${r.status}`);
+    }
+  });
+  await check('ai', 'Adam stops at the daily limit, and clearing the chat does not reset it', async () => {
+    const me = (await teen.req('GET', '/api/auth/session')).json?.user?.id;
+    expect(me, 'no user id in the session');
+    const perDay = Math.max(1, Number(process.env.ADAM_DAILY_LIMIT) || 30);
+    await teen.req('GET', '/api/ai/adam'); // makes sure the table exists
+    await q(`INSERT INTO "ai_daily_usage" ("userId", "feature", "day", "count") VALUES ($1, 'adam', (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date, $2)
+             ON CONFLICT ("userId", "feature", "day") DO UPDATE SET "count" = $2`, [me, perDay]);
+    try {
+      const r = await teen.req('POST', '/api/ai/adam', { message: 'one more question' });
+      expect(r.status === 429 && r.json?.errorCode === 'DAILY_LIMIT', `at the limit: expected 429 DAILY_LIMIT, got ${r.status} ${r.json?.errorCode}`);
+      expect(r.json?.limit?.left === 0 && r.json?.limit?.resetsAt, 'the reply does not say when the limit resets');
+      await teen.req('DELETE', '/api/ai/adam');
+      const again = await teen.req('POST', '/api/ai/adam', { message: 'after clearing' });
+      expect(again.status === 429, `after clearing the chat: expected 429, got ${again.status}`);
+      const g = await teen.req('GET', '/api/ai/adam');
+      expect(g.json?.limit?.left === 0, `GET reports ${g.json?.limit?.left} left`);
+    } finally {
+      await q(`DELETE FROM "ai_daily_usage" WHERE "userId" = $1`, [me]);
+    }
+  });
+  await check('ai', 'Adam refuses a very long message before it reaches the model', async () => {
+    const r = await teen.req('POST', '/api/ai/adam', { message: 'a'.repeat(4001) });
+    expect(r.status === 400 && r.json?.errorCode === 'TOO_LONG', `expected 400 TOO_LONG, got ${r.status} ${r.json?.errorCode}`);
+  });
   await check('ai', "Adam's instructions disclose it's an AI and carry teen-safety rules", async () => {
     const src = fs.readFileSync(path.join(ROOT, 'lib/adamKnowledge.ts'), 'utf8');
     expect(/an AI college admissions guide/.test(src), 'no AI disclosure');

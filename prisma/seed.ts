@@ -1,7 +1,12 @@
 import { PrismaClient } from '@prisma/client';
+import { PrismaPg } from '@prisma/adapter-pg';
+import pg from 'pg';
 import { hash } from 'bcryptjs';
 
-const prisma = new PrismaClient();
+// Prisma 7 needs a driver adapter, the same way lib/db.ts builds the app's client.
+const prisma = new PrismaClient({
+  adapter: new PrismaPg(new pg.Pool({ connectionString: process.env.POSTGRES_PRISMA_URL || process.env.DATABASE_URL || '' })),
+});
 
 async function main() {
   console.log('Seeding database with demo data...');

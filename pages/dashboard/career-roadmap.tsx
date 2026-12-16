@@ -10,6 +10,7 @@ import {
   getRecommendedColleges, scoreQuiz, PATH_OVERVIEWS,
   type Major, type CareerPath, type Milestone, type QuizResult, type CareerOverview,
 } from '../../lib/careerRoadmaps';
+import { Ico, Stack } from '../../components/icons';
 
 /* ──────────────────────── HELPERS ──────────────────────── */
 
@@ -67,9 +68,7 @@ function MajorPicker({
         title="Career Roadmap"
         subtitle="Explore career paths from any major"
         icon={
-          <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
-          </svg>
+          <Ico icon={Stack} size={22} className="text-white" />
         }
         actions={<button onClick={onStartQuiz} className="btn-primary">Help Me Explore</button>}
       />

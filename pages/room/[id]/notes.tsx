@@ -74,12 +74,12 @@ export default function LessonNotes() {
   const pending = !tutor && info && info.room.pageStatus !== 'shared';
 
   return (
-    <div className="min-h-[100dvh] bg-[#f7f3ea] text-primary">
+    <div className="min-h-[100dvh] bg-[#ffffff] text-primary">
       <Head><title>{page?.title || info?.room.title || 'Lesson page'} | AdmitsOnly</title></Head>
       <style>{`@media print { .no-print { display: none !important; } html, body { background: #fff !important; } .paper { box-shadow: none !important; border: 0 !important; margin: 0 !important; max-width: none !important; padding: 0 !important; } @page { size: letter; margin: 0.6in; } }`}</style>
       <header className="no-print h-14 px-4 sm:px-6 flex items-center gap-3 border-b border-slate-200 bg-white/70">
-        <Link href={back} className="flex items-center gap-2 font-display font-bold"><span className="w-8 h-8 rounded-lg logo-tile flex items-center justify-center"><LogoMark size={16} /></span><span className="hidden sm:inline">AdmitsOnly</span></Link>
-        <Link href={back} className="text-sm text-slate-500 hover:text-primary">← {tutor ? 'Lesson pages' : 'Tutor sessions'}</Link>
+        <Link href={back} className="flex items-center gap-2 wordmark"><span className="w-8 h-8 rounded-lg logo-tile flex items-center justify-center"><LogoMark size={16} /></span><span className="hidden sm:inline">AdmitsOnly</span></Link>
+        <Link href={back} className="text-sm text-slate-500 hover:text-primary">← {tutor ? 'Video sessions' : 'Tutor sessions'}</Link>
         {page && !pending && (
           <div className="ml-auto flex items-center gap-2">
             <button onClick={copy} className="btn-secondary text-sm !px-3.5 !py-2">{copied ? 'Copied' : 'Copy text'}</button>

@@ -1,6 +1,7 @@
 import { prisma } from '../../../../lib/db';
 import { roomRoute } from '../../../../lib/roomApi';
 import { activePeers, isPeerId } from '../../../../lib/rooms';
+import { lessonPagesOn } from '../../../../lib/settings';
 
 /* The connection handshake between browsers (offer, answer, network
    candidates, goodbye). The video itself never passes through here: once two
@@ -36,6 +37,6 @@ export default roomRoute(['GET', 'POST'], async (req, res, { room, user }) => {
   return res.json({
     signals: signals.map((s) => ({ ...s, id: Number(s.id) })),
     peers: await activePeers(room.id),
-    room: { status: room.status, notesOn: room.notesOn, pageStatus: room.pageStatus, pageUpdatedAt: room.pageUpdatedAt },
+    room: { status: room.status, notesOn: room.notesOn, pageStatus: room.pageStatus, pageUpdatedAt: room.pageUpdatedAt, siteOn: await lessonPagesOn() },
   });
 });

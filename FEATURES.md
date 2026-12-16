@@ -525,13 +525,6 @@ Collaborative study group system (~2800 lines):
 - **Tier Assignment**: Safety (>=0.25), Match (-0.25 to 0.25), Reach (<-0.25)
 - **Temperature color mapping** for visual heatmap display
 
-### 7.3 Essay AI Analysis (`pages/api/ai/essay-feedback.ts`)
-- Multi-dimensional essay scoring
-- AI detection analysis
-- Vocabulary sophistication evaluation
-- Grammar and mechanics checking
-- Originality assessment
-
 ### 7.4 Sentence Analysis Engine (`lib/sentenceAnalysis.ts`)
 - Per-sentence scoring and classification
 - Readability metrics computation
@@ -541,21 +534,6 @@ Collaborative study group system (~2800 lines):
 - Rule-based grammar issue detection
 - Auto-fix suggestions
 - Issue categorization
-
-### 7.6 AI Counselor Chat (`pages/api/ai/chat.ts`)
-- Stateless multi-turn chat powered by Claude Sonnet
-- System prompt: experienced college admissions counselor
-- Accepts student context string (profile data) to personalize responses
-- Error handling for billing, invalid keys, and rate limits
-
-### 7.7 Ari — Personal AI Agent (`pages/api/ai/agent.ts`)
-- Named AI persona "Ari" — persistent personal admissions counselor
-- **Full conversation persistence** — stored in `agent_conversations` + `agent_messages` tables
-- **Agent memory system** — stores facts and preferences per user in `agent_memories` table (JSONB)
-- Actions: list conversations, new conversation, chat, delete conversation
-- System prompt includes student's profile, essay, and activity data for deep personalization
-- **Frontend** (`components/PersonalAgent.tsx`): floating bottom-right panel with chat interface + conversation history sidebar, 6 starter prompt suggestions
-- Requires `ANTHROPIC_API_KEY` environment variable
 
 ### 7.8 School Data & Prompt Engine (`lib/schoolData.ts`)
 - **50+ schools** with supplemental essay prompts
@@ -657,8 +635,6 @@ All tables are created via `ensureSchema()` on cold start:
 | `EducatorDashboardLayout.tsx` | Educator portal shell with emerald theme |
 | `AdminLayout.tsx` | Admin panel shell with amber accent + view switching |
 | `HelpChatbot.tsx` | Rule-based help chatbot floating widget (no AI, keyword matching) |
-| `PersonalAgent.tsx` | Ari AI agent floating panel (chat + conversation history) |
-| `AIAssistant.tsx` | Stateless AI chat component |
 | `BentoGrid.tsx` | Marketing bento grid layout component |
 | `EssayMockup.tsx` | Animated essay editor UI mockup for landing page |
 | `ServiceShowcase.tsx` | Service/program showcase cards |
@@ -667,7 +643,7 @@ All tables are created via `ensureSchema()` on cold start:
 ### 8.7 API Endpoints (40+ total)
 - **Auth**: register, NextAuth [...nextauth]
 - **Student**: profile, essays, essays/submit-for-review, applications, pods, pod-documents, pod-engage, pod-sessions, readiness, student/sessions, college-match, motifs, essay-library, analytics, dashboard, connection-code
-- **AI**: chat, agent, essay-feedback
+- **AI**: adam (the assistant), plus the lesson-page writer used by session rooms
 - **Educator**: overview, profile, students/index, students/[id]/index, students/[id]/notes, services/index, services/[id], bookings/index, bookings/[id], earnings, essay-reviews, session-notes, student-progress
 - **Parent**: overview, action-items
 - **Admin**: stats, users, contacts, analytics, essay-library

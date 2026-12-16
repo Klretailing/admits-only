@@ -2,12 +2,16 @@ import { prisma } from '../../../../lib/db';
 import { roomRoute } from '../../../../lib/roomApi';
 import { activePeers, displayName, iceServers, isPeerId, tutorPlan } from '../../../../lib/rooms';
 
-/* POST { peerId, notesConsent } → enter the room from this browser tab.
+/* POST { peerId, notesConsent, notesOn? } → enter the room from this tab.
+   notesConsent: a student's OK to be included in the lesson page (they can
+   change it later). The tutor runs the page, so their OK is implied; their
+   notesOn says whether to start with the page on or off.
    Returns who's here, the network servers for the video connection, and
    when the session started (for transcript timing). */
 export default roomRoute(['POST'], async (req, res, { room, role, user }) => {
   if (room.status !== 'open') return res.status(410).json({ error: 'This session has ended.' });
-  const { peerId, notesConsent } = req.body || {};
+  const { peerId, notesOn } = req.body || {};
+  const notesConsent = role === 'tutor' ? true : req.body?.notesConsent === true;
   if (!isPeerId(peerId)) return res.status(400).json({ error: 'Bad peer id' });
 
   const peers = await activePeers(room.id);
@@ -22,9 +26,17 @@ export default roomRoute(['POST'], async (req, res, { room, role, user }) => {
 
   await prisma.$executeRaw`
     INSERT INTO "room_peers" ("roomId", "peerId", "userId", "role", "name", "notesConsent")
-    VALUES (${room.id}, ${peerId}, ${user.id}, ${role}, ${displayName(user.name)}, ${notesConsent === true})
+    VALUES (${room.id}, ${peerId}, ${user.id}, ${role}, ${displayName(user.name)}, ${notesConsent})
     ON CONFLICT ("roomId", "peerId") DO UPDATE SET "notesConsent" = EXCLUDED."notesConsent", "lastSeen" = CURRENT_TIMESTAMP, "leftAt" = NULL`;
-  await prisma.$executeRaw`UPDATE "rooms" SET "startedAt" = COALESCE("startedAt", CURRENT_TIMESTAMP), "updatedAt" = CURRENT_TIMESTAMP WHERE "id" = ${room.id}`;
+  if (role === 'tutor' && typeof notesOn === 'boolean') {
+    await prisma.$executeRaw`UPDATE "rooms" SET "notesOn" = ${notesOn}::boolean, "notesClock" = NULL WHERE "id" = ${room.id} AND "notesOn" <> ${notesOn}::boolean`;
+  }
+  // Lesson-page time starts counting when the session starts with the page on.
+  await prisma.$executeRaw`
+    UPDATE "rooms" SET "startedAt" = COALESCE("startedAt", CURRENT_TIMESTAMP),
+      "notesClock" = CASE WHEN "notesOn" AND "notesClock" IS NULL THEN CURRENT_TIMESTAMP ELSE "notesClock" END,
+      "updatedAt" = CURRENT_TIMESTAMP
+    WHERE "id" = ${room.id}`;
   const started = (await prisma.$queryRaw`SELECT "startedAt" FROM "rooms" WHERE "id" = ${room.id}`) as { startedAt: Date }[];
 
   return res.json({ peers: await activePeers(room.id), iceServers: iceServers(), startedAt: started[0]?.startedAt });

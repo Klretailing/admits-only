@@ -44,7 +44,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     name: t.name,
     scope: t.scope,
     price: t.priceUsd,
-    anchor: t.anchorUsd,
     includes: t.includes,
     currency: t.currency,
   }));

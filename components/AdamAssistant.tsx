@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { useEscapeKey } from '../hooks/useEscapeKey';
+import { Sparkle } from './icons';
 
 /* ──────────────────────────────────────────────────────────────
    Adam — AI college-admissions assistant.
@@ -10,6 +11,8 @@ import { useEscapeKey } from '../hooks/useEscapeKey';
    Endpoint contract:
    - POST   /api/ai/adam  { message } -> { reply, available:true }
               on failure 503 { available:false, error } or 429
+              429 { errorCode:'DAILY_LIMIT', limit } once today's messages are used
+              400 { errorCode:'TOO_LONG', maxChars } for a very long message
    - GET    /api/ai/adam            -> { messages:[{role,content}], available }
    - DELETE /api/ai/adam            -> clears the conversation
    ────────────────────────────────────────────────────────────── */
@@ -30,17 +33,18 @@ const SUGGESTED_PROMPTS = [
 ];
 
 /* ── Adam avatar mark: a friendly orange compass/spark ─────────── */
+/** "after 4:00 PM today" / "after 4:00 PM tomorrow", in the reader's own time zone. */
+function resetLabel(iso?: string): string {
+  if (!iso) return 'tomorrow';
+  const d = new Date(iso);
+  const t = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  return `after ${t} ${d.toDateString() === new Date().toDateString() ? 'today' : 'tomorrow'}`;
+}
+
+/* Adam's mark: the duotone sparkle from the site's icon set. Sized by the
+   w-/h- classes callers already pass. */
 function AdamMark({ className = 'w-5 h-5' }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor">
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth={2}
-        d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9L12 2.5z"
-      />
-    </svg>
-  );
+  return <Sparkle weight="duotone" aria-hidden="true" focusable="false" className={`ico ${className}`} />;
 }
 
 /* ── Render Adam's prose: paragraphs split on blank lines, light **bold** ── */
@@ -141,6 +145,8 @@ export function AdamPanel({
   const [loadingHistory, setLoadingHistory] = useState(false);
   const [available, setAvailable] = useState<boolean>(true);
   const [statusNote, setStatusNote] = useState<string | null>(null);
+  // Today's message allowance (null for admins, or before it's known).
+  const [limit, setLimit] = useState<{ left: number; perDay: number; resetsAt: string } | null>(null);
   const [loaded, setLoaded] = useState(false);
 
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -174,6 +180,7 @@ export function AdamPanel({
         setAvailable(true);
       }
       setMessages(Array.isArray(data.messages) ? data.messages : []);
+      setLimit(data.limit ?? null);
     } catch {
       // Network hiccup — leave Adam available and show the greeting.
       setMessages([]);
@@ -216,13 +223,31 @@ export function AdamPanel({
         body: JSON.stringify({ message: text }),
       });
 
+      const data = await res.json().catch(() => ({}));
+
+      // Not sent: take the message back out of the thread and leave it in the box.
+      const unsend = () => {
+        setMessages((prev) => prev.slice(0, -1));
+        setInput(text);
+        setLoading(false);
+      };
+      if (data.errorCode === 'DAILY_LIMIT') {
+        if (data.limit) setLimit(data.limit);
+        unsend();
+        const n = data.limit?.perDay;
+        setStatusNote(`That's ${n ? `all ${n}` : 'all'} of today's messages with Adam. You can ask more ${resetLabel(data.limit?.resetsAt)}.`);
+        return;
+      }
+      if (data.errorCode === 'TOO_LONG') {
+        unsend();
+        setStatusNote(`That's a long one. Adam reads up to ${Number(data.maxChars || 4000).toLocaleString()} characters at a time, so try the part you most want help with.`);
+        return;
+      }
       if (res.status === 429) {
         setLoading(false);
         setStatusNote("Give me a sec — lots of students right now.");
         return;
       }
-
-      const data = await res.json().catch(() => ({}));
 
       if (res.status === 503 || data.available === false) {
         setAvailable(false);
@@ -238,6 +263,7 @@ export function AdamPanel({
         setStatusNote("Something went wrong on my end, so that didn't send. Mind trying again?");
       } else {
         setMessages((prev) => [...prev, { role: 'assistant', content: data.reply }]);
+        if (data.limit) setLimit(data.limit);
       }
     } catch {
       setStatusNote("I couldn't reach the server just then — mind trying again?");
@@ -257,6 +283,7 @@ export function AdamPanel({
   }
 
   const showGreeting = !loadingHistory && available && messages.length === 0;
+  const outOfMessages = !!limit && limit.left <= 0;
 
   return (
     <>
@@ -357,7 +384,7 @@ export function AdamPanel({
                   {GREETING}
                 </div>
               </div>
-              <div className="mt-4 space-y-2 pl-10">
+              {!outOfMessages && <div className="mt-4 space-y-2 pl-10">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-orange-700">
                   Try asking
                 </p>
@@ -370,7 +397,7 @@ export function AdamPanel({
                     {q}
                   </button>
                 ))}
-              </div>
+              </div>}
             </div>
           )}
 
@@ -438,14 +465,15 @@ export function AdamPanel({
                     send();
                   }
                 }}
-                placeholder="Message Adam…"
+                placeholder={outOfMessages ? 'No messages left today' : 'Message Adam…'}
                 rows={1}
-                disabled={loading}
+                maxLength={4000}
+                disabled={loading || outOfMessages}
                 className="flex-1 px-3.5 py-2.5 text-[14px] border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/25 focus:border-orange-400 resize-none leading-relaxed disabled:opacity-60"
               />
               <button
                 onClick={() => send()}
-                disabled={loading || !input.trim()}
+                disabled={loading || !input.trim() || outOfMessages}
                 className="p-2.5 bg-orange-500 text-white rounded-xl disabled:opacity-40 hover:bg-orange-600 transition-colors flex-shrink-0"
                 aria-label="Send message"
               >
@@ -454,6 +482,12 @@ export function AdamPanel({
                 </svg>
               </button>
             </div>
+            {limit && limit.left > 0 && limit.left <= 5 && (
+              <p className="mt-2 text-xs text-slate-600">{limit.left} {limit.left === 1 ? 'message' : 'messages'} left today.</p>
+            )}
+            {outOfMessages && !statusNote && (
+              <p className="mt-2 text-xs text-orange-700">That&apos;s all of today&apos;s messages with Adam. You can ask more {resetLabel(limit?.resetsAt)}.</p>
+            )}
             <p className="mt-2 text-xs text-slate-600 leading-snug">
               Adam is an AI and can make mistakes. Check important details with a counselor or parent.
               If you&apos;re in crisis, call or text <a href="tel:988" className="font-semibold underline">988</a>.

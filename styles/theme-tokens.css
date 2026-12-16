@@ -330,7 +330,7 @@ html:not(.dark) .bg-slate-900 .text-slate-500 { color: #b3ada6; }
 
 /* Section titles/subtitles that sit on the navy ground in light mode. */
 html:not(.dark) .bg-primary .section-title,
-html:not(.dark) .bg-slate-900 .section-title { color: #f9f4eb; }
+html:not(.dark) .bg-slate-900 .section-title { color: #f4f4f4; }
 html:not(.dark) .bg-primary .section-subtitle,
 html:not(.dark) .bg-slate-900 .section-subtitle { color: #d9d3cb; }
 

@@ -1,6 +1,6 @@
 /* Sample tutoring sessions (written for testing; no real students) and a
    sample finished lesson page, used by the lesson-page tests and by
-   `npm run lesson:try`, which runs the real engine on these transcripts. */
+   `npm run lesson:compare`, which runs the real engine on these transcripts. */
 import type { LessonPage } from '../../lib/lessonPage';
 import type { TranscriptLine } from '../../lib/lessonPageAI';
 
@@ -36,6 +36,54 @@ export const PHOTOSYNTHESIS: TranscriptLine[] = [
   T(240, 'student', 'so the oxygen comes from the water not the carbon dioxide'),
   T(246, 'tutor', 'exactly that is a classic test question a lot of people get it wrong'),
   T(280, 'tutor', 'a way to remember it the light reactions are the solar panels and the Calvin cycle is the factory'),
+];
+
+/* A longer session (about 14 minutes) for comparing models. Written to be
+   realistic speech-recognition output: no punctuation, a misheard word
+   ("malls" for "moles"), a slip the tutor corrects, and some small talk
+   that should stay off the page. */
+export const STOICHIOMETRY: TranscriptLine[] = [
+  T(4, 'tutor', 'hi can you hear me okay great did you get a chance to look at the worksheet'),
+  T(15, 'student', 'kind of I got stuck on the limiting reactant ones'),
+  T(22, 'tutor', 'perfect that is exactly what we will do today stoichiometry and limiting reactants but first a quick warm up on moles'),
+  T(48, 'tutor', 'a mole is just a counting number like a dozen it is six point zero two times ten to the twenty third particles that is avogadros number'),
+  T(75, 'student', 'so one mole of anything has that many particles'),
+  T(80, 'tutor', 'exactly atoms molecules whatever you are counting and the molar mass tells you how many grams one mole weighs you read it off the periodic table'),
+  T(110, 'tutor', 'so water H2O is two hydrogens at about one gram each plus oxygen at sixteen so eighteen grams per mole'),
+  T(140, 'tutor', 'the whole game in stoichiometry is grams to malls to malls to grams you never go grams to grams directly'),
+  T(165, 'student', 'why can you not just go grams to grams'),
+  T(172, 'tutor', 'because the balanced equation talks in moles not grams the coefficients are mole ratios so you always have to pass through moles'),
+  T(215, 'tutor', 'let us do an example two H2 plus O2 makes two H2O if I have four grams of hydrogen how many grams of water can I make'),
+  T(240, 'student', 'okay four grams of H2 divided by two grams per mole is two moles'),
+  T(252, 'tutor', 'good now the ratio from the equation H2 to H2O is two to two so one to one'),
+  T(265, 'student', 'so two moles of water'),
+  T(270, 'tutor', 'and two moles times eighteen grams per mole is thirty six grams of water'),
+  T(300, 'tutor', 'so the steps are one balance the equation two convert grams to moles three use the mole ratio four convert back to grams'),
+  T(330, 'student', 'okay that makes sense when there is only one thing given'),
+  T(338, 'tutor', 'right and that is where limiting reactant comes in when they give you amounts of two reactants one of them runs out first'),
+  T(365, 'tutor', 'think of making sandwiches if you have ten slices of bread and three slices of cheese and each sandwich needs two bread and one cheese the cheese runs out first after three sandwiches the cheese is the limiting reactant'),
+  T(400, 'student', 'and the bread is left over'),
+  T(404, 'tutor', 'yes the bread is the excess reactant you have four slices left'),
+  T(430, 'tutor', 'so same reaction two H2 plus O2 makes two H2O now I give you four grams of hydrogen and sixteen grams of oxygen which one limits'),
+  T(470, 'student', 'hydrogen is two moles and oxygen sixteen divided by sixteen is one mole'),
+  T(480, 'tutor', 'careful what is the molar mass of O2 not O'),
+  T(488, 'student', 'oh thirty two so half a mole'),
+  T(495, 'tutor', 'yes that is the classic mistake people use the atomic mass of oxygen instead of the molar mass of the O2 molecule'),
+  T(520, 'tutor', 'now for each reactant figure out how much product it could make hydrogen two moles makes two moles of water oxygen half a mole makes'),
+  T(540, 'student', 'the ratio is one O2 to two water so one mole of water'),
+  T(548, 'tutor', 'right so hydrogen is the limiting reactant and the answer is one mole of water which is eighteen grams'),
+  T(575, 'tutor', 'wait let me fix that I said hydrogen limits that is wrong it is oxygen because oxygen makes the smaller amount of product the one that makes less product always limits'),
+  T(610, 'student', 'so whichever makes less product is the limiting reactant even if you have more grams of it'),
+  T(618, 'tutor', 'exactly grams can fool you always compare in moles of product'),
+  T(650, 'tutor', 'quick side note are you still doing robotics on thursdays'),
+  T(656, 'student', 'yeah we have a competition next month'),
+  T(662, 'tutor', 'nice good luck okay back to chemistry'),
+  T(690, 'tutor', 'one more idea percent yield the amount you calculate is the theoretical yield what you actually get in the lab is the actual yield'),
+  T(715, 'tutor', 'percent yield is actual over theoretical times one hundred so if we expected eighteen grams of water and got fifteen point three'),
+  T(740, 'student', 'fifteen point three over eighteen is point eight five so eighty five percent'),
+  T(750, 'tutor', 'perfect percent yield can never be more than one hundred percent in a real reaction if you get more something went wrong like the product was still wet'),
+  T(790, 'tutor', 'for homework do the limiting reactant problems one through eight on the worksheet and show the moles of product for each reactant'),
+  T(812, 'tutor', 'next week we will do gas stoichiometry'),
 ];
 
 export const SAMPLE_PAGE: LessonPage = {
