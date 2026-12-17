@@ -1,7 +1,9 @@
 import { useEffect, useState, useRef } from 'react';
 import { useInView } from '../hooks/useAnimations';
 import Link from 'next/link';
-import { Ico, ClipboardText, TrendUp, User } from './icons';
+import { Ico, ClipboardText, TrendUp, User, type Tone } from './icons';
+import { Reveal } from './home/fx';
+import { SectionHead, ToneChip, TickList, Arrow } from './site/PageKit';
 
 /* ─── Mentoring Roadmap Animation ─── */
 function MentoringRoadmap() {
@@ -32,7 +34,7 @@ function MentoringRoadmap() {
 
   return (
     <div ref={ref} className="relative">
-      <div className="rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-200/60 overflow-hidden">
+      <div className="rounded-2xl border border-slate-200 bg-white home-window overflow-hidden">
         {/* Window chrome */}
         <div className="flex items-center justify-between px-5 py-3 bg-slate-50 border-b border-slate-200">
           <div className="flex gap-1.5">
@@ -47,8 +49,8 @@ function MentoringRoadmap() {
         {/* Student header */}
         <div className="px-6 pt-5 pb-4 border-b border-slate-100">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-accent to-purple-600 flex items-center justify-center">
-              <Ico icon={User} size={18} className="text-white" />
+            <div className="home-tile tone-lavender w-9 h-9 rounded-lg">
+              <Ico icon={User} size={18} />
             </div>
             <div>
               <p className="text-xs font-semibold text-accent uppercase tracking-wider">AdmitsOnly Mentoring</p>
@@ -63,7 +65,7 @@ function MentoringRoadmap() {
             {/* Connecting line */}
             <div className="absolute left-[18px] top-4 bottom-4 w-px bg-slate-200" />
             <div
-              className="absolute left-[18px] top-4 w-px bg-gradient-to-b from-accent to-purple-500 transition-all duration-700 ease-out"
+              className="absolute left-[18px] top-4 w-px bg-green-pencil transition-all duration-700 ease-out"
               style={{ height: activeStep >= 0 ? `${Math.min((activeStep + 1) * 20, 100)}%` : '0%' }}
             />
 
@@ -108,7 +110,7 @@ function MentoringRoadmap() {
         </div>
 
         {/* Status bar */}
-        <div className="px-6 py-3 bg-gradient-to-r from-accent/[0.03] to-purple-50/50 border-t border-slate-100">
+        <div className="px-6 py-3 home-tint tone-lavender border-t border-slate-100">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-1.5">
@@ -169,7 +171,7 @@ function ApplicationTracker() {
 
   return (
     <div ref={ref} className="relative">
-      <div className="rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-200/60 overflow-hidden">
+      <div className="rounded-2xl border border-slate-200 bg-white home-window overflow-hidden">
         {/* Window chrome */}
         <div className="flex items-center justify-between px-5 py-3 bg-slate-50 border-b border-slate-200">
           <div className="flex gap-1.5">
@@ -269,7 +271,7 @@ function SATScoreTracker() {
 
   return (
     <div ref={ref} className="relative">
-      <div className="rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-200/60 overflow-hidden">
+      <div className="rounded-2xl border border-slate-200 bg-white home-window overflow-hidden">
         {/* Window chrome */}
         <div className="flex items-center justify-between px-5 py-3 bg-slate-50 border-b border-slate-200">
           <div className="flex gap-1.5">
@@ -379,28 +381,6 @@ function SATScoreTracker() {
   );
 }
 
-/* ─── Floating Blocks Background ─── */
-function FloatingBlocks() {
-  return (
-    <div className="absolute inset-0 overflow-hidden pointer-events-none">
-      {[
-        { size: 'w-16 h-16', pos: 'top-[10%] left-[5%]', delay: '0s', dur: '20s', color: 'bg-accent/[0.04]' },
-        { size: 'w-12 h-12', pos: 'top-[60%] right-[8%]', delay: '3s', dur: '25s', color: 'bg-purple-500/[0.04]' },
-        { size: 'w-20 h-20', pos: 'bottom-[15%] left-[12%]', delay: '6s', dur: '22s', color: 'bg-emerald-500/[0.03]' },
-        { size: 'w-10 h-10', pos: 'top-[25%] right-[20%]', delay: '2s', dur: '18s', color: 'bg-amber-500/[0.04]' },
-        { size: 'w-14 h-14', pos: 'bottom-[40%] right-[3%]', delay: '5s', dur: '23s', color: 'bg-accent/[0.03]' },
-        { size: 'w-8 h-8', pos: 'top-[45%] left-[25%]', delay: '8s', dur: '15s', color: 'bg-violet-500/[0.05]' },
-      ].map((block, i) => (
-        <div
-          key={i}
-          className={`absolute ${block.size} ${block.pos} ${block.color} rounded-xl border border-slate-200/30 service-float`}
-          style={{ animationDelay: block.delay, animationDuration: block.dur }}
-        />
-      ))}
-    </div>
-  );
-}
-
 /* ─── Main Service Showcase ─── */
 
 interface ServiceSectionProps {
@@ -410,59 +390,31 @@ interface ServiceSectionProps {
   highlights: { label: string; desc: string }[];
   visual: React.ReactNode;
   reverse?: boolean;
-  accentColor: string;
+  tone: Tone;
   delay?: number;
 }
 
-function RevealSection({ children, className = '', delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
-  const { ref, isVisible } = useInView(0.1);
-  return (
-    <div
-      ref={ref}
-      className={`transition-all duration-700 ease-out ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'} ${className}`}
-      style={{ transitionDelay: `${delay}ms` }}
-    >
-      {children}
-    </div>
-  );
-}
-
-function ServiceSection({ badge, title, description, highlights, visual, reverse, accentColor, delay = 0 }: ServiceSectionProps) {
+function ServiceSection({ badge, title, description, highlights, visual, reverse, tone, delay = 0 }: ServiceSectionProps) {
   return (
     <div className="grid gap-10 lg:gap-16 lg:grid-cols-[1fr_1.2fr] items-center">
       <div className={reverse ? 'lg:order-2' : ''}>
-        <RevealSection delay={delay}>
-          <div className={`badge ${accentColor} mb-4`}>{badge}</div>
-          <h3 className="text-2xl lg:text-3xl font-bold font-display text-primary tracking-tight">
-            {title}
-          </h3>
-          <p className="mt-4 text-slate-500 leading-relaxed">
-            {description}
-          </p>
-          <div className="mt-6 space-y-3">
-            {highlights.map((item) => (
-              <div key={item.label} className="flex gap-3 items-start">
-                <div className="mt-0.5 w-5 h-5 rounded-full bg-accent/10 flex items-center justify-center flex-shrink-0">
-                  <svg className="w-3 h-3 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
-                  </svg>
-                </div>
-                <div>
-                  <span className="text-sm font-semibold text-primary">{item.label}</span>
-                  <span className="text-sm text-slate-500"> — {item.desc}</span>
-                </div>
-              </div>
+        <Reveal delay={delay}>
+          <ToneChip tone={tone}>{badge}</ToneChip>
+          <h3 className="mt-4 text-2xl lg:text-3xl font-semibold leading-tight">{title}</h3>
+          <p className="mt-4 text-slate-600 leading-relaxed">{description}</p>
+          <TickList
+            className="mt-6"
+            items={highlights.map((item) => (
+              <><span className="font-semibold text-primary">{item.label}</span>: {item.desc}</>
             ))}
-          </div>
-          <Link href="/contact" className="mt-8 btn-primary inline-flex text-sm">
-            Schedule a Conversation &rarr;
+          />
+          <Link href="/contact" className="mt-8 btn-primary inline-flex items-center gap-2 text-sm">
+            Schedule a conversation <Arrow />
           </Link>
-        </RevealSection>
+        </Reveal>
       </div>
-      <div className={reverse ? 'lg:order-1' : ''}>
-        <RevealSection delay={delay + 200}>
-          {visual}
-        </RevealSection>
+      <div className={`min-w-0 ${reverse ? 'lg:order-1' : ''}`}>
+        <Reveal delay={delay + 150}>{visual}</Reveal>
       </div>
     </div>
   );
@@ -470,86 +422,61 @@ function ServiceSection({ badge, title, description, highlights, visual, reverse
 
 export default function ServiceShowcase() {
   return (
-    <section className="section-padding bg-surface relative overflow-hidden" id="services">
-      <div className="absolute inset-0 bg-grid opacity-40" />
-      <FloatingBlocks />
+    <section className="max-w-6xl mx-auto px-6 py-12 sm:py-16 lg:py-24" id="services">
+      <Reveal>
+        <SectionHead
+          center
+          note="our services"
+          title="Three ways we support students and families"
+          text="Every family's journey is different. We offer focused, expert-led services that meet students where they are and help them get where they want to go."
+        />
+      </Reveal>
 
-      <div className="relative max-w-7xl mx-auto px-6">
-        {/* Section header */}
-        <RevealSection>
-          <div className="text-center mb-20">
-            <div className="section-label">Our Services</div>
-            <h2 className="section-title">Three ways we support students and families</h2>
-            <p className="section-subtitle mx-auto">
-              Every family&apos;s journey is different. We offer focused, expert-led services
-              that meet students where they are and help them get where they want to go.
-            </p>
-          </div>
-        </RevealSection>
+      <div className="mt-14 lg:mt-20 space-y-20 lg:space-y-28">
+        <ServiceSection
+          badge="Grades 8–12"
+          title="High School Mentoring"
+          description="Navigating high school is about more than grades. We pair students with mentors who help them build strong academic habits, explore meaningful extracurriculars, and develop the confidence to take on challenging coursework, all while keeping the bigger picture in focus."
+          highlights={[
+            { label: 'One-on-one mentorship', desc: 'Consistent guidance from someone who knows the landscape.' },
+            { label: 'Academic planning', desc: 'Course selection, GPA strategy, and timeline mapping.' },
+            { label: 'Extracurricular development', desc: 'Finding and committing to activities that genuinely matter.' },
+            { label: 'Executive function coaching', desc: 'Time management, organization, and self-advocacy skills.' },
+          ]}
+          visual={<MentoringRoadmap />}
+          tone="lavender"
+        />
 
-        <div className="space-y-24 lg:space-y-32">
-          {/* Service 1: High School Mentoring */}
-          <ServiceSection
-            badge="Grades 8–12"
-            title="High School Mentoring"
-            description="Navigating high school is about more than grades. We pair students with mentors who help them build strong academic habits, explore meaningful extracurriculars, and develop the confidence to take on challenging coursework — all while keeping the bigger picture in focus."
-            highlights={[
-              { label: 'One-on-one mentorship', desc: 'Consistent guidance from someone who knows the landscape.' },
-              { label: 'Academic planning', desc: 'Course selection, GPA strategy, and timeline mapping.' },
-              { label: 'Extracurricular development', desc: 'Finding and committing to activities that genuinely matter.' },
-              { label: 'Executive function coaching', desc: 'Time management, organization, and self-advocacy skills.' },
-            ]}
-            visual={<MentoringRoadmap />}
-            accentColor="bg-accent/10 text-accent border border-accent/20"
-          />
+        <ServiceSection
+          badge="Grades 9–12"
+          title="College Admissions Consulting"
+          description="The admissions process is complex and high-stakes. We work alongside families to build compelling, authentic applications, from school list research and essay strategy to interview preparation and financial aid guidance. No gimmicks, just thoughtful, experienced support."
+          highlights={[
+            { label: 'School list development', desc: 'Data-informed recommendations tailored to each student.' },
+            { label: 'Essay coaching', desc: 'Helping students find and tell their most authentic stories.' },
+            { label: 'Application management', desc: 'Deadlines, supplements, and submissions handled with care.' },
+            { label: 'Interview preparation', desc: 'Practice sessions that build poise and genuine self-expression.' },
+          ]}
+          visual={<ApplicationTracker />}
+          reverse
+          tone="mint"
+          delay={100}
+        />
 
-          {/* Divider */}
-          <div className="flex items-center gap-4 max-w-md mx-auto">
-            <div className="flex-1 h-px bg-slate-200" />
-            <div className="w-2 h-2 rounded-full bg-accent/20" />
-            <div className="flex-1 h-px bg-slate-200" />
-          </div>
-
-          {/* Service 2: College Admissions Consulting */}
-          <ServiceSection
-            badge="Grades 9–12"
-            title="College Admissions Consulting"
-            description="The admissions process is complex and high-stakes. We work alongside families to build compelling, authentic applications — from school list research and essay strategy to interview preparation and financial aid guidance. No gimmicks, just thoughtful, experienced support."
-            highlights={[
-              { label: 'School list development', desc: 'Data-informed recommendations tailored to each student.' },
-              { label: 'Essay coaching', desc: 'Helping students find and tell their most authentic stories.' },
-              { label: 'Application management', desc: 'Deadlines, supplements, and submissions handled with care.' },
-              { label: 'Interview preparation', desc: 'Practice sessions that build poise and genuine self-expression.' },
-            ]}
-            visual={<ApplicationTracker />}
-            reverse
-            accentColor="bg-emerald-500/10 text-emerald-600 border border-emerald-500/20"
-            delay={100}
-          />
-
-          {/* Divider */}
-          <div className="flex items-center gap-4 max-w-md mx-auto">
-            <div className="flex-1 h-px bg-slate-200" />
-            <div className="w-2 h-2 rounded-full bg-accent/20" />
-            <div className="flex-1 h-px bg-slate-200" />
-          </div>
-
-          {/* Service 3: SAT/ACT Prep */}
-          <ServiceSection
-            badge="Grades 9–12"
-            title="SAT & ACT Preparation"
-            description="Standardized tests are one piece of the puzzle, but they matter. Our approach combines diagnostic assessment with targeted practice to help students improve efficiently — not by drilling endlessly, but by understanding the test and building genuine skills."
-            highlights={[
-              { label: 'Diagnostic-first approach', desc: 'We identify strengths and gaps before building a plan.' },
-              { label: 'Personalized study plans', desc: 'Focused practice on the areas that will move the needle most.' },
-              { label: 'Timed practice tests', desc: 'Realistic conditions so test day feels familiar, not stressful.' },
-              { label: 'Score improvement tracking', desc: 'Transparent progress monitoring with regular check-ins.' },
-            ]}
-            visual={<SATScoreTracker />}
-            accentColor="bg-amber-500/10 text-amber-600 border border-amber-500/20"
-            delay={100}
-          />
-        </div>
+        <ServiceSection
+          badge="Grades 9–12"
+          title="SAT & ACT Preparation"
+          description="Standardized tests are one piece of the puzzle, but they matter. Our approach combines diagnostic assessment with targeted practice to help students improve efficiently: not by drilling endlessly, but by understanding the test and building genuine skills."
+          highlights={[
+            { label: 'Diagnostic-first approach', desc: 'We identify strengths and gaps before building a plan.' },
+            { label: 'Personalized study plans', desc: 'Focused practice on the areas that will move the needle most.' },
+            { label: 'Timed practice tests', desc: 'Realistic conditions so test day feels familiar, not stressful.' },
+            { label: 'Score improvement tracking', desc: 'Transparent progress monitoring with regular check-ins.' },
+          ]}
+          visual={<SATScoreTracker />}
+          tone="butter"
+          delay={100}
+        />
       </div>
     </section>
   );

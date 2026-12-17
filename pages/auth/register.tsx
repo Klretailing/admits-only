@@ -5,6 +5,7 @@ import { safeNext } from '../../lib/authHint';
 import Head from 'next/head';
 import Link from 'next/link';
 import LogoMark from '../../components/LogoMark';
+import { Wash } from '../../components/site/PageKit';
 
 export default function Register() {
   const router = useRouter();
@@ -98,7 +99,8 @@ export default function Register() {
         <title>Create Account | AdmitsOnly</title>
       </Head>
 
-      <div className="min-h-[80vh] flex items-center justify-center bg-surface bg-grid py-16">
+      <div className="home-hero overflow-hidden min-h-[80vh] flex items-center justify-center py-16">
+        <Wash />
         <div className="w-full max-w-md mx-auto px-6">
           <div className="text-center mb-8">
             <Link href="/" className="inline-flex items-center gap-2.5 mb-6">
