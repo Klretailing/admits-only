@@ -1,5 +1,8 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 
+/* Pastel tones for the avatars and quote marks, in turn. */
+const TONES = ['mint', 'sky', 'lavender', 'butter', 'peach', 'blush'] as const;
+
 interface Testimonial {
   quote: string;
   name: string;
@@ -105,7 +108,7 @@ export default function TestimonialCarousel() {
     >
       {/* Cards track */}
       <div
-        className="overflow-hidden"
+        className="overflow-hidden -my-8 py-8"
         ref={trackRef}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
@@ -119,35 +122,27 @@ export default function TestimonialCarousel() {
               key={i}
               className="w-full md:w-1/3 flex-shrink-0 px-3"
             >
-              <div className={`h-full rounded-2xl border p-7 transition-all duration-300 ${
+              <div className={`h-full rounded-[24px] border bg-card p-7 transition-all duration-300 motion-reduce:transition-none ${
                 i === activeIndex
-                  ? 'bg-white border-accent/20 shadow-xl shadow-accent/10 scale-[1.02]'
-                  : 'bg-surface border-slate-100 scale-100'
+                  ? 'border-ink/[0.12] home-window'
+                  : 'border-ink/[0.06] opacity-75'
               }`}>
                 {/* Highlight tag */}
                 {t.highlight && (
-                  <span className={`inline-block mb-4 px-3 py-1 rounded-full text-xs font-bold ${
-                    i === activeIndex
-                      ? 'bg-accent/10 text-accent'
-                      : 'bg-slate-100 text-slate-500'
-                  }`}>
+                  <span className="home-tint tone-butter inline-block mb-4 px-3 py-1 rounded-full text-xs font-semibold text-primary">
                     {t.highlight}
                   </span>
                 )}
 
                 {/* Quote icon */}
-                <svg className={`w-7 h-7 mb-3 ${i === activeIndex ? 'text-accent/20' : 'text-slate-200'}`} viewBox="0 0 24 24" fill="currentColor">
+                <svg className="w-7 h-7 mb-3" style={{ color: `rgb(var(--hl-${TONES[i % TONES.length]}))` }} viewBox="0 0 24 24" fill="currentColor">
                   <path d="M11 7.05V4a1 1 0 00-1-1H4a1 1 0 00-1 1v6a1 1 0 001 1h3a3 3 0 01-3 3v2a5 5 0 005-5V7.05h2zm10 0V4a1 1 0 00-1-1h-6a1 1 0 00-1 1v6a1 1 0 001 1h3a3 3 0 01-3 3v2a5 5 0 005-5V7.05h2z" />
                 </svg>
 
                 <p className="text-slate-600 leading-relaxed text-sm">&ldquo;{t.quote}&rdquo;</p>
 
                 <div className="mt-6 flex items-center gap-3">
-                  <div className={`w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-sm ${
-                    i === activeIndex
-                      ? 'bg-gradient-to-br from-accent to-purple-600'
-                      : 'bg-slate-300'
-                  }`}>
+                  <div className={`home-tile tone-${TONES[i % TONES.length]} w-10 h-10 rounded-full font-bold text-sm`}>
                     {t.name[0]}
                   </div>
                   <div>
@@ -165,7 +160,7 @@ export default function TestimonialCarousel() {
       <div className="mt-8 flex items-center justify-center gap-6">
         <button
           onClick={() => setActiveIndex((prev) => (prev - 1 + totalSlides) % totalSlides)}
-          className="w-10 h-10 rounded-full border border-slate-200 flex items-center justify-center hover:border-accent hover:text-accent transition-colors"
+          className="w-10 h-10 rounded-full border border-ink/15 bg-card flex items-center justify-center hover:border-ink/40 transition-colors"
           aria-label="Previous testimonial"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -179,7 +174,7 @@ export default function TestimonialCarousel() {
               key={i}
               onClick={() => setActiveIndex(i)}
               className={`h-2 rounded-full transition-all duration-300 ${
-                i === activeIndex ? 'w-8 bg-accent' : 'w-2 bg-slate-200 hover:bg-slate-300'
+                i === activeIndex ? 'w-8 bg-[rgb(var(--ink))]' : 'w-2 bg-ink/15 hover:bg-ink/30'
               }`}
               aria-label={`Go to testimonial ${i + 1}`}
             />
@@ -188,7 +183,7 @@ export default function TestimonialCarousel() {
 
         <button
           onClick={() => setActiveIndex((prev) => (prev + 1) % totalSlides)}
-          className="w-10 h-10 rounded-full border border-slate-200 flex items-center justify-center hover:border-accent hover:text-accent transition-colors"
+          className="w-10 h-10 rounded-full border border-ink/15 bg-card flex items-center justify-center hover:border-ink/40 transition-colors"
           aria-label="Next testimonial"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

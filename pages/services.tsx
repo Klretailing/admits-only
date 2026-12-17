@@ -1,31 +1,8 @@
 import Head from 'next/head';
 import Link from 'next/link';
-import { useInView } from '../hooks/useAnimations';
-
-/* ──────────────────────── REVEAL WRAPPER ──────────────────────── */
-
-function RevealSection({
-  children,
-  className = '',
-  delay = 0,
-}: {
-  children: React.ReactNode;
-  className?: string;
-  delay?: number;
-}) {
-  const { ref, isVisible } = useInView(0.1);
-  return (
-    <div
-      ref={ref}
-      className={`transition-all duration-700 ease-out ${
-        isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
-      } ${className}`}
-      style={{ transitionDelay: `${delay}ms` }}
-    >
-      {children}
-    </div>
-  );
-}
+import type { Tone } from '../components/icons';
+import { Reveal } from '../components/home/fx';
+import { PageHero, Swipe, SectionHead, ToneChip, TickList, PageFinale, Arrow } from '../components/site/PageKit';
 
 /* ──────────────────────── MOTION 1 — WRITING ──────────────────────── */
 
@@ -34,10 +11,10 @@ function WritingMotion() {
   const lines = [92, 78, 86, 68, 88, 74];
 
   return (
-    <div className="relative aspect-[5/4] w-full rounded-3xl bg-gradient-to-br from-indigo-50/60 via-white to-purple-50/50 border border-slate-100 shadow-2xl shadow-slate-200/60 overflow-hidden">
+    <div className="relative aspect-[5/4] w-full rounded-3xl home-tint tone-sky border border-ink/[0.08] overflow-hidden">
       {/* ambient orbs */}
-      <div className="absolute -top-20 -left-20 w-56 h-56 bg-accent/15 rounded-full blur-3xl" />
-      <div className="absolute -bottom-24 -right-20 w-64 h-64 bg-purple-400/15 rounded-full blur-3xl" />
+      <div className="absolute -top-20 -left-20 w-56 h-56 home-tint tone-lavender rounded-full blur-3xl" />
+      <div className="absolute -bottom-24 -right-20 w-64 h-64 home-tint tone-sky rounded-full blur-3xl" />
 
       {/* floating essay-type chips */}
       <div className="absolute top-5 left-5 right-5 flex flex-wrap gap-2 z-10">
@@ -128,10 +105,10 @@ function WritingMotion() {
 function ScoreLoopMotion() {
   // Circle radius 70, circumference ≈ 440
   return (
-    <div className="relative aspect-[5/4] w-full rounded-3xl bg-gradient-to-br from-amber-50/70 via-white to-orange-50/50 border border-slate-100 shadow-2xl shadow-slate-200/60 overflow-hidden">
+    <div className="relative aspect-[5/4] w-full rounded-3xl home-tint tone-butter border border-ink/[0.08] overflow-hidden">
       {/* ambient orbs */}
-      <div className="absolute -top-16 -right-20 w-56 h-56 bg-amber-400/15 rounded-full blur-3xl" />
-      <div className="absolute -bottom-24 -left-20 w-64 h-64 bg-orange-400/15 rounded-full blur-3xl" />
+      <div className="absolute -top-16 -right-20 w-56 h-56 home-tint tone-peach rounded-full blur-3xl" />
+      <div className="absolute -bottom-24 -left-20 w-64 h-64 home-tint tone-butter rounded-full blur-3xl" />
 
       {/* top label */}
       <div className="absolute top-5 left-0 right-0 text-center">
@@ -200,7 +177,7 @@ function ScoreLoopMotion() {
           {/* score center */}
           <div className="absolute inset-0 flex flex-col items-center justify-center">
             <div className="text-[10px] font-semibold tracking-wider uppercase text-slate-400">Composite</div>
-            <div className="text-4xl font-extrabold font-display bg-clip-text text-transparent bg-gradient-to-r from-amber-500 to-orange-600">
+            <div className="text-4xl font-extrabold font-display text-amber-pencil">
               1520
             </div>
             <div className="text-[11px] text-slate-500 font-medium">+440 pts gained</div>
@@ -213,7 +190,7 @@ function ScoreLoopMotion() {
         {[30, 45, 55, 68, 80, 92].map((h, i) => (
           <div
             key={i}
-            className="w-4 rounded-t bg-gradient-to-t from-amber-500 to-orange-400 origin-bottom"
+            className="w-4 rounded-t bg-[rgb(var(--amber-pencil)/0.55)] origin-bottom"
             style={{
               height: `${h}%`,
               animation: `barRise 5s ease-in-out ${i * 0.15}s infinite`,
@@ -236,10 +213,10 @@ function PathMotion() {
   ];
 
   return (
-    <div className="relative aspect-[5/4] w-full rounded-3xl bg-gradient-to-br from-emerald-50/60 via-white to-teal-50/40 border border-slate-100 shadow-2xl shadow-slate-200/60 overflow-hidden">
+    <div className="relative aspect-[5/4] w-full rounded-3xl home-tint tone-mint border border-ink/[0.08] overflow-hidden">
       {/* ambient orbs */}
-      <div className="absolute -top-20 -left-16 w-56 h-56 bg-emerald-400/15 rounded-full blur-3xl" />
-      <div className="absolute -bottom-24 -right-16 w-60 h-60 bg-teal-400/15 rounded-full blur-3xl" />
+      <div className="absolute -top-20 -left-16 w-56 h-56 home-tint tone-sky rounded-full blur-3xl" />
+      <div className="absolute -bottom-24 -right-16 w-60 h-60 home-tint tone-mint rounded-full blur-3xl" />
 
       {/* floating discipline labels */}
       {labels.map((l) => (
@@ -347,10 +324,10 @@ function ConvergenceMotion() {
   ];
 
   return (
-    <div className="relative aspect-[5/4] w-full rounded-3xl bg-gradient-to-br from-violet-50/70 via-white to-fuchsia-50/50 border border-slate-100 shadow-2xl shadow-slate-200/60 overflow-hidden">
+    <div className="relative aspect-[5/4] w-full rounded-3xl home-tint tone-lavender border border-ink/[0.08] overflow-hidden">
       {/* ambient orbs */}
-      <div className="absolute -top-20 -right-16 w-56 h-56 bg-violet-400/15 rounded-full blur-3xl" />
-      <div className="absolute -bottom-24 -left-16 w-60 h-60 bg-fuchsia-400/15 rounded-full blur-3xl" />
+      <div className="absolute -top-20 -right-16 w-56 h-56 home-tint tone-blush rounded-full blur-3xl" />
+      <div className="absolute -bottom-24 -left-16 w-60 h-60 home-tint tone-lavender rounded-full blur-3xl" />
 
       {/* stacked pillar layers */}
       <div className="absolute inset-0 flex flex-col items-center justify-center pt-6">
@@ -386,11 +363,11 @@ function ConvergenceMotion() {
         style={{ animation: 'crestGlow 3.2s ease-in-out infinite' }}
       >
         <div
-          className="w-14 h-14 rounded-2xl bg-gradient-to-br from-accent via-purple-500 to-fuchsia-500 flex items-center justify-center shadow-xl"
+          className="home-tile tone-lavender w-14 h-14 rounded-2xl shadow-xl"
           style={{ animation: 'sealPulse 3.2s ease-in-out infinite' }}
         >
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M12 2L2 9l10 7 10-7-10-7z" fill="white" fillOpacity="0.25" />
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 2L2 9l10 7 10-7-10-7z" fill="currentColor" fillOpacity="0.15" />
             <path d="M4 11v6l8 5 8-5v-6" />
           </svg>
         </div>
@@ -426,38 +403,25 @@ interface ProgramSectionProps {
   highlights: string[];
   visual: React.ReactNode;
   reverse?: boolean;
-  accentClasses: string;
+  tone: Tone;
 }
 
-function ProgramSection({ badge, title, description, highlights, visual, reverse, accentClasses }: ProgramSectionProps) {
+function ProgramSection({ badge, title, description, highlights, visual, reverse, tone }: ProgramSectionProps) {
   return (
     <div className="grid gap-10 lg:gap-16 lg:grid-cols-[1fr_1.15fr] items-center">
       <div className={reverse ? 'lg:order-2' : ''}>
-        <RevealSection>
-          <div className={`badge mb-4 ${accentClasses}`}>{badge}</div>
-          <h3 className="text-2xl lg:text-3xl font-bold font-display text-primary tracking-tight">
-            {title}
-          </h3>
-          <p className="mt-5 text-slate-500 leading-relaxed">{description}</p>
-          <ul className="mt-6 space-y-3">
-            {highlights.map((h) => (
-              <li key={h} className="flex gap-3 items-start">
-                <div className="mt-0.5 w-5 h-5 rounded-full bg-accent/10 flex items-center justify-center flex-shrink-0">
-                  <svg className="w-3 h-3 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
-                  </svg>
-                </div>
-                <span className="text-sm text-slate-600 leading-relaxed">{h}</span>
-              </li>
-            ))}
-          </ul>
-          <Link href="/contact" className="mt-8 btn-primary inline-flex text-sm">
-            Schedule a Conversation &rarr;
+        <Reveal>
+          <ToneChip tone={tone}>{badge}</ToneChip>
+          <h3 className="mt-4 text-2xl lg:text-3xl font-semibold leading-tight">{title}</h3>
+          <p className="mt-4 text-slate-600 leading-relaxed">{description}</p>
+          <TickList className="mt-6" items={highlights} />
+          <Link href="/contact" className="mt-8 btn-primary inline-flex items-center gap-2 text-sm">
+            Schedule a conversation <Arrow />
           </Link>
-        </RevealSection>
+        </Reveal>
       </div>
-      <div className={reverse ? 'lg:order-1' : ''}>
-        <RevealSection delay={150}>{visual}</RevealSection>
+      <div className={`min-w-0 ${reverse ? 'lg:order-1' : ''}`}>
+        <Reveal delay={150}>{visual}</Reveal>
       </div>
     </div>
   );
@@ -476,49 +440,29 @@ export default function Services() {
         />
       </Head>
 
-      <div className="bg-white">
-        {/* ─── HERO ─── */}
-        <section className="relative">
-
-          <div className="relative max-w-7xl mx-auto px-6 py-24 lg:py-32">
-            <div className="max-w-3xl">
-              <div className="section-label">Our Programs</div>
-              <h1 className="mt-6 text-4xl sm:text-5xl lg:text-6xl font-bold font-display text-primary leading-[1.1] tracking-tight">
-                Four programs.{' '}
-                <span className="gradient-text">One quiet obsession</span>{' '}
-                with the student in front of us.
-              </h1>
-              <p className="mt-6 text-lg lg:text-xl text-slate-700 leading-relaxed max-w-2xl">
-                Each program is crafted around a single idea: give students the strategies,
-                confidence, and mentorship to do their best work — and let outcomes follow.
-              </p>
-              <div className="mt-10 flex flex-wrap gap-4">
-                <Link href="/contact" className="btn-primary text-base">
-                  Book a Free Strategy Call
-                </Link>
-                <Link href="#programs" className="btn-secondary text-base">
-                  Explore Programs &darr;
-                </Link>
-              </div>
-            </div>
-          </div>
-        </section>
+      <PageHero
+        pill="Our programs"
+        title={<>Four programs. One <Swipe>quiet obsession</Swipe> with the student in front of us.</>}
+        lead="Each program is crafted around a single idea: give students the strategies, confidence, and mentorship to do their best work, and let outcomes follow."
+      >
+        <div className="mt-8 flex flex-wrap items-center gap-3">
+          <Link href="/contact" className="btn-primary text-base !px-6 !py-3 inline-flex items-center gap-2">Book a free strategy call <Arrow /></Link>
+          <Link href="#programs" className="btn-secondary text-base !px-6 !py-3 inline-flex items-center gap-2">Explore programs <Arrow dir="down" /></Link>
+        </div>
+      </PageHero>
 
         {/* ─── PROGRAMS ─── */}
-        <section id="programs" className="section-padding bg-white relative overflow-hidden">
-          <div className="max-w-7xl mx-auto px-6">
-            <RevealSection>
-              <div className="text-center max-w-2xl mx-auto">
-                <div className="section-label">What We Teach</div>
-                <h2 className="section-title">A focused catalog, built for depth over breadth</h2>
-                <p className="section-subtitle mx-auto">
-                  Every program is designed and delivered by experienced educators —
-                  small, intentional, and measured by real student growth.
-                </p>
-              </div>
-            </RevealSection>
+        <section id="programs" className="max-w-6xl mx-auto px-6 py-12 sm:py-16 lg:py-24 scroll-mt-20">
+            <Reveal>
+              <SectionHead
+                center
+                note="what we teach"
+                title="A focused catalog, built for depth over breadth"
+                text="Every program is designed and delivered by experienced educators: small, intentional, and measured by real student growth."
+              />
+            </Reveal>
 
-            <div className="mt-20 space-y-28 lg:space-y-36">
+            <div className="mt-14 lg:mt-20 space-y-20 lg:space-y-28">
               {/* 1. Writing Curriculum */}
               <ProgramSection
                 badge="Writing Curriculum"
@@ -531,7 +475,7 @@ export default function Services() {
                   'Direct preparation for AP Language, AP Literature, and timed writing exams',
                 ]}
                 visual={<WritingMotion />}
-                accentClasses="bg-accent/10 text-accent border border-accent/20"
+                tone="sky"
               />
 
               {/* 2. SAT / ACT */}
@@ -547,7 +491,7 @@ export default function Services() {
                 ]}
                 visual={<ScoreLoopMotion />}
                 reverse
-                accentClasses="bg-amber-500/10 text-amber-600 border border-amber-500/20"
+                tone="butter"
               />
 
               {/* 3. Career Guidance */}
@@ -562,7 +506,7 @@ export default function Services() {
                   'Introductions and pathways into the professional world, mentors included',
                 ]}
                 visual={<PathMotion />}
-                accentClasses="bg-emerald-500/10 text-emerald-600 border border-emerald-500/20"
+                tone="mint"
               />
 
               {/* 4. College Admissions */}
@@ -578,36 +522,18 @@ export default function Services() {
                 ]}
                 visual={<ConvergenceMotion />}
                 reverse
-                accentClasses="bg-violet-500/10 text-violet-600 border border-violet-500/20"
+                tone="lavender"
               />
             </div>
-          </div>
         </section>
 
-        {/* ─── CLOSING CTA ─── */}
-        <section className="relative overflow-hidden bg-gradient-to-br from-accent via-purple-600 to-violet-700 section-padding">
-          <div className="absolute inset-0 bg-grid opacity-10" />
-          <div className="relative max-w-4xl mx-auto px-6 text-center">
-            <RevealSection>
-              <h2 className="text-3xl lg:text-4xl font-bold font-display text-white tracking-tight">
-                Not sure which program is the right fit?
-              </h2>
-              <p className="mt-4 text-lg text-white/80 max-w-2xl mx-auto leading-relaxed">
-                Every student is different. Start with a free strategy call and we&apos;ll listen
-                first — then recommend a path that fits your family&apos;s goals, timeline, and style.
-              </p>
-              <div className="mt-10 flex flex-wrap justify-center gap-4">
-                <Link href="/contact" className="btn-secondary text-base !border-0">
-                  Book a Free Strategy Call
-                </Link>
-                <Link href="/faq" className="btn-ghost text-base">
-                  Read the FAQ &rarr;
-                </Link>
-              </div>
-            </RevealSection>
-          </div>
-        </section>
-      </div>
+      <PageFinale
+        title={<>Not sure which program is the right <Swipe>fit</Swipe>?</>}
+        text="Every student is different. Start with a free strategy call and we'll listen first, then recommend a path that fits your family's goals, timeline, and style."
+      >
+        <Link href="/contact" className="btn-primary text-base !px-6 !py-3 inline-flex items-center gap-2">Book a free strategy call <Arrow /></Link>
+        <Link href="/faq" className="btn-secondary text-base !px-6 !py-3">Read the FAQ</Link>
+      </PageFinale>
     </>
   );
 }

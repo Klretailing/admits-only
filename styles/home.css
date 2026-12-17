@@ -2,8 +2,9 @@
    HOMEPAGE — the notebook, in colour
 
    The app stays graphite (see notebook.css); the front page is where the
-   highlighters come out. Everything here is prefixed `home-` and used only
-   by pages/index.tsx and components/home/*.
+   highlighters come out. Everything here is prefixed `home-` and used by
+   pages/index.tsx, components/home/*, and the other public pages through
+   components/site/PageKit.tsx.
 
    Motion rules: everything is decoration, so all of it stops under
    prefers-reduced-motion, and nothing is hidden waiting for JavaScript

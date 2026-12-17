@@ -1,28 +1,41 @@
 import Head from 'next/head';
 import Link from 'next/link';
+import { Ico, Student, Users, Sparkle, ChartLineUp, type Tone } from '../components/icons';
+import { Reveal, spotlight } from '../components/home/fx';
+import { PageHero, Swipe, SectionHead, StatGrid, PageFinale, Arrow } from '../components/site/PageKit';
 
-const values = [
+/* About: the consulting practice's story. The figures are the four the
+   owner has confirmed (marketing/README.md); add a milestone only when it
+   is a fact about the practice. */
+
+const values: { icon: typeof Student; tone: Tone; title: string; description: string }[] = [
   {
-    icon: '🎓',
+    icon: Student,
+    tone: 'mint',
     title: 'Student-Centered Design',
     description: 'Every program, lesson, and interaction revolves around the individual learner. We listen first, then design pathways aligned with each student\'s strengths, interests, and ambitions.',
   },
   {
-    icon: '👨‍👩‍👧',
+    icon: Users,
+    tone: 'peach',
     title: 'Family Partnership',
     description: 'Parents are essential partners in the learning process. Our Family Progress Hub keeps families informed and involved with weekly insights and coaching recommendations.',
   },
   {
-    icon: '⭐',
+    icon: Sparkle,
+    tone: 'butter',
     title: 'Excellence Without Compromise',
     description: 'From our curated faculty network to proprietary curricula, every element of our programs is held to the highest standard. Quality is non-negotiable.',
   },
   {
-    icon: '📈',
+    icon: ChartLineUp,
+    tone: 'sky',
     title: 'Measurable Outcomes',
     description: 'Growth is only meaningful when it can be tracked. We use data-driven diagnostics and quarterly impact reports to ensure every student is on track.',
   },
 ];
+
+const TONES: Tone[] = ['mint', 'sky', 'lavender', 'butter', 'peach', 'blush'];
 
 const milestones = [
   { year: '2012', event: 'Founded as a boutique tutoring practice serving families in the San Francisco Bay Area.' },
@@ -34,10 +47,10 @@ const milestones = [
 ];
 
 const stats = [
-  { value: '98%', label: 'Family Retention Rate' },
-  { value: '12+', label: 'Years of Elite Coaching' },
-  { value: '15+', label: 'States Served' },
-  { value: '500+', label: 'Families Annually' },
+  { n: 98, suf: '%', label: 'Family retention rate' },
+  { n: 12, suf: '+', label: 'Years of coaching' },
+  { n: 15, suf: '+', label: 'States served' },
+  { n: 500, suf: '+', label: 'Families a year' },
 ];
 
 export default function About() {
@@ -48,128 +61,88 @@ export default function About() {
         <meta name="description" content="AdmitsOnly helps students through all four years of high school, with free tools for planning, writing and college prep and one-on-one mentors when they want them. Meet the people behind it." />
       </Head>
 
-      <div className="bg-white">
-        {/* Hero */}
-        <section className="relative">
+      <PageHero
+        pill="Our story"
+        title={<>Mentorship that makes the <Swipe>difference</Swipe></>}
+        lead="College admissions is more complex than ever. AdmitsOnly was founded on a simple conviction: every student deserves a dedicated team that understands their potential and knows how to unlock it."
+      />
 
-          <div className="relative max-w-7xl mx-auto px-6 py-24 lg:py-28">
-            <div className="max-w-3xl">
-              <div className="section-label">Our Story</div>
-              <h1 className="mt-6 text-4xl sm:text-5xl lg:text-6xl font-bold font-display text-primary leading-[1.1] tracking-tight">
-                Mentorship that makes the{' '}
-                <span className="gradient-text">difference</span>
-              </h1>
-              <p className="mt-6 text-lg lg:text-xl text-slate-700 leading-relaxed max-w-2xl">
-                College admissions is more complex than ever. AdmitsOnly was founded on a simple conviction:
-                every student deserves a dedicated team that understands their potential and knows how to unlock it.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* Mission + Stats */}
-        <section className="section-padding">
-          <div className="max-w-7xl mx-auto px-6">
-            <div className="grid gap-12 lg:grid-cols-2 items-center">
-              <div>
-                <div className="section-label">Our Mission</div>
-                <h2 className="section-title">Democratizing access to premium college admissions coaching</h2>
-                <p className="section-subtitle !max-w-none">
-                  AdmitsOnly combines the personalized attention of private tutoring with the rigor of institutional
-                  programs, creating a learning collective where ambitious students thrive regardless of background.
-                </p>
-                <p className="mt-4 text-lg text-slate-500 leading-relaxed">
-                  Our approach goes beyond test scores and GPAs. We develop the whole student — building confidence,
-                  critical thinking, and leadership skills that serve them well beyond admissions season and into
-                  successful college careers and professional lives.
-                </p>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                {stats.map((stat) => (
-                  <div key={stat.label} className="card-flat text-center">
-                    <div className="stat-number text-primary">{stat.value}</div>
-                    <p className="mt-2 text-sm text-slate-500 font-medium">{stat.label}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Values */}
-        <section className="section-padding bg-surface bg-grid">
-          <div className="max-w-7xl mx-auto px-6">
-            <div className="text-center">
-              <div className="section-label">Core Values</div>
-              <h2 className="section-title">What we stand for as education leaders</h2>
-              <p className="section-subtitle mx-auto">
-                Our values shape every interaction, program design, and student outcome we deliver.
-              </p>
-            </div>
-            <div className="mt-14 grid gap-6 sm:grid-cols-2">
-              {values.map((value) => (
-                <div key={value.title} className="card">
-                  <div className="text-3xl mb-4">{value.icon}</div>
-                  <h3 className="text-lg font-bold font-display text-primary">{value.title}</h3>
-                  <p className="mt-3 text-slate-500 leading-relaxed">{value.description}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Timeline */}
-        <section className="section-padding">
-          <div className="max-w-7xl mx-auto px-6">
-            <div className="text-center">
-              <div className="section-label">Our Journey</div>
-              <h2 className="section-title">12+ years of transforming student outcomes</h2>
-            </div>
-
-            <div className="mt-14 max-w-3xl mx-auto">
-              {milestones.map((m, i) => (
-                <div key={m.year} className="flex gap-6 items-start group">
-                  <div className="flex flex-col items-center">
-                    <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-accent to-purple-600 flex items-center justify-center text-white font-bold text-sm shadow-lg shadow-accent/20">
-                      {m.year.slice(2)}
-                    </div>
-                    {i < milestones.length - 1 && (
-                      <div className="w-px h-full min-h-[2rem] bg-gradient-to-b from-accent/30 to-transparent my-2" />
-                    )}
-                  </div>
-                  <div className="pb-8">
-                    <span className="text-sm font-bold text-accent">{m.year}</span>
-                    <p className="mt-1 text-slate-600 leading-relaxed">{m.event}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* CTA */}
-        <section className="relative overflow-hidden bg-gradient-to-br from-accent via-purple-600 to-violet-700 section-padding">
-          <div className="absolute inset-0 bg-grid opacity-10" />
-          <div className="relative max-w-4xl mx-auto px-6 text-center">
-            <h2 className="text-3xl lg:text-4xl font-bold font-display text-white tracking-tight">
-              Join the AdmitsOnly community
-            </h2>
-            <p className="mt-4 text-lg text-white/80 max-w-2xl mx-auto leading-relaxed">
-              Whether you&apos;re a parent exploring college admissions options or a student ready to level up,
-              we&apos;d love to hear from you.
+      {/* ─── MISSION + FIGURES ─── */}
+      <section className="max-w-6xl mx-auto px-6 py-12 sm:py-16 lg:py-20">
+        <div className="grid gap-10 lg:gap-14 lg:grid-cols-[1.1fr_0.9fr] items-center">
+          <Reveal>
+            <SectionHead
+              note="our mission"
+              title="Democratizing access to premium college admissions coaching"
+              text="AdmitsOnly combines the personalized attention of private tutoring with the rigor of institutional programs, creating a learning collective where ambitious students thrive regardless of background."
+            />
+            <p className="mt-4 text-lg text-slate-600 leading-relaxed max-w-2xl">
+              Our approach goes beyond test scores and GPAs. We develop the whole student, building confidence, critical
+              thinking, and leadership skills that serve them well beyond admissions season and into successful college
+              careers and professional lives.
             </p>
-            <div className="mt-10 flex flex-wrap justify-center gap-4">
-              <Link href="/contact" className="btn-secondary text-base !border-0">
-                Get in Touch
-              </Link>
-              <Link href="/services" className="btn-ghost text-base">
-                Explore Programs &rarr;
-              </Link>
-            </div>
-          </div>
-        </section>
-      </div>
+          </Reveal>
+          <Reveal delay={120}>
+            <StatGrid stats={stats} cols={2} />
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ─── VALUES ─── */}
+      <section className="max-w-6xl mx-auto px-6 py-12 sm:py-16 lg:py-20">
+        <Reveal>
+          <SectionHead
+            center
+            note="core values"
+            title="What we stand for as education leaders"
+            text="Our values shape every interaction, program design, and student outcome we deliver."
+          />
+        </Reveal>
+        <div className="mt-10 lg:mt-12 grid gap-4 sm:grid-cols-2">
+          {values.map((v, i) => (
+            <Reveal key={v.title} delay={(i % 2) * 100} className="h-full">
+              <div onPointerMove={spotlight} className={`home-spot tone-${v.tone} h-full rounded-[24px] border border-ink/[0.08] bg-card p-7 sm:p-8`}>
+                <span className={`home-tile tone-${v.tone} w-12 h-12 rounded-2xl`}><Ico icon={v.icon} size={24} /></span>
+                <h3 className="mt-5 text-xl font-semibold">{v.title}</h3>
+                <p className="mt-2 text-slate-600 leading-relaxed">{v.description}</p>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      {/* ─── JOURNEY ─── */}
+      <section className="max-w-6xl mx-auto px-6 py-12 sm:py-16 lg:py-20">
+        <div className="grid gap-10 lg:gap-16 lg:grid-cols-[0.8fr_1.2fr]">
+          <Reveal className="lg:sticky lg:top-28 self-start">
+            <SectionHead
+              note="our journey"
+              title="12+ years of transforming student outcomes"
+              text="From a small Bay Area practice to families in more than fifteen states."
+            />
+          </Reveal>
+          <ol className="relative">
+            {milestones.map((m, i) => (
+              <li key={m.year} className="relative pl-12 pb-9 last:pb-0">
+                {i < milestones.length - 1 && <span className="absolute left-[13px] top-8 bottom-0 w-px bg-ink/10" aria-hidden />}
+                <span className={`home-tile tone-${TONES[i % TONES.length]} absolute left-0 top-0.5 w-7 h-7 rounded-full ring-4 ring-[rgb(var(--paper))]`} aria-hidden />
+                <Reveal delay={60}>
+                  <p className="font-display text-2xl font-bold leading-none">{m.year}</p>
+                  <p className="mt-2 text-slate-600 leading-relaxed max-w-xl">{m.event}</p>
+                </Reveal>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <PageFinale
+        title={<>Join the AdmitsOnly <Swipe>community</Swipe></>}
+        text="Whether you're a parent exploring college admissions options or a student ready to level up, we'd love to hear from you."
+      >
+        <Link href="/contact" className="btn-primary text-base !px-6 !py-3 inline-flex items-center gap-2">Get in touch <Arrow /></Link>
+        <Link href="/services" className="btn-secondary text-base !px-6 !py-3">Explore programs</Link>
+      </PageFinale>
     </>
   );
 }

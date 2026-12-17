@@ -5,6 +5,7 @@ import { useRouter } from 'next/router';
 import Head from 'next/head';
 import Link from 'next/link';
 import LogoMark from '../../components/LogoMark';
+import { Wash } from '../../components/site/PageKit';
 
 /** Where each role lands after signing in. Admins go straight to the admin panel. */
 const homeFor = (role?: string) => (role === 'admin' ? '/admin' : role === 'parent' ? '/parent' : role === 'educator' ? '/educator' : '/dashboard');
@@ -61,7 +62,8 @@ export default function Login() {
         <title>Sign In | AdmitsOnly Dashboard</title>
       </Head>
 
-      <div className="min-h-[80vh] flex items-center justify-center bg-surface bg-grid py-16">
+      <div className="home-hero overflow-hidden min-h-[80vh] flex items-center justify-center py-16">
+        <Wash />
         <div className="w-full max-w-md mx-auto px-6">
           <div className="text-center mb-8">
             <Link href="/" className="inline-flex items-center gap-2.5 mb-6">

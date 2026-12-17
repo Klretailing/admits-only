@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
+import { Reveal } from '../components/home/fx';
+import { PageHero, Swipe, PageFinale, Arrow } from '../components/site/PageKit';
 
 /* Answers describe what the product actually does. The previous list was
    consulting-template copy: programs for grades 5–8 that don't exist, a
@@ -46,29 +48,40 @@ const faqs = [
   },
 ];
 
-function AccordionItem({ question, answer, isOpen, onToggle }: {
+function AccordionItem({ id, question, answer, isOpen, onToggle }: {
+  id: string;
   question: string;
   answer: string;
   isOpen: boolean;
   onToggle: () => void;
 }) {
   return (
-    <div className={`rounded-2xl border transition-all duration-200 ${isOpen ? 'border-accent/20 bg-accent/[0.02] shadow-md' : 'border-slate-100 bg-white hover:border-slate-200'}`}>
+    <div className={`rounded-[20px] border bg-card transition-colors duration-200 ${isOpen ? 'border-ink/[0.14] home-window' : 'border-ink/[0.08] hover:border-ink/[0.18]'}`}>
       <button
+        id={`${id}-q`}
+        type="button"
         onClick={onToggle}
-        className="w-full text-left px-6 py-5 flex justify-between items-center gap-4"
+        aria-expanded={isOpen}
+        aria-controls={`${id}-a`}
+        className="w-full text-left px-5 sm:px-6 py-5 flex justify-between items-center gap-4"
       >
-        <span className="text-base font-semibold text-primary leading-snug">{question}</span>
-        <span className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center transition-all duration-200 ${isOpen ? 'bg-accent text-white rotate-45' : 'bg-slate-100 text-slate-400'}`}>
+        <span className="text-[16.5px] font-semibold text-primary leading-snug">{question}</span>
+        <span className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center transition-transform duration-200 motion-reduce:transition-none ${isOpen ? 'home-tile tone-butter rotate-45' : 'bg-ink/[0.05] text-slate-500'}`} aria-hidden>
           <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
             <line x1="7" y1="1" x2="7" y2="13" />
             <line x1="1" y1="7" x2="13" y2="7" />
           </svg>
         </span>
       </button>
-      <div className={`overflow-hidden transition-all duration-300 ${isOpen ? 'max-h-96' : 'max-h-0'}`}>
-        <div className="px-6 pb-5">
-          <p className="text-slate-500 leading-relaxed">{answer}</p>
+      <div
+        id={`${id}-a`}
+        role="region"
+        aria-labelledby={`${id}-q`}
+        aria-hidden={!isOpen}
+        className={`grid transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none ${isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
+      >
+        <div className="overflow-hidden">
+          <p className="px-5 sm:px-6 pb-5 text-slate-600 leading-relaxed">{answer}</p>
         </div>
       </div>
     </div>
@@ -77,69 +90,48 @@ function AccordionItem({ question, answer, isOpen, onToggle }: {
 
 export default function FAQ() {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.question, acceptedAnswer: { '@type': 'Answer', text: f.answer } })),
+  };
 
   return (
     <>
       <Head>
         <title>FAQ | AdmitsOnly — The Notebook, Programs &amp; Enrollment</title>
         <meta name="description" content="Answers about AdmitsOnly: the free notebook for grades 9 to 12, our mentor-led programs, enrollment, formats and pricing." />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </Head>
 
-      <div className="bg-white">
-        {/* Hero */}
-        <section className="relative">
+      <PageHero
+        pill="Support"
+        title={<>Frequently asked <Swipe>questions</Swipe></>}
+        lead="Quick answers about the notebook, your privacy, and one-on-one consulting."
+      />
 
-          <div className="relative max-w-7xl mx-auto px-6 py-24 lg:py-28">
-            <div className="max-w-3xl">
-              <div className="section-label">Support</div>
-              <h1 className="mt-6 text-4xl sm:text-5xl lg:text-6xl font-bold font-display text-primary leading-[1.1] tracking-tight">
-                Frequently asked{' '}
-                <span className="gradient-text">questions</span>
-              </h1>
-              <p className="mt-6 text-lg lg:text-xl text-slate-700 leading-relaxed max-w-2xl">
-                Everything you need to know about our college admissions programs, enrollment process, and how we work with families.
-              </p>
-            </div>
-          </div>
-        </section>
+      <section className="max-w-3xl mx-auto px-6 pb-12 sm:pb-16 lg:pb-20">
+        <Reveal className="space-y-3">
+          {faqs.map((faq, i) => (
+            <AccordionItem
+              key={faq.question}
+              id={`faq-${i}`}
+              question={faq.question}
+              answer={faq.answer}
+              isOpen={openIndex === i}
+              onToggle={() => setOpenIndex(openIndex === i ? null : i)}
+            />
+          ))}
+        </Reveal>
+      </section>
 
-        {/* FAQ Accordion */}
-        <section className="section-padding">
-          <div className="max-w-3xl mx-auto px-6 space-y-3">
-            {faqs.map((faq, i) => (
-              <AccordionItem
-                key={faq.question}
-                question={faq.question}
-                answer={faq.answer}
-                isOpen={openIndex === i}
-                onToggle={() => setOpenIndex(openIndex === i ? null : i)}
-              />
-            ))}
-          </div>
-        </section>
-
-        {/* CTA */}
-        <section className="relative overflow-hidden bg-gradient-to-br from-accent via-purple-600 to-violet-700 section-padding">
-          <div className="absolute inset-0 bg-grid opacity-10" />
-          <div className="relative max-w-4xl mx-auto px-6 text-center">
-            <h2 className="text-3xl lg:text-4xl font-bold font-display text-white tracking-tight">
-              Still have questions about college admissions?
-            </h2>
-            <p className="mt-4 text-lg text-white/80 max-w-2xl mx-auto leading-relaxed">
-              We&apos;re happy to help. Schedule a free strategy call or send us a message and
-              we&apos;ll get back to you within one business day.
-            </p>
-            <div className="mt-10 flex flex-wrap justify-center gap-4">
-              <Link href="/contact" className="btn-secondary text-base !border-0">
-                Contact Us
-              </Link>
-              <Link href="/services" className="btn-ghost text-base">
-                View Programs &rarr;
-              </Link>
-            </div>
-          </div>
-        </section>
-      </div>
+      <PageFinale
+        title={<>Still have <Swipe>questions</Swipe>?</>}
+        text="We're happy to help. Schedule a free strategy call or send us a message and we'll get back to you within one business day."
+      >
+        <Link href="/contact" className="btn-primary text-base !px-6 !py-3 inline-flex items-center gap-2">Contact us <Arrow /></Link>
+        <Link href="/essay-checker" className="btn-secondary text-base !px-6 !py-3">Try the essay checker</Link>
+      </PageFinale>
     </>
   );
 }
