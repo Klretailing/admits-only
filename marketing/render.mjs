@@ -5,7 +5,8 @@
    Every composition is an HTML page that exposes window.render(t) (a pure
    function of time), window.DURATION and window.ready. This script steps
    time at 60fps, screenshots each frame, and encodes an H.264 MP4 with
-   ffmpeg. Ads are 1080×1080 sections screenshotted at 2x.
+   ffmpeg. Ads are 1080×1080 sections screenshotted at 2x. Banners are
+   full-size sections (channel art) saved as <section id>.png.
 
      cd marketing && npm install          # fonts (once)
      node render.mjs video/launch.html                 out/launch.mp4
@@ -15,6 +16,7 @@
      node render.mjs "video/keynote.html?v=match"      out/keynote-match.mp4
      node render.mjs "video/keynote.html?v=pods"       out/keynote-pods.mp4
      node render.mjs ads/ads.html out/ads               # PNGs, 2160 + 1200
+     node render.mjs banners/youtube.html brand         # youtube-banner.png, 2560×1440
      node render.mjs video/keynote.html?v=pods out/check --keys=2,8,15   # stills
 
    Needs Playwright with Chromium and ffmpeg on the PATH.
@@ -42,7 +44,19 @@ const url = 'file://' + path.resolve(here, file) + (query ? '?' + query : '');
 
 const browser = await chromium.launch({ args: ['--allow-file-access-from-files'] });
 
-if (file.includes('ads')) {
+if (file.includes('banners')) {
+  fs.mkdirSync(out, { recursive: true });
+  const page = await browser.newPage({ deviceScaleFactor: 1, viewport: { width: 2560, height: 1440 } });
+  const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(url, { waitUntil: 'networkidle' });
+  await page.evaluate(() => window.ready);
+  if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
+  for (const id of await page.locator('section.banner').evaluateAll((els) => els.map((e) => e.id))) {
+    await page.locator('#' + id).screenshot({ path: path.join(out, `${id}.png`) });
+    console.log(`${id} → ${path.join(out, id + '.png')}`);
+  }
+  await page.close();
+} else if (file.includes('ads')) {
   fs.mkdirSync(out, { recursive: true });
   for (const [scale, suffix] of [[2, '2160'], [1200 / 1080, '1200']]) {
     const page = await browser.newPage({ deviceScaleFactor: scale, viewport: { width: 1200, height: 1200 } });
