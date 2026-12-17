@@ -123,6 +123,7 @@ Ask for it as: *"Daylight Pop style"* (say *sky* or *apricot*).
 | `video/keynote.html` | `?v=match` (profile score + matching) and `?v=pods` (Study Pods). |
 | `video/daylight.html` | `?v=machine` (scoring machine + match card, sky) and `?v=rooms` (Study Pods telescope, apricot). The match list is the real output of `lib/collegeMatch.ts` for GPA 3.92 / SAT 1480. |
 | `ads/ads.html` | The 10 square ads (v2). |
+| `banners/youtube.html` | YouTube channel art, 2560×1440 (Soft Studio). Logo and words sit in the 1546×423 phone-safe centre; one product card each side fills the desktop strip; the rest only shows on TV. `?guide` draws the crop boxes. Output: `brand/youtube-banner.png`. |
 | `render.mjs` | Renders any of the above to MP4 or PNG. |
 
 ## Rendering
@@ -136,6 +137,7 @@ node render.mjs "video/stories.html?v=career" out/career-roadmap.mp4
 node render.mjs "video/keynote.html?v=pods" out/keynote-pods.mp4
 node render.mjs "video/daylight.html?v=machine" out/daylight-machine.mp4
 node render.mjs ads/ads.html out/ads
+node render.mjs banners/youtube.html brand                              # brand/youtube-banner.png
 node render.mjs "video/keynote.html?v=match" out/stills --keys=4,10,17   # quick stills to check a layout
 ```
 

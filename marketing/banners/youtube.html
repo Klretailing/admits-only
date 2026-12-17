@@ -1,0 +1,160 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../node_modules/@fontsource-variable/inter/index.css">
+<link rel="stylesheet" href="../node_modules/@fontsource-variable/inter-tight/index.css">
+<link rel="stylesheet" href="../node_modules/@fontsource/instrument-serif/400-italic.css">
+<style>
+/* YouTube channel art, Soft Studio style (see ../README.md).
+
+   2560×1440. YouTube crops it per device:
+     TV       the whole image
+     desktop  a 2560×423 strip through the middle (y 508–931)
+     tablet   1855×423, centred
+     phone    1546×423, centred  ← the logo and words live only in here
+   So: the message sits in the centre box, product cards fill the desktop
+   strip's sides, and a few extra chips float above and below for TV.
+
+   Real: the features shown, 170 colleges, 55 majors. Illustrative: the
+   student's checklist, GPA, deadline and study pod. Add ?guide to see the
+   crop lines. */
+:root {
+  --ink: #0c0c10; --ink2: #5f5f6b; --ink3: #9b9ba6; --line: rgba(12,12,16,.08);
+  --green: #16a34a; --green-bg: #e7f6ec; --amber: #d97706; --amber-bg: #fdf1e1; --blue: #3b5bdb; --blue-bg: #e8edfd;
+  --display: "Inter Tight Variable", "Inter Variable", system-ui, sans-serif;
+  --text: "Inter Variable", system-ui, sans-serif;
+  --italic: "Instrument Serif", Georgia, serif;
+  --shadow: 0 1px 2px rgba(16,24,40,.05), 0 4px 10px rgba(16,24,40,.04), 0 40px 80px -30px rgba(16,24,40,.30);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--text); color: var(--ink); -webkit-font-smoothing: antialiased; background: #777; }
+.banner { width: 2560px; height: 1440px; position: relative; overflow: hidden; background: #f8f7fc; }
+
+/* soft colour fields */
+.wash { position: absolute; border-radius: 50%; filter: blur(40px); }
+.w1 { width: 1300px; height: 1000px; left: -260px; top: -160px; background: radial-gradient(closest-side, #e6e1ff, rgba(230,225,255,0)); }
+.w2 { width: 1200px; height: 1000px; right: -240px; top: -120px; background: radial-gradient(closest-side, #dcebff, rgba(220,235,255,0)); }
+.w3 { width: 1200px; height: 900px; left: 140px; bottom: -280px; background: radial-gradient(closest-side, #dcf5e6, rgba(220,245,230,0)); }
+.w4 { width: 1300px; height: 900px; right: 60px; bottom: -300px; background: radial-gradient(closest-side, #ffe3ec, rgba(255,227,236,0)); }
+.w5 { width: 1100px; height: 520px; left: 730px; top: 470px; background: radial-gradient(closest-side, rgba(255,240,196,.75), rgba(255,240,196,0)); }
+/* the notebook's dot page, barely there */
+.dots { position: absolute; inset: 0; background-image: radial-gradient(rgba(12,12,16,.07) 1.6px, transparent 2px); background-size: 34px 34px;
+  -webkit-mask-image: radial-gradient(60% 60% at 50% 50%, #000 30%, transparent 80%); mask-image: radial-gradient(60% 60% at 50% 50%, #000 30%, transparent 80%); }
+
+/* centre: the message (inside the 1546×423 phone box) */
+.centre { position: absolute; left: 507px; top: 508px; width: 1546px; height: 423px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.lockup { display: flex; align-items: center; gap: 20px; font: 680 50px/1 var(--display); letter-spacing: -0.035em; }
+.lockup .tile { width: 78px; height: 78px; border-radius: 20px; background: #1c1b19; display: grid; place-items: center; box-shadow: 0 12px 28px -12px rgba(16,24,40,.45); }
+.lockup .tile svg { width: 66px; height: 66px; }
+h1 { margin-top: 24px; font: 640 84px/1.02 var(--display); letter-spacing: -0.04em; }
+h1 em { font: italic 400 1.14em/0.9 var(--italic); letter-spacing: -0.01em; }
+.row { margin-top: 26px; display: flex; align-items: center; gap: 22px; }
+.row .sub { font: 470 31px/1 var(--text); color: var(--ink2); letter-spacing: -0.008em; }
+.cta { display: inline-flex; align-items: center; gap: 12px; font: 600 28px/1 var(--text); background: var(--ink); color: #fff; padding: 17px 26px 17px 30px; border-radius: 999px; }
+.cta svg { opacity: .8; }
+
+/* product surfaces */
+.card { position: absolute; background: #fff; border-radius: 30px; border: 1px solid var(--line); box-shadow: var(--shadow); }
+.label { font: 600 21px/1 var(--text); color: var(--ink2); display: flex; align-items: center; gap: 10px; }
+.ok { width: 32px; height: 32px; border-radius: 50%; background: var(--green); display: grid; place-items: center; flex: none; }
+.todo { width: 32px; height: 32px; border-radius: 50%; border: 3px solid var(--amber); flex: none; }
+.item { display: flex; align-items: center; gap: 16px; font: 550 25px/1.2 var(--text); }
+.item + .item { margin-top: 20px; }
+.done-text { color: var(--ink3); text-decoration: line-through; text-decoration-thickness: 2px; }
+.tag { font: 600 20px/1 var(--text); padding: 9px 14px; border-radius: 999px; white-space: nowrap; }
+.chip { position: absolute; display: inline-flex; align-items: center; gap: 14px; background: rgba(255,255,255,.9); border: 1px solid var(--line); border-radius: 999px; padding: 12px 26px 12px 12px; font: 600 25px/1 var(--text); box-shadow: 0 1px 2px rgba(16,24,40,.05), 0 20px 40px -22px rgba(16,24,40,.35); }
+.chip .ic { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; }
+.av { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font: 700 19px/1 var(--text); border: 3px solid #fff; }
+.av + .av { margin-left: -14px; }
+
+/* crop guide (?guide) */
+.guide { display: none; position: absolute; inset: 0; pointer-events: none; }
+.guide i { position: absolute; border: 4px dashed; }
+.guide b { position: absolute; font: 700 26px/1 var(--text); padding: 6px 10px; color: #fff; }
+.show-guide .guide { display: block; }
+</style></head>
+<body>
+<section class="banner" id="youtube-banner">
+  <div class="wash w1"></div><div class="wash w2"></div><div class="wash w3"></div><div class="wash w4"></div><div class="wash w5"></div>
+  <div class="dots"></div>
+
+  <!-- ── desktop strip: one card each side, outside the phone box ── -->
+  <div class="card" style="left:62px; top:584px; width:420px; padding:30px 34px 32px; transform: rotate(-2deg)">
+    <div class="label" style="justify-content:space-between">This week
+      <svg width="40" height="40" viewBox="0 0 36 36" style="transform:rotate(-90deg)"><circle cx="18" cy="18" r="14" fill="none" stroke="#eeeef3" stroke-width="4"/><circle cx="18" cy="18" r="14" fill="none" stroke="#16a34a" stroke-width="4" stroke-linecap="round" stroke-dasharray="88" stroke-dashoffset="58.7"/></svg>
+    </div>
+    <div style="margin-top:22px">
+      <div class="item"><span class="ok"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="done-text">Log robotics hours</span></div>
+      <div class="item"><span class="todo"></span>Draft UCLA essay #2</div>
+      <div class="item"><span class="todo"></span>Chem study pod, Thu</div>
+    </div>
+  </div>
+  <!-- ── TV only: above and below the strip ── -->
+  <div class="card" style="left:236px; top:1016px; width:380px; padding:26px 30px 28px; transform: rotate(1.5deg)">
+    <div class="label">Essay checker</div>
+    <div style="display:flex; align-items:baseline; justify-content:space-between; margin-top:16px; font:550 24px/1 var(--text)">Readability <b style="font:650 44px/1 var(--display); letter-spacing:-0.03em">100</b></div>
+    <div style="margin-top:14px; height:10px; border-radius:6px; background:#eeeef3; overflow:hidden"><i style="display:block; width:100%; height:100%; border-radius:6px; background:var(--green)"></i></div>
+    <span class="tag" style="display:inline-block; margin-top:18px; background:var(--green-bg); color:#15803d">Every word lands</span>
+  </div>
+
+  <div class="card" style="left:1984px; top:150px; width:420px; padding:28px 32px 30px; transform: rotate(2deg)">
+    <div class="label">Next deadline</div>
+    <div style="margin-top:14px; font:650 34px/1.1 var(--display); letter-spacing:-0.02em">UC application</div>
+    <div style="margin-top:16px; display:flex; align-items:center; justify-content:space-between">
+      <span style="font:500 24px/1 var(--text); color:var(--ink2)">Nov 30</span>
+      <span class="tag" style="background:var(--amber-bg); color:#b45309">12 days left</span>
+    </div>
+  </div>
+  <div class="card" style="left:2094px; top:616px; width:410px; padding:28px 32px 30px; transform: rotate(-1.5deg)">
+    <div class="label">GPA</div>
+    <div style="display:flex; align-items:flex-end; justify-content:space-between; margin-top:10px">
+      <b style="font:650 72px/1 var(--display); letter-spacing:-0.04em">3.91</b>
+      <svg width="180" height="62" viewBox="0 0 120 40" fill="none" stroke="#16a34a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 33 C 20 30, 26 26, 40 27 S 62 18, 76 16 S 100 9, 117 6"/><circle cx="117" cy="6" r="3.2" fill="#16a34a"/></svg>
+    </div>
+    <div style="margin-top:10px; font:600 21px/1 var(--text); color:#15803d">up from 3.82 in fall</div>
+  </div>
+
+  <div class="chip" style="left:290px; top:300px; transform: rotate(-2deg)">
+    <span class="ic" style="background:var(--blue-bg)"><svg width="28" height="28" viewBox="0 0 256 256" fill="#3b5bdb"><path d="M160,72V216L96,184V40Z" opacity="0.2"/><path d="M228.92,49.69a8,8,0,0,0-6.86-1.45L160.93,63.52,99.58,32.84a8,8,0,0,0-5.52-.6l-64,16A8,8,0,0,0,24,56V200a8,8,0,0,0,9.94,7.76l61.13-15.28,61.35,30.68A8.15,8.15,0,0,0,160,224a8,8,0,0,0,1.94-.24l64-16A8,8,0,0,0,232,200V56A8,8,0,0,0,228.92,49.69ZM104,52.94l48,24V203.06l-48-24ZM40,62.25l48-12v127.5l-48,12Zm176,131.5-48,12V78.25l48-12Z"/></svg></span>
+    College map · 170 colleges
+  </div>
+  <div class="chip" style="left:1500px; top:392px; transform: rotate(-1.5deg)">
+    <span class="ic" style="background:var(--green-bg)"><svg width="28" height="28" viewBox="0 0 256 256" fill="#16a34a"><path d="M224,200a24,24,0,1,1-24-24A24,24,0,0,1,224,200Z" opacity="0.2"/><path d="M200,168a32.06,32.06,0,0,0-31,24H72a32,32,0,0,1,0-64h96a40,40,0,0,0,0-80H72a8,8,0,0,0,0,16h96a24,24,0,0,1,0,48H72a48,48,0,0,0,0,96h97a32,32,0,1,0,31-40Zm0,48a16,16,0,1,1,16-16A16,16,0,0,1,200,216Z"/></svg></span>
+    Career roadmap · 55 majors
+  </div>
+  <div class="chip" style="left:1840px; top:1090px; transform: rotate(-1.5deg)">
+    <span style="display:flex"><span class="av" style="background:#dcf5e6">J</span><span class="av" style="background:#dcebff">A</span><span class="av" style="background:#ffe3d1">R</span></span>
+    Chem pod starts in 10 min
+  </div>
+  <div class="chip" style="left:760px; top:1140px; transform: rotate(1.5deg)">
+    <span class="ic" style="background:var(--amber-bg)"><svg width="28" height="28" viewBox="0 0 256 256" fill="#d97706"><path d="M128,48,68.32,70.38a8,8,0,0,0-5.08,6.17L40,216l139.45-23.24a8,8,0,0,0,6.17-5.08L208,128Zm-4,104a20,20,0,1,1,20-20A20,20,0,0,1,124,152Z" opacity="0.2"/><path d="M248,92.68a15.86,15.86,0,0,0-4.69-11.31L174.63,12.68a16,16,0,0,0-22.63,0L123.57,41.11l-58,21.77A16.06,16.06,0,0,0,55.35,75.23L32.11,214.68A8,8,0,0,0,40,224a8.4,8.4,0,0,0,1.32-.11l139.44-23.24a16,16,0,0,0,12.35-10.17l21.77-58L243.31,104A15.87,15.87,0,0,0,248,92.68Zm-69.87,92.19L63.32,204l47.37-47.37a28,28,0,1,0-11.32-11.32L52,192.7,71.13,77.86,126,57.29,198.7,130ZM112,132a12,12,0,1,1,12,12A12,12,0,0,1,112,132Zm96-15.32L139.31,48l24-24L232,92.68Z"/></svg></span>
+    #CollegeEssays
+  </div>
+
+  <!-- ── the message ── -->
+  <div class="centre">
+    <div class="lockup"><span class="tile" id="mark"></span>AdmitsOnly</div>
+    <h1>All four years of high school,<br>in one <em>notebook</em>.</h1>
+    <div class="row">
+      <span class="sub">Essays, grades, college plans and study pods</span>
+      <span class="cta">admitsonly.com
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </span>
+    </div>
+  </div>
+
+  <div class="guide">
+    <i style="left:0; top:508px; width:2560px; height:423px; border-color:#3b5bdb"></i><b style="left:12px; top:470px; background:#3b5bdb">desktop 2560×423</b>
+    <i style="left:352px; top:508px; width:1855px; height:423px; border-color:#d97706"></i><b style="left:364px; top:938px; background:#d97706">tablet 1855×423</b>
+    <i style="left:507px; top:508px; width:1546px; height:423px; border-color:#dc2626"></i><b style="left:1700px; top:938px; background:#dc2626">phone (safe) 1546×423</b>
+  </div>
+</section>
+<script>
+  if (location.search.includes('guide')) document.body.classList.add('show-guide');
+  // The mark comes from the same file as the site's logo, so they never drift.
+  window.ready = fetch('../../design/logo.json').then((r) => r.json()).then((logo) => {
+    const paths = logo.layers.map((l) => `<path d="${l.d}" fill="${logo.colors[l.fill]}"/>`).join('');
+    document.getElementById('mark').innerHTML = `<svg viewBox="${logo.viewBox}">${paths}</svg>`;
+    return document.fonts.ready;
+  });
+</script>
+</body></html>

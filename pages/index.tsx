@@ -1,162 +1,45 @@
 import Head from 'next/head';
 import Link from 'next/link';
-import { Ico, CalendarCheck, Compass, PenNib, UsersThree, type PhosphorIcon } from '../components/icons';
+import { Ico, Users, GraduationCap } from '../components/icons';
+import HeroPreview from '../components/home/HeroPreview';
+import YearTimeline from '../components/home/YearTimeline';
+import InsideTabs from '../components/home/InsideTabs';
+import EssayDemo from '../components/home/EssayDemo';
+import { Reveal, CountUp } from '../components/home/fx';
 
 /* ══════════════════════════════════════════════════════════════════════
    HOME — "the notebook for all four years of high school"
 
    Positioning: AdmitsOnly is not a college-admissions tool that happens to
    have extras; it is where a student keeps high school organized, and
-   college is the senior-year chapter. The page is organized the same way a
-   student lives it — by grade — and the tools are grouped by four plain
-   verbs (Write, Plan, Explore, Together) instead of a feature grid.
+   college is the senior-year chapter. The page follows a student's years
+   (the timeline) and groups the tools by four plain verbs (Write, Plan,
+   Explore, Together).
+
+   Look: the app is graphite; the front page brings out the highlighters
+   (styles/home.css). Interactive pieces are real features: the hero's
+   checklist ticks off, and the essay demo runs the essay checker's own
+   engine in the browser.
 
    Claims are product facts that can be checked in the code (170 colleges
    in lib/colleges.ts, 55 majors in lib/majors.ts, 7 Common App prompts on
-   the essay checker). Unverifiable outcome claims were deliberately not
-   carried over from the previous page.
+   the essay checker). Unverifiable outcome claims are left out on purpose.
    ══════════════════════════════════════════════════════════════════════ */
 
 const SITE = 'https://www.admitsonly.com';
 
-const GRADES: { grade: string; title: string; body: string; tools: string[] }[] = [
-  {
-    grade: '9th',
-    title: 'Find your footing',
-    body: 'Start good habits early. Log activities as they happen, keep an eye on your grades, and find a study group that keeps you going.',
-    tools: ['Activity tracker', 'GPA & grades', 'Study pods'],
-  },
-  {
-    grade: '10th',
-    title: 'Find your thing',
-    body: 'Try things on. Explore careers by major, go deeper in the activities you love, and practice the kind of writing colleges ask for later.',
-    tools: ['Career roadmap', 'Essay coach', 'Activity tracker'],
-  },
-  {
-    grade: '11th',
-    title: 'Get strategic',
-    body: 'Turn interests into a plan. Track test scores, build a college list that fits your major, and find the story you want to tell.',
-    tools: ['Test scores', 'College map', 'Story builder'],
-  },
-  {
-    grade: '12th',
-    title: 'Apply with a clear head',
-    body: 'Every deadline, essay and decision in one place, with honest feedback on your writing before you press submit.',
-    tools: ['Application tracker', 'Essay coach', 'Decisions channel'],
-  },
+const FACTS: { n: number; pre?: string; label: string }[] = [
+  { n: 170, label: 'colleges, each with its deadlines' },
+  { n: 55, label: 'majors to match colleges on' },
+  { n: 4, label: 'years of tools, one login' },
+  { n: 0, pre: '$', label: 'to start, no card needed' },
 ];
 
-type Tool = { name: string; body: string; href: string; tag?: string };
-/* Each section's icon sits on a pastel highlighter sticker (styles/notebook.css). */
-const SECTIONS: { verb: string; line: string; icon: PhosphorIcon; sticker: string; tools: Tool[] }[] = [
-  {
-    verb: 'Write',
-    line: 'Feedback that makes the next draft easier.',
-    sticker: 'sticker-butter',
-    icon: PenNib,
-    tools: [
-      { name: 'Essay coach', body: 'Live notes on structure, rhythm, tone and word choice while you write.', href: '/dashboard/essays' },
-      { name: 'Essay checker', body: 'Paste a draft, get feedback in seconds. No account needed.', href: '/essay-checker', tag: 'free' },
-      { name: 'Essay samples', body: 'Real essays, organized by the school and prompt they answered.', href: '/dashboard/essay-library' },
-      { name: 'Story builder', body: 'Stuck on a topic? Find the stories only you can tell.', href: '/dashboard/story-builder' },
-    ],
-  },
-  {
-    verb: 'Plan',
-    line: 'Know what is due, and what comes next.',
-    sticker: 'sticker-sky',
-    icon: CalendarCheck,
-    tools: [
-      { name: 'Profile & activities', body: 'GPA, test scores (optional) and every activity, with a read on breadth and depth.', href: '/dashboard/profile' },
-      { name: 'Application tracker', body: 'Deadlines for 170 colleges, with a checklist for each school.', href: '/dashboard/progress' },
-      { name: 'Reminders', body: 'A short email before a deadline. Never twice, never nagging.', href: '/dashboard/settings' },
-    ],
-  },
-  {
-    verb: 'Explore',
-    line: 'See what is out there before you have to choose.',
-    sticker: 'sticker-mint',
-    icon: Compass,
-    tools: [
-      { name: 'Career roadmap', body: 'Pick a major, see the careers it leads to and the path to get there.', href: '/dashboard/career-roadmap' },
-      { name: 'College map', body: 'Reach, match and safety schools from your grades and your major, across 55 fields.', href: '/dashboard/college-heatmap' },
-    ],
-  },
-  {
-    verb: 'Together',
-    line: 'Nobody should do high school alone.',
-    sticker: 'sticker-lavender',
-    icon: UsersThree,
-    tools: [
-      { name: 'Study pods', body: 'Small groups with chat, shared files and a focus timer.', href: '/dashboard/pods' },
-      { name: 'Community channels', body: '#CollegeEssays and #CollegeDecisions, open to every student.', href: '/dashboard/pods' },
-      { name: 'Parents & tutors', body: 'Share progress with the people helping you, without screenshots.', href: '/dashboard/settings#share' },
-    ],
-  },
-];
-
-/* ─── small drawn pieces ─── */
-
-/** A pencil arrow. Hand-drawn curves, not a geometric chevron. */
-function Arrow({ className = '', d = 'M4 30C22 8 52 4 74 12' }: { className?: string; d?: string }) {
+function Tick() {
   return (
-    <svg className={className} viewBox="0 0 80 40" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d={d} />
-      <path d="M66 6l8 6-9 4" />
+    <svg className="w-4 h-4 text-green-pencil flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
     </svg>
-  );
-}
-
-function Check({ done }: { done?: boolean }) {
-  return (
-    <span className={`mt-0.5 w-4 h-4 rounded-[4px] border-[1.5px] border-ink flex items-center justify-center flex-shrink-0 ${done ? 'bg-ink' : ''}`} aria-hidden>
-      {done && <svg className="w-3 h-3 text-paper" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3.2} strokeLinecap="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>}
-    </span>
-  );
-}
-
-/** The hero's notebook spread: three real pieces of the product, pinned to
-    the page. Content mirrors actual features, not invented screens. */
-function NotebookSpread() {
-  return (
-    <div className="relative mx-auto w-full max-w-md lg:max-w-none lg:mt-10" aria-hidden>
-      {/* This week */}
-      <div className="relative z-10 rounded-2xl border bg-white p-5 lg:-rotate-[1.5deg]">
-        <p className="font-display text-lg font-semibold">This week</p>
-        <ul className="mt-3 space-y-2.5 text-[15px]">
-          <li className="flex gap-2.5"><Check done /><span className="line-through decoration-[1.5px] text-slate-500">Log robotics hours</span></li>
-          <li className="flex gap-2.5"><Check /><span>Draft UCLA insight question #2</span></li>
-          <li className="flex gap-2.5"><Check /><span>Chem study pod · Thu 7pm</span></li>
-          <li className="flex gap-2.5"><Check /><span>Read 2 sample essays</span></li>
-        </ul>
-      </div>
-
-      <div className="relative mt-5 grid grid-cols-[1fr_1.15fr] gap-5">
-        {/* GPA */}
-        <div className="rounded-2xl border bg-white p-4 lg:rotate-[1.2deg]">
-          <p className="text-sm text-slate-600">GPA</p>
-          <p className="font-display text-3xl font-bold leading-none mt-1">3.91</p>
-          <svg viewBox="0 0 120 40" className="mt-2 w-full h-10 text-ink" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-            <path d="M3 33 C 20 30, 26 26, 40 27 S 62 18, 76 16 S 100 9, 117 6" />
-            <circle cx="117" cy="6" r="3" fill="currentColor" />
-          </svg>
-          <p className="text-xs text-slate-600 mt-1">up from 3.82 in fall</p>
-        </div>
-        {/* Essay note */}
-        <div className="rounded-2xl border bg-white p-4 lg:-rotate-[0.8deg]">
-          <p className="text-sm text-slate-600">Essay coach</p>
-          <p className="mt-1.5 text-[14px] leading-snug">
-            &ldquo;I would be remiss not to <span className="underline decoration-wavy decoration-red-pencil underline-offset-4">elucidate</span>&hellip;&rdquo;
-          </p>
-          <p className="mt-2 text-[13px] text-slate-700">Try <b>explain</b>. Plain words read as more confident.</p>
-        </div>
-      </div>
-
-      <span className="note hidden lg:block absolute -top-11 right-24 text-[26px] text-slate-700 leading-none">
-        all of it, one place
-      </span>
-      <Arrow className="hidden lg:block absolute -top-8 right-6 w-16 h-8 text-slate-600 rotate-[35deg]" />
-    </div>
   );
 }
 
@@ -196,180 +79,164 @@ export default function Home() {
       </Head>
 
       {/* ─── HERO ─── */}
-      <section className="max-w-6xl mx-auto px-6 pt-14 pb-16 lg:pt-20 lg:pb-24 grid gap-14 lg:grid-cols-[1.05fr_1fr] items-center">
-        <div className="min-w-0">
-          <span className="note text-[24px] text-slate-700">for grades 9 through 12</span>
-          <h1 className="mt-3 text-[2.6rem] sm:text-6xl font-bold leading-[1.02] text-primary">
-            All four years of high school, in <span className="gradient-text">one notebook</span>.
-          </h1>
-          <p className="mt-6 text-lg text-slate-700 leading-relaxed max-w-xl">
-            Track your classes and activities, get honest feedback on your writing, study with friends, and map out what
-            comes after graduation. Free to start, in any grade.
-          </p>
-          <div className="mt-8 flex flex-wrap items-center gap-4">
-            <Link href="/auth/register" className="btn-primary text-base !px-6 !py-3">Start your notebook</Link>
-            <Link href="/essay-checker" className="btn-secondary text-base !px-6 !py-3">Check an essay, no sign-up</Link>
-          </div>
-          <p className="mt-5 text-sm text-slate-600">For students, with a seat at the table for parents and tutors.</p>
-        </div>
-        <NotebookSpread />
-      </section>
-
-      {/* ─── FACTS ─── checkable product facts, not outcome claims */}
-      <section className="border-y-[1.5px] border-dashed border-slate-300 bg-white/60">
-        <dl className="max-w-6xl mx-auto px-6 py-6 grid grid-cols-2 lg:grid-cols-4 gap-6 text-center">
-          {[
-            ['170', 'colleges, each with its deadlines'],
-            ['55', 'majors to match colleges on'],
-            ['4', 'years of tools, one login'],
-            ['$0', 'to start, no card needed'],
-          ].map(([n, label]) => (
-            <div key={label}>
-              <dt className="font-display text-3xl font-bold">{n}</dt>
-              <dd className="mt-1 text-sm text-slate-600">{label}</dd>
+      <section className="home-hero overflow-hidden">
+        <div className="home-wash" aria-hidden><span className="w1" /><span className="w2" /><span className="w3" /><span className="w4" /></div>
+        <div className="max-w-6xl mx-auto px-6 pt-12 pb-10 lg:pt-20 lg:pb-14 grid gap-10 lg:gap-14 lg:grid-cols-[1.02fr_1fr] items-center">
+          <div className="min-w-0">
+            <p className="inline-flex items-center gap-2 rounded-full border border-ink/10 bg-card/80 px-3 py-1 text-[13px] font-medium text-slate-700">
+              <span className="w-2 h-2 rounded-full bg-[#ffd43b] ring-[3px] ring-[#ffd43b]/30" aria-hidden />
+              For grades 9 through 12
+            </p>
+            <h1 className="mt-5 text-[2.45rem] sm:text-6xl lg:text-[3.8rem] font-semibold leading-[1.04] text-primary">
+              All four years of high school, <span className="sm:whitespace-nowrap">in <span className="home-swipe">one notebook</span>.</span>
+            </h1>
+            <p className="mt-6 text-lg text-slate-600 leading-relaxed max-w-xl">
+              Track your classes and activities, get honest feedback on your writing, study with friends, and map out what
+              comes after graduation. Free to start, in any grade.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Link href="/auth/register" className="btn-primary text-base !px-6 !py-3 inline-flex items-center gap-2">
+                Start your notebook <span className="home-arrow" aria-hidden>&rarr;</span>
+              </Link>
+              <Link href="/essay-checker" className="btn-secondary text-base !px-6 !py-3">Check an essay, no sign-up</Link>
             </div>
-          ))}
-        </dl>
+            <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-[14px] text-slate-600">
+              <li className="flex items-center gap-1.5"><Tick />Free to start, no card</li>
+              <li className="flex items-center gap-1.5"><Tick />Any grade, 9 to 12</li>
+              <li className="flex items-center gap-1.5"><Tick />Parents and tutors welcome</li>
+            </ul>
+          </div>
+          <HeroPreview />
+        </div>
+
+        {/* Checkable product facts, not outcome claims. */}
+        <div className="max-w-6xl mx-auto px-6 pb-8 lg:pb-12">
+          <dl className="grid grid-cols-2 lg:grid-cols-4 gap-px rounded-3xl overflow-hidden border border-ink/[0.08] bg-ink/[0.08]">
+            {FACTS.map((f) => (
+              <div key={f.label} className="bg-card px-5 py-5 sm:py-6 text-center">
+                <dt className="font-display text-3xl sm:text-4xl font-bold leading-none">{f.pre}<CountUp value={f.n} /></dt>
+                <dd className="mt-2 text-[13.5px] text-slate-600 leading-snug">{f.label}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </section>
 
-      {/* ─── BY GRADE ─── */}
-      <section className="max-w-6xl mx-auto px-6 py-20 lg:py-24">
-        <div className="max-w-2xl">
-          <h2 className="text-3xl lg:text-4xl font-bold">Built for every year, not just the last one</h2>
-          <p className="mt-3 text-lg text-slate-700">
+      {/* ─── EVERY YEAR ─── */}
+      <section className="max-w-6xl mx-auto px-6 py-12 sm:py-16 lg:py-24">
+        <Reveal className="max-w-2xl">
+          <span className="note text-[22px] text-slate-600">four years, one notebook</span>
+          <h2 className="mt-2 text-3xl sm:text-4xl lg:text-[2.75rem] font-semibold leading-tight">Built for every year, not just the last one</h2>
+          <p className="mt-3 text-lg text-slate-600">
             Most college tools show up in senior fall. By then the most useful years are behind you.
           </p>
-        </div>
-        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {GRADES.map((g) => (
-            <article key={g.grade} className="rounded-2xl border bg-white p-6 flex flex-col">
-              <p className="font-display text-5xl font-bold leading-none">{g.grade}</p>
-              <h3 className="mt-4 text-xl font-semibold">{g.title}</h3>
-              <p className="mt-2 text-[15px] text-slate-700 leading-relaxed flex-1">{g.body}</p>
-              <ul className="mt-5 pt-4 border-t-[1.5px] border-dashed border-slate-300 space-y-1.5 text-sm">
-                {g.tools.map((t) => (
-                  <li key={t} className="flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-ink" aria-hidden />{t}
-                  </li>
-                ))}
-              </ul>
-            </article>
-          ))}
-        </div>
+        </Reveal>
+        <Reveal delay={120} className="mt-8 lg:mt-10">
+          <YearTimeline />
+        </Reveal>
       </section>
 
       {/* ─── WHAT'S INSIDE ─── (the nav's "What's inside" links to #inside) */}
-      <section id="inside" className="max-w-6xl mx-auto px-6 pb-20 lg:pb-24 scroll-mt-24">
-        <h2 className="text-3xl lg:text-4xl font-bold">What&apos;s inside</h2>
-        <p className="mt-3 text-lg text-slate-700 max-w-2xl">Four kinds of help, each one a page of the same notebook.</p>
-        <div className="mt-10 grid gap-6 lg:grid-cols-2">
-          {SECTIONS.map((s) => (
-            <section key={s.verb} className="rounded-2xl border bg-white p-6 sm:p-7">
-              <div className="flex items-center gap-3">
-                <span className={`w-10 h-10 rounded-xl border-[1.5px] border-ink flex items-center justify-center ${s.sticker}`}><Ico icon={s.icon} size={22} /></span>
-                <div>
-                  <h3 className="text-2xl font-bold leading-none">{s.verb}</h3>
-                  <p className="mt-1 text-sm text-slate-600">{s.line}</p>
-                </div>
-              </div>
-              <ul className="mt-5 divide-y-[1.5px] divide-dashed divide-slate-300">
-                {s.tools.map((t) => (
-                  <li key={t.name}>
-                    <Link href={t.href} className="group flex items-start justify-between gap-4 py-3.5">
-                      <span className="min-w-0">
-                        <span className="font-semibold group-hover:underline underline-offset-4 decoration-[1.5px]">{t.name}</span>
-                        {t.tag && <span className="ml-2 note text-[19px]">{t.tag}!</span>}
-                        <span className="block mt-0.5 text-[15px] text-slate-700 leading-snug">{t.body}</span>
-                      </span>
-                      <span className="mt-0.5 text-slate-500 group-hover:text-ink group-hover:translate-x-0.5 transition-transform" aria-hidden>→</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
-        </div>
+      <section id="inside" className="max-w-6xl mx-auto px-6 py-12 sm:py-16 lg:py-24 scroll-mt-20">
+        <Reveal className="max-w-2xl">
+          <h2 className="text-3xl sm:text-4xl lg:text-[2.75rem] font-semibold leading-tight">What&apos;s inside</h2>
+          <p className="mt-3 text-lg text-slate-600">Four kinds of help, each one a page of the same notebook.</p>
+        </Reveal>
+        <Reveal delay={120} className="mt-8 lg:mt-10">
+          <InsideTabs />
+        </Reveal>
       </section>
 
-      {/* ─── TRY IT ─── the free checker, the one thing anyone can use right now */}
-      <section className="max-w-6xl mx-auto px-6 pb-20 lg:pb-24">
-        <div className="rounded-2xl border bg-white p-7 sm:p-10 grid gap-8 lg:grid-cols-[1fr_1fr] items-center">
-          <div>
-            <span className="note text-[22px] text-slate-700">no account, no catch</span>
-            <h2 className="mt-2 text-3xl lg:text-4xl font-bold">Try it on an essay you already have</h2>
-            <p className="mt-3 text-lg text-slate-700">
-              Paste any draft, a college essay or an English assignment, and see how it reads: rhythm, tone, and the
-              words a busy reader might trip on. Your writing stays in your browser.
-            </p>
-            <Link href="/essay-checker" className="mt-6 btn-primary text-base !px-6 !py-3">Open the essay checker</Link>
-          </div>
-          <div className="rounded-xl border-[1.5px] border-dashed border-slate-400 p-5 bg-paper" aria-hidden>
-            <p className="student-page text-[15px] leading-relaxed text-slate-800">
-              Every Saturday my grandmother wakes at four to push her cart three miles to the market. I have been her
-              helper since I was seven&hellip;
-            </p>
-            <div className="mt-4 grid grid-cols-2 gap-2 sm:gap-3 text-sm">
-              {[['Rhythm', '82'], ['Readability', '96'], ['Tone', '88'], ['Narrative', '74']].map(([k, v]) => (
-                <div key={k} className="rounded-lg border-[1.5px] border-ink bg-white px-2 sm:px-3 py-2 flex flex-col sm:flex-row sm:items-baseline sm:justify-between sm:gap-2 min-w-0">
-                  <span className="text-slate-700 text-[11px] sm:text-sm">{k}</span><span className="font-display font-bold text-lg">{v}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+      {/* ─── TRY IT ─── the free checker, live */}
+      <section className="max-w-6xl mx-auto px-6 py-12 sm:py-16 lg:py-24 grid gap-10 lg:gap-14 lg:grid-cols-[0.9fr_1.1fr] items-center">
+        <Reveal>
+          <span className="note text-[22px] text-slate-600">no account, no catch</span>
+          <h2 className="mt-2 text-3xl sm:text-4xl lg:text-[2.75rem] font-semibold leading-tight">Watch the essay checker work</h2>
+          <p className="mt-4 text-lg text-slate-600 leading-relaxed">
+            This is the real checker, running on a sample paragraph. Tap a wavy word to swap in the plain one and watch
+            the scores change. Then paste your own draft, a college essay or an English assignment. Your writing stays in
+            your browser.
+          </p>
+          <Link href="/essay-checker" className="mt-7 btn-primary text-base !px-6 !py-3 inline-flex items-center gap-2">
+            Open the essay checker <span className="home-arrow" aria-hidden>&rarr;</span>
+          </Link>
+        </Reveal>
+        <Reveal delay={120}>
+          <EssayDemo />
+        </Reveal>
       </section>
 
       {/* ─── PARENTS & TUTORS ─── */}
-      <section className="max-w-6xl mx-auto px-6 pb-20 lg:pb-24 grid gap-6 md:grid-cols-2">
-        <div className="rounded-2xl border bg-white p-7">
-          <h2 className="text-2xl font-bold">For parents</h2>
-          <p className="mt-2 text-slate-700 leading-relaxed">
-            See deadlines and progress at a glance, with your student&apos;s permission, so the dinner-table
-            conversation can be about something else.
-          </p>
-          <Link href="/auth/register?role=parent" className="mt-4 inline-block font-semibold underline underline-offset-4 decoration-[1.5px]">Create a parent account</Link>
-        </div>
-        <div className="rounded-2xl border bg-white p-7">
-          <h2 className="text-2xl font-bold">For tutors and counselors</h2>
-          <p className="mt-2 text-slate-700 leading-relaxed">
-            Review essays inline, keep session notes, and follow each student&apos;s progress, in the same notebook
-            they already use.
-          </p>
-          <Link href="/auth/register?role=educator" className="mt-4 inline-block font-semibold underline underline-offset-4 decoration-[1.5px]">Create a tutor account</Link>
+      <section className="max-w-6xl mx-auto px-6 py-12 sm:py-16 lg:py-20">
+        <Reveal className="max-w-2xl">
+          <h2 className="text-3xl sm:text-4xl font-semibold leading-tight">Bring the people helping you</h2>
+          <p className="mt-3 text-lg text-slate-600">You decide what they see. Nobody needs screenshots.</p>
+        </Reveal>
+        <div className="mt-8 grid gap-4 md:grid-cols-2">
+          <Reveal className="h-full">
+            <div className="h-full rounded-[28px] home-tint tone-peach p-7 sm:p-8 flex flex-col">
+              <span className="home-tile-plain w-12 h-12 rounded-2xl"><Ico icon={Users} tone="peach" size={24} /></span>
+              <h3 className="mt-5 text-2xl font-semibold">For parents</h3>
+              <p className="mt-2 text-slate-700 leading-relaxed flex-1">
+                See deadlines and progress at a glance, with your student&apos;s permission, so the dinner-table
+                conversation can be about something else.
+              </p>
+              <Link href="/auth/register?role=parent" className="mt-5 inline-flex items-center gap-1.5 font-semibold underline underline-offset-4 decoration-[1.5px]">
+                Create a parent account <span className="home-arrow" aria-hidden>&rarr;</span>
+              </Link>
+            </div>
+          </Reveal>
+          <Reveal delay={100} className="h-full">
+            <div className="h-full rounded-[28px] home-tint tone-sky p-7 sm:p-8 flex flex-col">
+              <span className="home-tile-plain w-12 h-12 rounded-2xl"><Ico icon={GraduationCap} tone="sky" size={24} /></span>
+              <h3 className="mt-5 text-2xl font-semibold">For tutors and counselors</h3>
+              <p className="mt-2 text-slate-700 leading-relaxed flex-1">
+                Review essays inline, meet students by video, keep session notes, and follow each student&apos;s progress, in
+                the same notebook they already use.
+              </p>
+              <Link href="/auth/register?role=educator" className="mt-5 inline-flex items-center gap-1.5 font-semibold underline underline-offset-4 decoration-[1.5px]">
+                Create a tutor account <span className="home-arrow" aria-hidden>&rarr;</span>
+              </Link>
+            </div>
+          </Reveal>
         </div>
       </section>
 
       {/* ─── START + NEWSLETTER ─── */}
-      <section className="border-t-[1.5px] border-dashed border-slate-300">
-        <div className="max-w-3xl mx-auto px-6 py-20 lg:py-24 text-center">
-          <h2 className="text-4xl lg:text-5xl font-bold">Start where you are.</h2>
-          <p className="mt-4 text-lg text-slate-700">
-            The first week of ninth grade or the night before a deadline. Either way, there&apos;s a page for it.
-          </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-4">
-            <Link href="/auth/register" className="btn-primary text-base !px-6 !py-3">Start your notebook, free</Link>
-            <Link href="/essay-checker" className="btn-secondary text-base !px-6 !py-3">Check an essay first</Link>
-          </div>
-
-          <div className="mt-16 rounded-2xl border bg-white p-7 text-left sm:text-center">
-            <h3 className="text-xl font-bold">Learner&apos;s Edge Weekly</h3>
-            <p className="mt-2 text-[15px] text-slate-700 max-w-lg sm:mx-auto">
-              Internships, volunteer events, study tips and admissions news for families, once a week.
+      <section className="max-w-6xl mx-auto px-6 pt-8 pb-20 lg:pb-28">
+        <Reveal>
+          <div className="home-finale rounded-[32px] border border-ink/[0.08] px-6 py-14 sm:px-12 sm:py-20 text-center">
+            <h2 className="text-4xl sm:text-5xl lg:text-6xl font-semibold leading-tight">Start where <span className="home-swipe">you are</span>.</h2>
+            <p className="mt-4 text-lg text-slate-700 max-w-xl mx-auto">
+              The first week of ninth grade or the night before a deadline. Either way, there&apos;s a page for it.
             </p>
-            <form action="/newsletter" className="mt-5 flex flex-col sm:flex-row gap-3 max-w-md sm:mx-auto">
-              <label htmlFor="home-newsletter" className="sr-only">Email address</label>
-              <input
-                id="home-newsletter"
-                type="email"
-                name="email"
-                placeholder="you@example.com"
-                required
-                className="flex-1 min-w-0 px-4 py-3 rounded-xl bg-white border-[1.5px] text-[15px] focus:outline-none"
-              />
-              <button type="submit" className="btn-primary text-sm !px-5 !py-3 whitespace-nowrap">Subscribe</button>
-            </form>
+            <div className="mt-8 flex flex-wrap justify-center gap-3">
+              <Link href="/auth/register" className="btn-primary text-base !px-6 !py-3 inline-flex items-center gap-2">
+                Start your notebook, free <span className="home-arrow" aria-hidden>&rarr;</span>
+              </Link>
+              <Link href="/essay-checker" className="btn-secondary text-base !px-6 !py-3">Check an essay first</Link>
+            </div>
+
+            <div className="mt-12 pt-10 border-t border-ink/10 max-w-lg mx-auto">
+              <h3 className="text-xl font-semibold">Learner&apos;s Edge Weekly</h3>
+              <p className="mt-2 text-[15px] text-slate-700">
+                Internships, volunteer events, study tips and admissions news for families, once a week.
+              </p>
+              <form action="/newsletter" className="mt-5 flex flex-col sm:flex-row gap-2.5">
+                <label htmlFor="home-newsletter" className="sr-only">Email address</label>
+                <input
+                  id="home-newsletter"
+                  type="email"
+                  name="email"
+                  placeholder="you@example.com"
+                  required
+                  className="flex-1 min-w-0 px-4 py-3 rounded-xl bg-card border border-ink/15 text-[15px] focus:outline-none"
+                />
+                <button type="submit" className="btn-primary text-sm !px-5 !py-3 whitespace-nowrap">Subscribe</button>
+              </form>
+            </div>
           </div>
-        </div>
+        </Reveal>
       </section>
     </>
   );

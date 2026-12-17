@@ -94,9 +94,9 @@ function FooterNewsletter() {
         onChange={(e) => setEmail(e.target.value)}
         placeholder="Email address"
         required
-        className="w-full min-w-0 px-3 py-2 rounded-lg bg-white/10 border border-white/15 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-white/60 focus:ring-1 focus:ring-white/30"
+        className="w-full min-w-0 px-3 py-2 rounded-lg bg-card border border-ink/15 text-sm focus:outline-none"
       />
-      <button type="submit" className="self-start px-4 py-2 bg-[#f3f3f3] text-[#1c1b19] text-sm font-semibold rounded-lg hover:bg-[#fdfdfd] transition-colors whitespace-nowrap">
+      <button type="submit" className="self-start btn-primary text-sm !px-4 !py-2 whitespace-nowrap">
         Subscribe
       </button>
     </form>
@@ -297,8 +297,9 @@ export default function Layout({ children }: LayoutProps) {
 
         <main id="main-content">{children}</main>
 
-        {/* Footer */}
-        <footer className="bg-primary text-white">
+        {/* Footer: light paper, like the rest of the page. It was solid ink,
+            which made every public page end on a black slab. */}
+        <footer className="border-t border-ink/[0.08] bg-card">
           <div className="max-w-7xl mx-auto px-6 py-16">
             <div className="grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-5">
               <div className="lg:col-span-2">
@@ -306,9 +307,9 @@ export default function Layout({ children }: LayoutProps) {
                   <div className="w-9 h-9 rounded-xl logo-tile flex items-center justify-center">
                     <LogoMark size={18} />
                   </div>
-                  <span className="text-lg wordmark">AdmitsOnly</span>
+                  <span className="text-lg wordmark text-primary">AdmitsOnly</span>
                 </div>
-                <p className="mt-4 text-slate-400 text-sm leading-relaxed max-w-sm">
+                <p className="mt-4 text-slate-600 text-sm leading-relaxed max-w-sm">
                   The notebook for all four years of high school. Activities and grades, writing feedback, study
                   groups, careers and college planning, kept in one place.
                 </p>
@@ -316,45 +317,45 @@ export default function Layout({ children }: LayoutProps) {
                     two sign-up forms on one screen is one too many. */}
                 {!onHome && (
                   <div className="mt-6 max-w-xs">
-                    <p className="text-sm text-slate-400 leading-relaxed mb-3">Opportunities and study tips for families, once a week.</p>
+                    <p className="text-sm text-slate-600 leading-relaxed mb-3">Opportunities and study tips for families, once a week.</p>
                     <FooterNewsletter />
                   </div>
                 )}
               </div>
 
               <div>
-                <h4 className="text-sm font-semibold uppercase tracking-wider text-slate-400 mb-4">The notebook</h4>
-                <ul className="space-y-3 text-sm text-slate-300">
-                  <li><Link href="/auth/register" className="hover:text-white transition-colors">Start your notebook</Link></li>
-                  <li><Link href="/essay-checker" className="hover:text-white transition-colors">Free essay checker</Link></li>
-                  <li><Link href="/#inside" className="hover:text-white transition-colors">What&apos;s inside</Link></li>
-                  <li><Link href="/auth/login" className="hover:text-white transition-colors">Sign In</Link></li>
+                <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-4">The notebook</h4>
+                <ul className="space-y-3 text-sm text-slate-600">
+                  <li><Link href="/auth/register" className="hover:text-primary transition-colors">Start your notebook</Link></li>
+                  <li><Link href="/essay-checker" className="hover:text-primary transition-colors">Free essay checker</Link></li>
+                  <li><Link href="/#inside" className="hover:text-primary transition-colors">What&apos;s inside</Link></li>
+                  <li><Link href="/auth/login" className="hover:text-primary transition-colors">Sign In</Link></li>
                 </ul>
               </div>
 
               <div>
-                <h4 className="text-sm font-semibold uppercase tracking-wider text-slate-400 mb-4">Consulting</h4>
-                <ul className="space-y-3 text-sm text-slate-300">
-                  <li><Link href="/consulting" className="hover:text-white transition-colors">1-on-1 mentors</Link></li>
-                  <li><Link href="/services" className="hover:text-white transition-colors">Programs</Link></li>
-                  <li><Link href="/contact" className="hover:text-white transition-colors">Book a free call</Link></li>
+                <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-4">Consulting</h4>
+                <ul className="space-y-3 text-sm text-slate-600">
+                  <li><Link href="/consulting" className="hover:text-primary transition-colors">1-on-1 mentors</Link></li>
+                  <li><Link href="/services" className="hover:text-primary transition-colors">Programs</Link></li>
+                  <li><Link href="/contact" className="hover:text-primary transition-colors">Book a free call</Link></li>
                 </ul>
               </div>
 
               <div>
-                <h4 className="text-sm font-semibold uppercase tracking-wider text-slate-400 mb-4">Company</h4>
-                <ul className="space-y-3 text-sm text-slate-300">
-                  <li><Link href="/about" className="hover:text-white transition-colors">About Us</Link></li>
-                  <li><Link href="/faq" className="hover:text-white transition-colors">FAQ</Link></li>
-                  <li><Link href="/newsletter" className="hover:text-white transition-colors">Newsletter</Link></li>
-                  <li><Link href="/privacy" className="hover:text-white transition-colors">Privacy</Link></li>
-                  <li><Link href="/terms" className="hover:text-white transition-colors">Terms</Link></li>
-                  <li><a href="mailto:info@admitsonly.com" className="hover:text-white transition-colors">info@admitsonly.com</a></li>
+                <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-4">Company</h4>
+                <ul className="space-y-3 text-sm text-slate-600">
+                  <li><Link href="/about" className="hover:text-primary transition-colors">About Us</Link></li>
+                  <li><Link href="/faq" className="hover:text-primary transition-colors">FAQ</Link></li>
+                  <li><Link href="/newsletter" className="hover:text-primary transition-colors">Newsletter</Link></li>
+                  <li><Link href="/privacy" className="hover:text-primary transition-colors">Privacy</Link></li>
+                  <li><Link href="/terms" className="hover:text-primary transition-colors">Terms</Link></li>
+                  <li><a href="mailto:info@admitsonly.com" className="hover:text-primary transition-colors">info@admitsonly.com</a></li>
                 </ul>
               </div>
             </div>
 
-            <div className="mt-12 pt-8 border-t border-white/10 flex flex-col sm:flex-row justify-between items-center gap-4 text-center sm:text-left">
+            <div className="mt-12 pt-8 border-t border-ink/[0.08] flex flex-col sm:flex-row justify-between items-center gap-4 text-center sm:text-left">
               <p className="text-sm text-slate-500">&copy; {new Date().getFullYear()} AdmitsOnly Learning Collective. All rights reserved.</p>
               <p className="text-sm text-slate-500">Made for grades 9 through 12 · Students 13 and older.</p>
             </div>
