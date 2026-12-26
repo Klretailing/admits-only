@@ -7,7 +7,10 @@
    - Leave out anything that could point to the writer: names, home towns,
      area codes, employers, their own clubs or nonprofits, awards, grades,
      and anything about health or money at home.
-   - Don't say an essay "worked" or got anyone in. No result is recorded. */
+   - The owner confirmed on 2026-12-26 that these are all essays that worked,
+     by students who were admitted. Say that much. The library doesn't record
+     results, and several students wrote for many colleges, so don't say a
+     given essay got someone into the college named beside it. */
 
 export interface Excerpt {
   id: string;       // the essay's id in data/sampleEssays.json
@@ -41,7 +44,7 @@ export const MAX_SHARE = 1 / 3;
 
 const NOT_A_GUARANTEE = {
   q: 'Did these essays get the students in?',
-  a: 'No essay does that alone. Colleges read it next to grades, classes and activities, so we don’t claim one got anybody in. Read these for how they’re written.',
+  a: 'They were written by students who were admitted. No essay does it alone, though: colleges read it next to grades, classes and activities. Some students applied to several colleges, so a college’s name here tells you who asked the question. Read these for how they’re written, not as a formula.',
 };
 const DONT_COPY = {
   q: 'Can I borrow a line or an idea?',
@@ -52,9 +55,9 @@ export const EXCERPT_PAGES: ExcerptPage[] = [
   {
     slug: 'uc-personal-insight-questions',
     name: 'UC personal insight questions',
-    title: 'UC personal insight question examples, one for each of the eight',
-    search: 'UC PIQ Examples: All 8 Questions, With Notes',
-    description: 'A short excerpt from a real student answer to each of the eight UC personal insight questions, with a note on what it does and how to try it yourself.',
+    title: 'UC essays that worked: one for each of the eight questions',
+    search: 'UC PIQ Examples That Worked: All 8 Questions',
+    description: 'Excerpts by admitted students for all eight UC personal insight questions, each with a note on what it does and how to try it yourself.',
     updated: '2026-12-26',
     answer: 'You answer four of the eight questions, in up to 350 words each, and all eight count the same. UC readers look at what you say more than how prettily you say it, so choose the four where you have something specific to tell them.',
     match: (s) => s === 'university-of-california',
@@ -138,9 +141,9 @@ export const EXCERPT_PAGES: ExcerptPage[] = [
   {
     slug: 'common-app',
     name: 'Common App essays',
-    title: 'Common App essay examples, and what each one is doing',
-    search: 'Common App Essay Examples, With Notes',
-    description: 'Short excerpts from real Common App essays: openings, a turning point and a line of dialogue, each with a note on why it works and how to try it.',
+    title: 'Common App essays that worked, and what each one is doing',
+    search: 'Common App Essays That Worked, With Notes',
+    description: 'Common App essay examples by admitted students: openings, a turning point and a line of dialogue, each with a note on why it works.',
     updated: '2026-12-26',
     answer: 'The essays people remember are rarely about big events. These are about a second-grade book, a knock on the door, a dead plant, a few lines of code and some sneakers. What they share is detail only that student could have written.',
     match: (s) => s === 'common-application',
@@ -201,9 +204,9 @@ export const EXCERPT_PAGES: ExcerptPage[] = [
   {
     slug: 'supplemental-essays',
     name: 'Supplemental essays',
-    title: 'Supplemental essay examples, by type of question',
-    search: 'Supplemental Essay Examples by Question Type',
-    description: 'Short excerpts from real supplemental essays: why this college, community, roommate letters, activities and the odd short ones, with a note on each.',
+    title: 'Supplemental essays that worked, by type of question',
+    search: 'Supplemental Essays That Worked, by Question',
+    description: 'Supplemental essay examples by admitted students: why this college, community, roommate letters, activities and the odd short ones, with notes.',
     updated: '2026-12-26',
     answer: 'Most supplements come down to a handful of questions: why us, your community, an activity, an idea you love, a letter, or something odd. Learn what each is really asking and you can reuse your thinking, though never the same essay, across your list.',
     match: (s) => s !== 'university-of-california' && s !== 'common-application',

@@ -23,6 +23,7 @@ const CARD_TONES = ['butter', 'sky', 'mint'];
 const faqs = (p: Props) => [
   { q: 'Are the example essays free?', a: `${p.free} of the ${p.total} are free with a free account: at least one for every college, and three for the University of California. The rest open with a single payment.` },
   { q: 'How much does the full library cost?', a: `${p.tiers.map((t) => `${t.name}: $${t.price.toFixed(2)}`).join('. ')}. You pay once through PayPal. It isn’t a subscription. If the buyer is under 18, a parent or guardian needs to make the purchase, and can do it from their own parent account.` },
+  { q: 'Did these essays get the students in?', a: 'They were written by students who were admitted. No essay does it alone, though: colleges read it next to grades, classes and activities. Some students applied to several colleges, so the college an essay is filed under is the one that asked the question.' },
   { q: 'Can I copy or reuse an essay?', a: 'No. Colleges check for copied writing, and a borrowed story won’t sound like you. Read for how an essay opens, what it leaves out and how it ends, then close it and write your own.' },
   { q: 'Do the essays include names?', a: 'No. Names have been removed.' },
 ];
@@ -35,15 +36,15 @@ export default function EssayExamples(p: Props) {
   return (
     <>
       <Seo
-        title={`${p.total} College Essay Examples by School | AdmitsOnly`}
-        heading="Real college essay examples, by school and prompt"
-        description={`Read real college essay examples sorted by school and prompt: UC personal insight questions, Common App and supplements. ${p.free} are free with an account.`}
+        title={`${p.total} College Essays That Worked, by School | AdmitsOnly`}
+        heading="College essays that worked, by school and prompt"
+        description={`College essay examples by admitted students, sorted by school and prompt: UC questions, Common App and supplements. ${p.free} are free with an account.`}
         jsonLd={[breadcrumbs([['Home', '/'], ['Essay examples', '/essay-examples']]), faqLd(FAQS)]}
       />
       <PageHero
         pill="Essay library"
-        title={<>College essay examples, <Swipe>by school</Swipe></>}
-        lead="Real essays with the names removed, each filed under the college and the exact prompt it answered. See how others handled the question you’re stuck on, then write your own."
+        title={<>College essays that worked, <Swipe>by school</Swipe></>}
+        lead="Real essays by admitted students, with the names removed. Each is filed under the college and the prompt it answered. See how others handled the question you’re stuck on, then write your own."
       >
         <div className="mt-8 flex flex-wrap gap-3">
           <Link href="/auth/register?next=/dashboard/essay-library" className="btn-primary inline-flex items-center gap-2 !px-6 !py-3 text-base">Read the free ones <Arrow /></Link>

@@ -17,7 +17,7 @@ const SECTIONS: { verb: string; line: string; icon: PhosphorIcon; tone: string; 
     tools: [
       { name: 'Essay coach', body: 'Live notes on structure, rhythm, tone and word choice while you write.', href: '/dashboard/essays', icon: PenNib },
       { name: 'Essay checker', body: 'Paste a draft, get feedback in seconds. No account needed.', href: '/essay-checker', icon: TextAlignLeft, tag: 'free' },
-      { name: 'Essay samples', body: 'Real essays, organized by the school and prompt they answered.', href: '/essay-examples', icon: BookOpenText },
+      { name: 'Essay samples', body: 'Real essays by admitted students, organized by school and prompt.', href: '/essay-examples', icon: BookOpenText },
       { name: 'Story builder', body: 'Stuck on a topic? Find the stories only you can tell.', href: '/dashboard/story-builder', icon: Lightbulb },
     ],
   },

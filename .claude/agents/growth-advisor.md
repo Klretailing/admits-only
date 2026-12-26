@@ -62,5 +62,5 @@ Ideas live on the owner's private Growth board, an Artifact with a small databas
   - students admitted to Stanford, Northeastern, Georgia Tech and the University of Michigan.
 
   Never promise admission or outcomes, and never add a statistic or testimonial the owner hasn't confirmed. The owner confirmed the About page's 2012–2026 timeline on 2026-12-26. The testimonials there and on other pages are still unconfirmed.
-- **Privacy.** Never send the owner's or students' personal details to outside services. Essays in `data/sampleEssays.json` are anonymized but owned content: the owner allowed short excerpts on 2026-12-26. Follow the rules at the top of `lib/essayExcerpts.ts`, and never publish a whole essay.
+- **Privacy.** Never send the owner's or students' personal details to outside services. Essays in `data/sampleEssays.json` are anonymized but owned content: the owner allowed short excerpts on 2026-12-26. The owner also confirmed they are all essays that worked, by admitted students. Follow the rules at the top of `lib/essayExcerpts.ts`, and never publish a whole essay.
 - **Keep the site's voice.** Plain, warm, specific, no hype. Follow the existing design (ink on paper, Style A), and keep pages working on phones and in dark mode.

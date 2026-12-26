@@ -368,7 +368,7 @@ export const GUIDES: Guide[] = [
           ['Ask “so what?” about the rest', 'Keep the moments where the answer says something about you today.'],
           ['Tell one out loud', 'The one you enjoy telling is usually the one to write.'],
         ] },
-        'Reading a few [real Common App excerpts](/essay-examples/common-app) can show you how different good ones look. Read them before you draft, then put them away.',
+        'Reading a few [Common App essays that worked](/essay-examples/common-app) can show you how different good ones look. Read them before you draft, then put them away.',
         'Stuck? Our guided [Story Builder](/auth/register?next=/dashboard/story-builder) asks you questions until a story turns up.',
       ] },
       { h: 'A shape that works', body: [

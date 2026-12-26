@@ -41,7 +41,7 @@ export default function ExcerptsPage({ page, lengths, total, free, others }: Pro
             <Link href="/essay-examples" className="underline underline-offset-4">Essay examples</Link> <span aria-hidden>/</span> {page.name}
           </nav>
           <h1 className="mt-4 text-[2.1rem] font-semibold leading-[1.1] text-primary sm:text-[2.9rem]">{page.title}</h1>
-          <p className="mt-4 text-[14px] text-slate-600">Updated {prettyDate(page.updated)} · {page.excerpts.length} short excerpts, names removed</p>
+          <p className="mt-4 text-[14px] text-slate-600">Updated {prettyDate(page.updated)} · {page.excerpts.length} short excerpts by admitted students, names removed</p>
           <div className="mt-7 rounded-[24px] border border-ink/[0.08] bg-card p-6">
             <p className="note text-[21px] leading-none text-slate-600">the short answer</p>
             <p className="mt-2 text-[17.5px] leading-relaxed text-primary">{page.answer}</p>
