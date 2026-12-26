@@ -2,6 +2,7 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '../../lib/auth';
 import { prisma, ensureSchema } from '../../lib/db';
+import { daysUntilDay } from '../../lib/dateOnly';
 
 interface ChecklistItem {
   id: string;
@@ -127,7 +128,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   const nudges: Nudge[] = [];
   const now = new Date();
   const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
-  const FOURTEEN_DAYS_MS = 14 * 24 * 60 * 60 * 1000;
 
   /* The first three rules restate Getting Started checklist items, which the
      dashboard already shows (as the checklist and as "Next up") whenever
@@ -206,9 +206,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   if (nudges.length < 3) {
     const hasUpcoming = applications.some((app) => {
       try {
-        const deadline = new Date(app.deadline);
-        const diff = deadline.getTime() - now.getTime();
-        return diff > 0 && diff <= FOURTEEN_DAYS_MS;
+        if (['submitted', 'accepted', 'rejected', 'waitlisted', 'deferred'].includes(app.status)) return false;
+        const left = daysUntilDay(app.deadline);
+        return left !== null && left >= 0 && left <= 14;
       } catch {
         return false;
       }

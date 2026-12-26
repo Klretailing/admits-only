@@ -67,7 +67,7 @@ export default function EssaySales() {
           <p className="text-xs text-slate-400 mt-1 max-w-md mx-auto">
             {data.configured
               ? 'Sales will appear here the moment a student unlocks the UC Vault or Full Repository.'
-              : 'PayPal isn’t connected yet — connect it in Settings → Integrations to start selling access.'}
+              : 'PayPal isn’t connected yet. The Settings page says what to add.'}
           </p>
         </div>
       ) : (

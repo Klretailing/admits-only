@@ -43,14 +43,14 @@ const milestones = [
   { year: '2018', event: 'Launched the Scholarship-Ready Academy and STEM Innovators Lab signature programs.' },
   { year: '2020', event: 'Transitioned to a fully hybrid model, reaching families in 15+ states nationwide.' },
   { year: '2023', event: 'Introduced the Adaptive Learning Studio with AI-supported diagnostic assessments.' },
-  { year: '2025', event: 'Surpassed 98% family retention with 500+ families served annually across the country.' },
+  { year: '2025', event: 'Surpassed 98% family retention with 500+ families served across the country.' },
 ];
 
 const stats = [
   { n: 98, suf: '%', label: 'Family retention rate' },
   { n: 12, suf: '+', label: 'Years of coaching' },
   { n: 15, suf: '+', label: 'States served' },
-  { n: 500, suf: '+', label: 'Families a year' },
+  { n: 500, suf: '+', label: 'Families served' },
 ];
 
 export default function About() {

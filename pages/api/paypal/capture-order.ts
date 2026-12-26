@@ -1,3 +1,4 @@
+import { newId } from '../../../lib/ids';
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '../../../lib/auth';
@@ -23,10 +24,6 @@ import { isPaypalConfigured, captureOrder, getOrder, getEssayTier, tierByAmount 
  *   503 { configured: false, error }              — PayPal not set up
  *   502 { ok: false, error: 'capture_failed' }    — PayPal/API error
  */
-
-function genId(prefix: string) {
-  return `${prefix}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
-}
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'POST') {
@@ -94,7 +91,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   // ─── Grant the entitlement, idempotently keyed on the PayPal order id ───
   try {
     await ensureSchema();
-    const id = genId('ep');
+    const id = newId('ep');
     const amountCents = Math.round(paidValue * 100);
     await prisma.$executeRaw`
       INSERT INTO "essay_purchases"

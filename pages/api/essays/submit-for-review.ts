@@ -1,3 +1,4 @@
+import { newId } from '../../../lib/ids';
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '../../../lib/auth';
@@ -44,7 +45,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         return res.status(409).json({ error: 'This essay already has a pending or in-progress review' });
       }
 
-      const reviewId = 'er_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      const reviewId = newId('er');
       const studentNote = (note && typeof note === 'string') ? note.trim() : '';
 
       // Conditional insert: two quick clicks can both pass the check above,

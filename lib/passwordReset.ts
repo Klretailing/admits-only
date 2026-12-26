@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from 'crypto';
 import { hash } from 'bcryptjs';
 import { prisma } from './db';
+import { endAllSessions } from './sessionGuard';
 
 /* ══════════════════════════════════════════════════════════════════════
    PASSWORD RESET
@@ -111,6 +112,9 @@ export async function consumeResetToken(token: string, newPassword: string): Pro
   const hashed = await hash(newPassword, 12);
   await prisma.$executeRaw`
     UPDATE "users" SET "password" = ${hashed}, "updatedAt" = NOW() WHERE "id" = ${userId}`;
+
+  // Whoever was signed in with the old password is signed out.
+  await endAllSessions(userId);
 
   // Any other link still sitting in an inbox stops working now.
   await prisma.$executeRaw`

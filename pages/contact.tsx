@@ -5,7 +5,8 @@ import { Ico, EnvelopeSimple, Clock, Lightning, CalendarCheck } from '../compone
 import { PageHero, Swipe, Tick, Arrow } from '../components/site/PageKit';
 
 export default function Contact() {
-  const [form, setForm] = useState({ name: '', email: '', phone: '', message: '' });
+  const [form, setForm] = useState({ name: '', email: '', phone: '', message: '', website: '' });
+  const [problem, setProblem] = useState('');
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
 
   async function handleSubmit(e: FormEvent) {
@@ -17,10 +18,11 @@ export default function Contact() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
       });
-      if (!res.ok) throw new Error('Failed to send');
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || '');
       setStatus('sent');
-      setForm({ name: '', email: '', phone: '', message: '' });
-    } catch {
+      setForm({ name: '', email: '', phone: '', message: '', website: '' });
+    } catch (err) {
+      setProblem((err as Error).message || 'Your message didn’t go through. Try again, or email us at info@admitsonly.com.');
       setStatus('error');
     }
   }
@@ -110,8 +112,13 @@ export default function Contact() {
                   placeholder="Tell us about your student's grade level, goals, and any specific areas where you'd like support."
                 />
               </div>
+              {/* Hidden from people; robots that fill every box give themselves away. */}
+              <div className="hidden" aria-hidden="true">
+                <label htmlFor="contact-website">Leave this empty</label>
+                <input id="contact-website" type="text" tabIndex={-1} autoComplete="off" value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} />
+              </div>
               {status === 'error' && (
-                <p className="text-sm text-red-pencil font-medium" role="alert">Something went wrong. Please try again.</p>
+                <p className="text-sm text-red-pencil font-medium" role="alert">{problem}</p>
               )}
               <button type="submit" disabled={status === 'sending'} className="btn-primary text-base !px-6 !py-3 w-full sm:w-auto inline-flex items-center justify-center gap-2 disabled:opacity-60">
                 {status === 'sending' ? 'Sending...' : <>Send message <Arrow /></>}

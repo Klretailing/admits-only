@@ -266,7 +266,7 @@ export default function EducatorOverview() {
             </div>
             <SectionLabel count={deadlineCount} tone="red">Next 3 weeks</SectionLabel>
             {deadlineCount === 0 ? (
-              <EmptyState label="No deadlines coming up ✓" />
+              <EmptyState label="No deadlines coming up" />
             ) : (
               <div className="space-y-2 flex-1">
                 {queue!.upcomingDeadlines.items.map((d, i) => {

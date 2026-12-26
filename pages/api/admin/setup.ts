@@ -21,7 +21,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     { id: 'ai', label: 'Adam and essay help (Anthropic)', state: has('ANTHROPIC_API_KEY') ? 'on' : 'off',
       text: has('ANTHROPIC_API_KEY') ? 'Adam, lesson pages and the news research can run.' : 'Adam, lesson pages and the news research are off. Add ANTHROPIC_API_KEY in Vercel.' },
     { id: 'cron', label: 'Scheduled jobs', state: has('CRON_SECRET') ? 'on' : 'off',
-      text: has('CRON_SECRET') ? 'Daily reminders, Sunday emails and the Sunday news run on schedule.' : 'Reminder emails and the Sunday news don’t run. Add CRON_SECRET (a long random value) in Vercel.' },
+      text: has('CRON_SECRET') ? 'Daily reminders, Sunday emails and the Sunday news run on schedule, and nobody else can start them.' : 'The Sunday news doesn’t run, and reminder emails run without a lock. Add CRON_SECRET (a long random value) in Vercel.' },
     { id: 'newsletter', label: 'Newsletter (Beehiiv)', state: has('BEEHIIV_API_KEY') && has('BEEHIIV_PUB_ID') ? 'on' : 'off',
       text: has('BEEHIIV_API_KEY') && has('BEEHIIV_PUB_ID') ? 'Newsletter sign-ups reach Beehiiv.' : 'Newsletter sign-ups can’t reach Beehiiv. Add BEEHIIV_API_KEY and BEEHIIV_PUB_ID in Vercel.' },
     { id: 'turn', label: 'Video on strict networks', state: has('TURN_URLS') ? 'on' : 'off',

@@ -1,5 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { ensureSchema } from '../../../lib/db';
+import { clientIp, underLimit } from '../../../lib/rateLimit';
 import { issueResetToken, RESET_MINUTES } from '../../../lib/passwordReset';
 import { sendPasswordResetEmail } from '../../../lib/email';
 
@@ -22,6 +23,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
   try {
     await ensureSchema();
+    if (!(await underLimit(`reset:${clientIp(req.headers)}`, 15))) return res.status(200).json(GENERIC);
     const result = await issueResetToken(email);
     if (result.status === 'issued') {
       const sent = await sendPasswordResetEmail({

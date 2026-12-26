@@ -28,13 +28,12 @@
     "@fontsource-variable/literata": "^5.3.0",
     "@fontsource-variable/shantell-sans": "^5.3.0",
     "@phosphor-icons/react": "^2.1.10",
-    "@prisma/adapter-pg": "^7.4.1",
-    "@prisma/client": "^7.4.1",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
     "bcryptjs": "^3.0.3",
-    "next": "^14.2.0",
-    "next-auth": "^4.24.13",
+    "next": "15.5.31",
+    "next-auth": "^4.24.15",
     "pg": "^8.18.0",
-    "prisma": "^7.4.1",
     "react": "^18.3.0",
     "react-dom": "^18.3.0"
   },
@@ -47,8 +46,14 @@
     "autoprefixer": "^10.4.0",
     "dotenv": "^17.3.1",
     "postcss": "^8.4.0",
+    "prisma": "^7.10.1",
     "tailwindcss": "^3.4.0",
     "tsx": "^4.21.0",
     "typescript": "^5.0.0"
+  },
+  "overrides": {
+    "next": {
+      "postcss": "$postcss"
+    }
   }
 }

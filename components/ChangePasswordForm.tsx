@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from 'react';
+import { signIn, useSession } from 'next-auth/react';
 
 /* Current + new password, posted to /api/auth/change-password. */
 export default function ChangePasswordForm({ minLength = 8 }: { minLength?: number }) {
+  const { data: session } = useSession();
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -22,8 +24,11 @@ export default function ChangePasswordForm({ minLength = 8 }: { minLength?: numb
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'Could not change your password.');
+      // The server just ended every sign-in, this one too. Start a fresh one.
+      const again = session?.user?.email ? await signIn('credentials', { redirect: false, email: session.user.email, password: next }) : null;
+      if (!again?.ok) { window.location.href = '/auth/login'; return; }
       setCurrent(''); setNext(''); setConfirm('');
-      setState({ kind: 'done', message: 'Password changed.' });
+      setState({ kind: 'done', message: 'Password changed. Any other device was signed out.' });
     } catch (err) {
       setState({ kind: 'error', message: (err as Error).message });
     }

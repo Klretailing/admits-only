@@ -42,8 +42,9 @@ export default function JoinInvite() {
     setState('loading');
     fetch(`/api/join/${encodeURIComponent(token)}`)
       .then(async (r) => {
+        const data = await r.json().catch(() => null);
         if (!live) return;
-        if (r.ok) { setInfo(await r.json()); setState('ready'); }
+        if (r.ok && data) { setInfo(data); setState('ready'); }
         else setState(r.status === 404 || r.status === 410 || r.status === 400 ? 'gone' : 'failed');
       })
       .catch(() => { if (live) setState('failed'); });

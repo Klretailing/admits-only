@@ -1,3 +1,4 @@
+import { newId } from '../../../lib/ids';
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '../../../lib/auth';
@@ -33,7 +34,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   if (req.method === 'POST') {
     try {
       const { title, content, color, student, subject, grade, lessonDate, template, data } = req.body || {};
-      const id = 'sn_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      const id = newId('sn');
       const noteTitle = typeof title === 'string' && title.trim() ? title.trim() : 'Untitled';
       const noteContent = typeof content === 'string' ? content : '';
       const noteColor = typeof color === 'string' && color.trim() ? color.trim() : 'default';

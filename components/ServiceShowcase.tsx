@@ -42,7 +42,7 @@ function MentoringRoadmap() {
             <div className="w-3 h-3 rounded-full bg-amber-400" />
             <div className="w-3 h-3 rounded-full bg-green-400" />
           </div>
-          <span className="text-xs text-slate-400 font-medium">Student Roadmap — Academic Year 2025–26</span>
+          <span className="text-xs text-slate-400 font-medium">Student roadmap, 2026–27</span>
           <span className="badge-accent !text-[10px] !py-0.5">Active</span>
         </div>
 
@@ -179,7 +179,7 @@ function ApplicationTracker() {
             <div className="w-3 h-3 rounded-full bg-amber-400" />
             <div className="w-3 h-3 rounded-full bg-green-400" />
           </div>
-          <span className="text-xs text-slate-400 font-medium">Application Tracker — Class of 2026</span>
+          <span className="text-xs text-slate-400 font-medium">Application tracker, Class of 2027</span>
           <span className="badge-accent !text-[10px] !py-0.5">5 Schools</span>
         </div>
 

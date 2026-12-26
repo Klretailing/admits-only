@@ -47,6 +47,8 @@ export async function ensureSchema() {
     await prisma.$executeRawUnsafe(`DO $$ BEGIN ALTER TABLE "users" ADD COLUMN "lastLoginAt" TIMESTAMP(3); EXCEPTION WHEN duplicate_column THEN NULL; END $$;`);
     // Birth month and year ("YYYY-MM") for age-based protections; see lib/age.ts.
     await prisma.$executeRawUnsafe(`DO $$ BEGIN ALTER TABLE "users" ADD COLUMN "birthMonth" TEXT; EXCEPTION WHEN duplicate_column THEN NULL; END $$;`);
+    // Raised when the password changes, which ends every older sign-in; see lib/sessionGuard.ts.
+    await prisma.$executeRawUnsafe(`ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "sessionVersion" INTEGER NOT NULL DEFAULT 0;`);
     // The first site or link that brought them here, as a short label; see lib/signupSource.ts.
     await prisma.$executeRawUnsafe(`DO $$ BEGIN ALTER TABLE "users" ADD COLUMN "source" TEXT; EXCEPTION WHEN duplicate_column THEN NULL; END $$;`);
 

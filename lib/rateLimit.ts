@@ -66,3 +66,18 @@ export function clientIp(headers: Record<string, any> | undefined): string {
   const first = (Array.isArray(fwd) ? fwd[0] : String(fwd || '')).split(',')[0].trim();
   return first || String(headers?.['x-real-ip'] || 'unknown');
 }
+
+/** Counts one use of `key` and says whether it is still within `limit` per 15
+    minutes. For open forms (sign-up, contact, password reset), where every
+    attempt counts, not only the failed ones. If the counter itself fails, the
+    person is let through: a database hiccup shouldn't close the site. */
+export async function underLimit(key: string, limit: number): Promise<boolean> {
+  try {
+    if (await isLocked(key)) return false;
+    await recordFailure(key, limit + 1);
+    return !(await isLocked(key));
+  } catch (e) {
+    console.error('Rate limit check failed:', (e as Error).message);
+    return true;
+  }
+}

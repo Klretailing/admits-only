@@ -488,7 +488,7 @@ export default function EssaySamples() {
                         <p className="text-xs text-slate-400 text-center">Loading checkout…</p>
                       ) : !config.configured ? (
                         <div className="rounded-xl border border-slate-100 bg-white px-4 py-3 text-center max-w-xs mx-auto">
-                          <p className="text-xs text-slate-500">Checkout is coming soon — access will be available shortly.</p>
+                          <p className="text-xs text-slate-500">Checkout isn&rsquo;t open yet. The free essays are open to read now.</p>
                         </div>
                       ) : paypalLoadError ? (
                         <p className="text-xs text-rose-500 text-center">Checkout couldn&rsquo;t load. Please refresh and try again.</p>

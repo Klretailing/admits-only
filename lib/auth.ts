@@ -5,6 +5,7 @@ import { createHash, timingSafeEqual } from 'crypto';
 import { prisma, ensureSchema } from './db';
 import { seedDemoStudent } from './seedDemoStudent';
 import { isMinor } from './age';
+import { currentVersion } from './sessionGuard';
 import { isLocked, recordFailure, clearFailures, clientIp, LIMITS } from './rateLimit';
 
 // Compared against when an email has no account, so a wrong email takes as
@@ -277,10 +278,11 @@ export const authOptions: NextAuthOptions = {
           // Track last login time
           await prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } }).catch(() => {});
 
-          const bm = (await prisma.$queryRaw`SELECT "birthMonth" FROM "users" WHERE "id" = ${user.id}`.catch(() => [])) as any[];
+          const bm = (await prisma.$queryRaw`SELECT "birthMonth", "sessionVersion" FROM "users" WHERE "id" = ${user.id}`.catch(() => [])) as any[];
           return {
             id: user.id, name: user.name, email: user.email, role: user.role,
             minor: isMinor(user.role, bm[0]?.birthMonth ?? null),
+            version: Number(bm[0]?.sessionVersion ?? 0),
           } as any;
         } catch (e) {
           console.error('Auth error:', (e as Error).message);
@@ -289,12 +291,27 @@ export const authOptions: NextAuthOptions = {
       },
     }),
   ],
+  logger: {
+    // An ended sign-in is normal here, not a fault worth a stack trace.
+    error(code, meta) { if (code !== 'JWT_SESSION_ERROR') console.error('[auth]', code, (meta as any)?.message ?? ''); },
+    warn() {}, debug() {},
+  },
   callbacks: {
     async jwt({ token, user }) {
       if (user) {
         token.role = (user as any).role;
         token.id = user.id;
         token.minor = !!(user as any).minor;
+        token.version = (user as any).version ?? 0;
+        return token;
+      }
+      // A changed password or a deleted account ends older sign-ins
+      // (lib/sessionGuard.ts). Throwing here clears the cookie, so every
+      // page and API route sees a signed-out visitor. If the database can't
+      // answer, the sign-in is left alone.
+      if (token.id) {
+        const now = await currentVersion(String(token.id));
+        if (now === null || (typeof now === 'number' && now !== Number(token.version ?? 0))) throw new Error('Sign-in ended');
       }
       return token;
     },

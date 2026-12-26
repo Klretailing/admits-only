@@ -2,6 +2,7 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '../../../lib/auth';
 import { prisma, ensureSchema } from '../../../lib/db';
+import { daysUntilDay } from '../../../lib/dateOnly';
 
 // ─── Action queue shapes ───
 interface AwaitingReview {
@@ -107,17 +108,15 @@ async function getUpcomingDeadlines(
             // A submitted or decided application has no deadline left to
             // help with; listing it buried the ones that do.
             if (['submitted', 'accepted', 'rejected', 'waitlisted', 'deferred'].includes(app.status)) continue;
-            const deadline = new Date(app.deadline);
-            if (isNaN(deadline.getTime())) continue;
-            const diff = deadline.getTime() - now.getTime();
-            if (diff <= 0 || diff > windowMs) continue;
+            const left = daysUntilDay(app.deadline);
+            if (left === null || left < 0 || left * DAY_MS > windowMs) continue;
             results.push({
               studentId: s.studentId,
               studentName: s.studentName,
               school: app.name || app.school || 'School',
               type: app.type || 'Application',
-              deadline: deadline.toISOString(),
-              daysLeft: Math.ceil(diff / DAY_MS),
+              deadline: String(app.deadline),
+              daysLeft: left,
             });
           }
         } catch {
