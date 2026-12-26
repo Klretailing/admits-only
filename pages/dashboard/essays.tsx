@@ -1640,7 +1640,7 @@ function MotifStoryboard({ analysis, expandedCard, setExpandedCard }: {
                       }`}
                       style={{
                         borderColor: isExpanded ? pal.border : isConnected && expandedCard ? pal.accent + '80' : pal.border + '30',
-                        ringColor: isExpanded ? pal.border + '40' : pal.accent + '30',
+                        ['--tw-ring-color' as string]: isExpanded ? pal.border + '40' : pal.accent + '30',
                       }}
                     >
                       <p className="text-sm font-medium text-slate-800 leading-relaxed">{b.text}</p>

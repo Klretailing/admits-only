@@ -1,5 +1,3 @@
-const path = require('path');
-
 /* ──────────────────────────────────────────────────────────────────────
    Security headers, sent with every response.
 
@@ -56,14 +54,8 @@ const securityHeaders = [
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  typescript: {
-    ignoreBuildErrors: true,
-  },
   eslint: {
     ignoreDuringBuilds: true,
-  },
-  turbopack: {
-    root: path.resolve(__dirname),
   },
   poweredByHeader: false,
   async headers() {

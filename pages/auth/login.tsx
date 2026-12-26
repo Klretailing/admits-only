@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { signIn, useSession } from 'next-auth/react';
-import { safeNext } from '../../lib/authHint';
+import { nextFor, safeNext } from '../../lib/authHint';
 import { useRouter } from 'next/router';
 import Head from 'next/head';
 import Link from 'next/link';
@@ -25,7 +25,7 @@ export default function Login() {
   useEffect(() => {
     if (status !== 'authenticated') return;
     const role = (session?.user as any)?.role;
-    const next = role === 'student' ? safeNext(router.query.next) : null;
+    const next = nextFor(role, router.query.next);
     router.replace(next || homeFor(role));
   }, [status, session, router]);
 
@@ -51,7 +51,7 @@ export default function Login() {
       const { getSession } = await import('next-auth/react');
       const sess = await getSession();
       const role = (sess?.user as any)?.role;
-      const next = role === 'student' ? safeNext(router.query.next) : null;
+      const next = nextFor(role, router.query.next);
       router.push(next || homeFor(role));
     }
   };

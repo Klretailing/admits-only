@@ -23,6 +23,8 @@
                  community channels; no emails sent to other students
      access      the authorization holes fixed in the November audit stay
                  fixed; the health check doesn't leak; DOB can't be rewritten
+     family      parents and tutors get only what the student was told they
+                 share; no reaching another family; codes can't be guessed
      payments    checkout endpoints require sign-in and validate input;
                  the PayPal secret never reaches the browser
      ai          Adam's instructions disclose it's an AI and carry the
@@ -379,6 +381,80 @@ async function round(n) {
     const again = await teen.req('POST', `/api/rooms/${roomId}/join`, { peerId: 'teenpeer02', notesConsent: true }, { headers: { 'x-room-key': key } });
     expect(again.status === 410, `joining an ended room: expected 410, got ${again.status}`);
   });
+
+  /* family: what a connected adult is sent, and what they can touch */
+  {
+    const kid = new Client(), mom = new Client(), stranger = new Client(), tutor = new Client();
+    const people = [[kid, 'student', 16], [mom, 'parent', 45], [stranger, 'parent', 44], [tutor, 'educator', 30]];
+    for (const [c, role, age] of people) { const u = await signUp(c, { role, age, name: `Fam ${role}` }); created.push(u.email); await c.signIn(u.email, GOOD_PW); }
+    const kidId = (await kid.req('GET', '/api/auth/session')).json?.user?.id;
+    await kid.req('PUT', '/api/applications', { applications: [{ id: 'x1', name: 'Rice University', type: 'RD', deadline: '2099-01-04', status: 'in_progress', priority: 'PRIVATE-RANK', notes: 'PRIVATE-NOTE', tasks: [{ id: 't', label: 'Essay', done: false }] }] });
+    await kid.req('POST', '/api/essays', { title: 'Family test essay', prompt: 'p', content: 'PRIVATE-ESSAY '.repeat(12) });
+    const code = (await kid.req('GET', '/api/connection-code')).json?.code;
+
+    await check('family', 'nothing is shared before the student connects someone', async () => {
+      const r = await mom.req('GET', '/api/parent/overview');
+      expect(r.status === 200 && r.json?.students?.length === 0, `got ${r.status} with ${r.json?.students?.length} student(s)`);
+    });
+    await check('family', 'a parent never receives notes, rankings or essay text', async () => {
+      const c = await mom.req('POST', '/api/connection-code', { code, role: 'tutor' });
+      expect(c.status === 200, `connecting returned ${c.status}`);
+      const r = await mom.req('GET', '/api/parent/overview');
+      expect(r.json?.students?.[0]?.applications?.length === 1, 'the shared list did not arrive');
+      expect(r.json.students[0].role === 'parent', 'the request chose its own role');
+      for (const word of ['PRIVATE-NOTE', 'PRIVATE-RANK', 'PRIVATE-ESSAY', 'overallScore', 'gpa']) expect(!r.text.includes(word), `sent ${word}`);
+    });
+    await check('family', "a tutor never receives a student's private notes", async () => {
+      const c = await tutor.req('POST', '/api/connection-code', { code });
+      expect(c.status === 200, `connecting returned ${c.status}`);
+      const a = await tutor.req('GET', `/api/educator/student-progress?studentId=${kidId}`);
+      expect(a.status === 200 && a.text.includes('Rice University'), `progress returned ${a.status}`);
+      const b = await tutor.req('GET', '/api/educator/student-progress');
+      for (const r of [a, b]) expect(!/PRIVATE-(NOTE|RANK)/.test(r.text), 'private notes were sent');
+    });
+    await check('family', "a parent cannot reach another family's to-dos or money", async () => {
+      const made = await mom.req('POST', '/api/parent/action-items', { label: 'File the FAFSA' });
+      const id = made.json?.item?.id;
+      expect(id, `could not add a to-do (${made.status})`);
+      const put = await stranger.req('PUT', '/api/parent/action-items', { id, done: true });
+      const del = await stranger.req('DELETE', '/api/parent/action-items', { id });
+      const list = await mom.req('GET', '/api/parent/action-items');
+      expect(put.status === 404, `edit: expected 404, got ${put.status}`);
+      expect(list.json?.items?.some((i) => i.id === id && !i.done), `delete by a stranger went through (${del.status})`);
+      await mom.req('PUT', '/api/parent/financial', { studentId: kidId, annualBudget: 12345, savings: 0, homeState: 'TX', costs: {} });
+      const peek = await stranger.req('GET', `/api/parent/financial?studentId=${kidId}`);
+      expect(!peek.text.includes('12345'), "a stranger read the family's budget");
+    });
+    await check('family', 'a student account cannot use a code to watch another student', async () => {
+      const other = new Client(); const u = await signUp(other); created.push(u.email); await other.signIn(u.email, GOOD_PW);
+      const r = await other.req('POST', '/api/connection-code', { code });
+      expect(r.status === 403, `expected 403, got ${r.status}`);
+    });
+    await check('family', 'connecting by invite link takes a signed-in student', async () => {
+      const invite = (await stranger.req('GET', '/api/connection-code')).json?.code;
+      const out = await new Client().req('POST', `/api/family/${invite}`);
+      const adult = await mom.req('POST', `/api/family/${invite}`);
+      expect(out.status === 401, `signed out: expected 401, got ${out.status}`);
+      expect(adult.status === 403, `parent: expected 403, got ${adult.status}`);
+      const info = await new Client().req('GET', `/api/family/${invite}`);
+      expect(info.status === 200 && Object.keys(info.json).sort().join(',') === 'connected,parentName', `the link exposed ${Object.keys(info.json || {})}`);
+    });
+    await check('family', 'guessing connection codes is cut off', async () => {
+      let last = 0;
+      for (let i = 0; i < 12 && last !== 429; i++) last = (await stranger.req('POST', '/api/connection-code', { code: `ZZZZ-Z${String(i).padStart(3, '2')}` })).status;
+      expect(last === 429, `still answering ${last} after 12 wrong codes`);
+    });
+    await check('family', 'disconnecting ends access at once', async () => {
+      const mine = (await kid.req('GET', '/api/connection-code')).json;
+      const conn = (await mom.req('GET', '/api/parent/overview')).json.students[0].connectionId;
+      const bad = await stranger.req('DELETE', '/api/connection-code', { connectionId: conn });
+      expect((await mom.req('GET', '/api/parent/overview')).json.students.length === 1, `a stranger ended the connection (${bad.status})`);
+      await kid.req('DELETE', '/api/connection-code', { connectionId: conn });
+      expect((await mom.req('GET', '/api/parent/overview')).json.students.length === 0, 'still sharing after the student disconnected');
+      expect(mine, 'no connection list');
+    });
+    await q(`DELETE FROM "auth_throttle" WHERE "key" LIKE 'code:%' OR "key" LIKE 'codeip:%'`).catch(() => {});
+  }
 
   await check('access', 'public health check reveals nothing but status', async () => {
     const r = await new Client().req('GET', '/api/health');

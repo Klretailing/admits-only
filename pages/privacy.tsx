@@ -5,7 +5,7 @@ import Link from 'next/link';
    (see lib/email.ts, lib/ai.ts, lib/paypal.ts, app/api/subscribe, lib/analytics.ts).
    If a feature changes what is collected or who receives it, update this page. */
 
-const UPDATED = 'December 11, 2026';
+const UPDATED = 'December 26, 2026';
 
 export default function Privacy() {
   return (
@@ -29,6 +29,7 @@ export default function Privacy() {
             <ul className="mt-3 list-disc pl-5 space-y-2">
               <li><strong>Your account:</strong> name, email address, the month and year you were born, a scrambled (hashed) copy of your password, and whether you are a student, parent or tutor. We ask for your full date of birth to check your age when you sign up, but keep only the month and year.</li>
               <li><strong>What you put in your notebook:</strong> grades and test scores, activities, essays and drafts, college lists, deadlines and notes, résumé details you choose to add (such as a phone number), Study Pod messages and files. Documents you import activities from are read on your device and not uploaded; only the activities you add are saved.</li>
+              <li><strong>For parents:</strong> to-dos you add, and, if you use the Costs page, your college budget, savings, home state, scholarships and the prices or award-letter amounts you type in. Only you can see these. Your student and their tutor cannot.</li>
               <li><strong>For tutors:</strong> students on your roster, sessions, lesson notes, reviews and earnings you record.</li>
                 <li><strong>Session rooms and lesson pages:</strong> video and audio in a session room go directly between the people in it and are never recorded or stored by us. If everyone in the session agrees to a lesson page, each person&apos;s browser turns their own speech into text using the browser&apos;s built-in speech service (Google&apos;s in Chrome, Apple&apos;s in Safari). We use that text to write the lesson page with Anthropic&apos;s AI, then delete it when the session ends; we keep only the finished page, which the tutor reviews before sharing it with the student. Anyone in the session can pause the lesson page, and each person can take back their agreement, at any time.</li>
               <li><strong>How the site is used:</strong> pages visited, buttons used and time spent, so we can tell what works. When you are signed in, this is linked to your account.</li>
@@ -39,10 +40,13 @@ export default function Privacy() {
           <section>
             <h2 className="text-2xl font-bold text-primary">Who can see your work</h2>
             <p className="mt-3">
-              Only you, unless you connect a parent or tutor. A connected parent or tutor can see the progress you share
-              with them, and you can remove a connection at any time from your profile. Study Pod messages are visible
-              to the pod&apos;s members; community channels are visible to every student.
+              Only you, unless you connect a parent or tutor. You can remove a connection at any time in Settings. Study
+              Pod messages are visible to the pod&apos;s members; community channels are visible to every student.
             </p>
+            <ul className="mt-3 list-disc pl-5 space-y-2">
+              <li><strong>A connected parent</strong> sees your college list, deadlines and checklists, where each application stands, and your essay titles with whether each is finished. They do not see what an essay says, its scores, tutor feedback, or your private notes about a school.</li>
+              <li><strong>A connected tutor</strong> can also read your essays and their scores, and sees your GPA and test scores. They do not see your private notes about a school.</li>
+            </ul>
           </section>
 
           <section>
@@ -60,7 +64,7 @@ export default function Privacy() {
           <section>
             <h2 className="text-2xl font-bold text-primary">Emails</h2>
             <p className="mt-3">
-              We send a few useful emails, such as a reminder before a deadline. Every one has a link to change what you
+              We send a few useful emails, such as a reminder before a deadline, or a Sunday summary for connected parents. Every one has a link to change what you
               get, and you can turn them off in Settings. Account emails, like password resets, always send.
             </p>
           </section>

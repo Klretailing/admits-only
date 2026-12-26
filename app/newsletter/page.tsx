@@ -23,7 +23,7 @@ function NewsletterForm() {
   const [email, setEmail] = useState("");
 
   useEffect(() => {
-    const prefill = searchParams.get("email");
+    const prefill = searchParams?.get("email");
     if (prefill) setEmail(prefill);
   }, [searchParams]);
   const [phone, setPhone] = useState("");

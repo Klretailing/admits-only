@@ -2,6 +2,7 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '../../../../lib/auth';
 import { prisma, ensureSchema } from '../../../../lib/db';
+import { cleanApps } from '../../../../lib/familyServer';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
@@ -169,9 +170,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       const rows: any[] = await prisma.$queryRaw`
         SELECT "data" FROM "saved_applications" WHERE "userId" = ${uid}
       `;
-      if (rows.length === 0) return [];
-      const data = parseJson(rows[0].data, []);
-      return Array.isArray(data) ? data : [];
+      // Named fields only: the student's private notes on a school stay theirs.
+      return cleanApps(rows[0]?.data).map((a) => ({ name: a.name, type: a.type, status: a.status, deadline: a.deadline || null }));
     } catch {
       return [];
     }

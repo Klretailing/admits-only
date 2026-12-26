@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import { signIn } from 'next-auth/react';
-import { safeNext } from '../../lib/authHint';
+import { nextFor, safeNext } from '../../lib/authHint';
 import Head from 'next/head';
 import Link from 'next/link';
 import LogoMark from '../../components/LogoMark';
@@ -81,7 +81,7 @@ export default function Register() {
       const signed = await signIn('credentials', { email: form.email, password: form.password, redirect: false });
       if (signed && !signed.error) {
         const role = data.user?.role || form.role;
-        const next = role === 'student' ? safeNext(router.query.next) : null;
+        const next = nextFor(role, router.query.next);
         router.push(next || (role === 'parent' ? '/parent' : role === 'educator' ? '/educator' : '/dashboard'));
         return;
       }

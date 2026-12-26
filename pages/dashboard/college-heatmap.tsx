@@ -60,7 +60,7 @@ function computeMatch(
 
   const selectivityPenalty = college.acceptanceRate < 10 ? -0.2 : college.acceptanceRate < 20 ? -0.1 : 0;
   const adjusted = composite + selectivityPenalty;
-  const tier = adjusted >= 0.25 ? 'safety' : adjusted >= -0.25 ? 'match' : 'reach';
+  const tier: HeatmapTile['tier'] = adjusted >= 0.25 ? 'safety' : adjusted >= -0.25 ? 'match' : 'reach';
   const admitFit = Math.round(Math.max(0, Math.min(100, 50 + composite * 40 + (100 - college.acceptanceRate) * 0.1)));
 
   // Program strength shifts the blended score, but never dominates it: a

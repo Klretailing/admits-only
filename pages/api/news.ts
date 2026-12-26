@@ -24,8 +24,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
   const items = await editionItems(edition.id, { includeHidden: false });
   await ensureSchema();
-  const rows = (await prisma.$queryRaw`SELECT "data" FROM "saved_applications" WHERE "userId" = ${userId}`) as { data: unknown }[];
-  const apps = Array.isArray(rows[0]?.data) ? (rows[0].data as { name?: unknown }[]) : [];
+  // A student's own list, plus (for parents and tutors) the lists shared with them.
+  const rows = (await prisma.$queryRaw`
+    SELECT "data" FROM "saved_applications"
+     WHERE "userId" = ${userId} OR "userId" IN (SELECT "studentId" FROM "account_connections" WHERE "connectedUserId" = ${userId})`) as { data: unknown }[];
+  const apps = rows.flatMap((r) => (Array.isArray(r.data) ? (r.data as { name?: unknown }[]) : []));
   const mine = apps.map((a) => (typeof a?.name === 'string' ? a.name : '')).filter(Boolean);
 
   const order = (c: string) => CATEGORY_IDS.indexOf(c as (typeof CATEGORY_IDS)[number]);

@@ -1,4 +1,4 @@
-import { createHmac } from 'crypto';
+import { createHmac, timingSafeEqual } from 'crypto';
 import { prisma } from './db';
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -28,33 +28,38 @@ const FROM = 'AdmitsOnly <hello@admitsonly.com>';
 const RESEND_URL = process.env.RESEND_BASE_URL || 'https://api.resend.com/emails';
 const APP_URL = process.env.NEXTAUTH_URL || 'https://admitsonly.com';
 
-export type EmailKind = 'essay_feedback' | 'deadline_reminder' | 'weekly_digest' | 'idle_nudge';
+export type EmailKind = 'essay_feedback' | 'deadline_reminder' | 'weekly_digest' | 'idle_nudge' | 'parent_weekly';
 
 export interface EmailPrefs {
   essayFeedback: boolean;
   deadlineReminders: boolean;
   weeklyDigest: boolean;
   idleNudges: boolean;
+  /** The Sunday summary a connected parent gets. */
+  parentWeekly: boolean;
 }
 
-const DEFAULT_PREFS: EmailPrefs = { essayFeedback: true, deadlineReminders: true, weeklyDigest: true, idleNudges: true };
+const DEFAULT_PREFS: EmailPrefs = { essayFeedback: true, deadlineReminders: true, weeklyDigest: true, idleNudges: true, parentWeekly: true };
 
 const PREF_COLUMN: Record<EmailKind, keyof EmailPrefs> = {
   essay_feedback: 'essayFeedback',
   deadline_reminder: 'deadlineReminders',
   weekly_digest: 'weeklyDigest',
   idle_nudge: 'idleNudges',
+  parent_weekly: 'parentWeekly',
 };
 
 export function unsubToken(userId: string): string {
-  const secret = process.env.NEXTAUTH_SECRET || 'dev-secret-change-in-production';
+  const secret = process.env.NEXTAUTH_SECRET;
+  // A made-up fallback would let anyone who has read this file forge links.
+  if (!secret) throw new Error('NEXTAUTH_SECRET is not set');
   return createHmac('sha256', secret).update(`unsub:${userId}`).digest('hex').slice(0, 32);
 }
 
 export function verifyUnsubToken(userId: string, token: string): boolean {
   const expected = unsubToken(userId);
-  // Constant-length compare; both are fixed-width hex so a simple === is fine.
-  return token.length === expected.length && token === expected;
+  const a = Buffer.from(token), b = Buffer.from(expected);
+  return a.length === b.length && timingSafeEqual(a, b);
 }
 
 export async function ensureEmailSchema(): Promise<void> {
@@ -68,6 +73,8 @@ export async function ensureEmailSchema(): Promise<void> {
     )`);
   await prisma.$executeRawUnsafe(
     `ALTER TABLE "email_preferences" ADD COLUMN IF NOT EXISTS "idleNudges" BOOLEAN NOT NULL DEFAULT true`);
+  await prisma.$executeRawUnsafe(
+    `ALTER TABLE "email_preferences" ADD COLUMN IF NOT EXISTS "parentWeekly" BOOLEAN NOT NULL DEFAULT true`);
   await prisma.$executeRawUnsafe(`
     CREATE TABLE IF NOT EXISTS "email_log" (
       "id"        TEXT PRIMARY KEY,
@@ -83,7 +90,7 @@ export async function ensureEmailSchema(): Promise<void> {
 export async function getPrefs(userId: string): Promise<EmailPrefs> {
   try {
     const rows: any[] = await prisma.$queryRaw`
-      SELECT "essayFeedback", "deadlineReminders", "weeklyDigest", "idleNudges"
+      SELECT "essayFeedback", "deadlineReminders", "weeklyDigest", "idleNudges", "parentWeekly"
         FROM "email_preferences" WHERE "userId" = ${userId}`;
     if (!rows[0]) return DEFAULT_PREFS;
     return {
@@ -91,6 +98,7 @@ export async function getPrefs(userId: string): Promise<EmailPrefs> {
       deadlineReminders: rows[0].deadlineReminders !== false,
       weeklyDigest: rows[0].weeklyDigest !== false,
       idleNudges: rows[0].idleNudges !== false,
+      parentWeekly: rows[0].parentWeekly !== false,
     };
   } catch {
     return DEFAULT_PREFS;
@@ -102,13 +110,14 @@ export async function setPrefs(userId: string, prefs: Partial<EmailPrefs>): Prom
   const cur = await getPrefs(userId);
   const next = { ...cur, ...prefs };
   await prisma.$executeRaw`
-    INSERT INTO "email_preferences" ("userId","essayFeedback","deadlineReminders","weeklyDigest","idleNudges","updatedAt")
-    VALUES (${userId}, ${next.essayFeedback}, ${next.deadlineReminders}, ${next.weeklyDigest}, ${next.idleNudges}, CURRENT_TIMESTAMP)
+    INSERT INTO "email_preferences" ("userId","essayFeedback","deadlineReminders","weeklyDigest","idleNudges","parentWeekly","updatedAt")
+    VALUES (${userId}, ${next.essayFeedback}, ${next.deadlineReminders}, ${next.weeklyDigest}, ${next.idleNudges}, ${next.parentWeekly}, CURRENT_TIMESTAMP)
     ON CONFLICT ("userId") DO UPDATE
       SET "essayFeedback" = EXCLUDED."essayFeedback",
           "deadlineReminders" = EXCLUDED."deadlineReminders",
           "weeklyDigest" = EXCLUDED."weeklyDigest",
           "idleNudges" = EXCLUDED."idleNudges",
+          "parentWeekly" = EXCLUDED."parentWeekly",
           "updatedAt" = CURRENT_TIMESTAMP`;
 }
 
@@ -130,30 +139,30 @@ function shell(opts: {
   const { preheader, heading, body, ctaLabel, ctaHref, footerNote, unsubHref } = opts;
   return `<!doctype html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="margin:0;padding:0;background:#faf8f5;">
+<body style="margin:0;padding:0;background:#f6f6f4;">
   <div style="display:none;max-height:0;overflow:hidden;opacity:0;">${preheader}</div>
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#faf8f5;padding:32px 16px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6f6f4;padding:32px 16px;">
     <tr><td align="center">
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border:1px solid #eae5dd;border-radius:14px;overflow:hidden;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border:1px solid #e6e5e2;border-radius:14px;overflow:hidden;">
         <tr><td style="padding:26px 30px 0;">
-          <p style="margin:0;font:600 15px/1.2 -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#6b6863;">AdmitsOnly</p>
+          <p style="margin:0;font:600 15px/1.2 -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#1c1b19;">AdmitsOnly</p>
         </td></tr>
         <tr><td style="padding:18px 30px 0;">
-          <h1 style="margin:0;font:700 21px/1.3 -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#1c1a17;">${heading}</h1>
+          <h1 style="margin:0;font:700 21px/1.3 -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#1c1b19;">${heading}</h1>
         </td></tr>
-        <tr><td style="padding:12px 30px 0;font:400 15px/1.65 -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#4a4640;">
+        <tr><td style="padding:12px 30px 0;font:400 15px/1.65 -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#45433f;">
           ${body}
         </td></tr>
         ${ctaLabel && ctaHref ? `
         <tr><td style="padding:22px 30px 0;">
-          <a href="${ctaHref}" style="display:inline-block;background:#6b6863;color:#ffffff;text-decoration:none;font:600 15px/1 -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;padding:13px 22px;border-radius:10px;">${ctaLabel}</a>
+          <a href="${ctaHref}" style="display:inline-block;background:#1c1b19;color:#ffffff;text-decoration:none;font:600 15px/1 -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;padding:13px 22px;border-radius:10px;">${ctaLabel}</a>
         </td></tr>` : ''}
         <tr><td style="padding:26px 30px 28px;">
-          <p style="margin:0;font:400 13px/1.6 -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#86837c;">${footerNote}</p>
+          <p style="margin:0;font:400 13px/1.6 -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#6d6a65;">${footerNote}</p>
         </td></tr>
       </table>
-      <p style="margin:16px 0 0;font:400 12px/1.6 -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#9d9b95;max-width:520px;">
-        ${unsubHref ? `<a href="${unsubHref}" style="color:#9d9b95;text-decoration:underline;">Turn off these emails</a>
+      <p style="margin:16px 0 0;font:400 12px/1.6 -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#75726d;max-width:520px;">
+        ${unsubHref ? `<a href="${unsubHref}" style="color:#75726d;text-decoration:underline;">Turn off these emails</a>
         &nbsp;·&nbsp; ` : ''}You are getting this because you have an AdmitsOnly account.
       </p>
     </td></tr>
@@ -286,7 +295,8 @@ export async function sendPasswordResetEmail(args: {
    behind or failing.
    ══════════════════════════════════════════════════════════════════════ */
 
-const firstName = (name?: string | null) => (name || '').trim().split(/\s+/)[0] || 'there';
+/** Goes straight into the HTML heading, so it is escaped here. */
+const firstName = (name?: string | null) => escapeHtml((name || '').trim().split(/\s+/)[0] || 'there');
 
 export async function sendEssayFeedbackEmail(args: {
   userId: string; to: string; name?: string | null; essayTitle: string; reviewId: string;
@@ -385,6 +395,36 @@ export async function sendIdleNudgeEmail(args: {
     ctaLabel: 'Open your tracker',
     ctaHref: `${APP_URL}/dashboard/progress`,
     footerNote: 'We send this at most twice in a quiet stretch, and never on a day you already heard from us.',
+  });
+}
+
+/** The parent's Sunday summary: one short block per student, plus their own
+    list. The caller has already checked there is something to say. */
+export async function sendParentWeeklyEmail(args: {
+  userId: string; to: string; name?: string | null; weekKey: string;
+  students: { name: string; lines: { title: string; when: string; detail: string }[] }[];
+  todos: { label: string; when: string }[];
+}): Promise<SendResult> {
+  if (args.todos.length === 0 && args.students.every((s) => s.lines.length === 0)) return 'duplicate';
+  const row = (title: string, when: string, detail = '') =>
+    `<li style="margin:0 0 8px;"><strong>${escapeHtml(title)}</strong>, ${escapeHtml(when)}${detail ? `<br><span style="color:#6d6a65;font-size:14px;">${escapeHtml(detail)}</span>` : ''}</li>`;
+  const list = (items: string) => `<ul style="margin:0 0 18px;padding-left:20px;">${items}</ul>`;
+  const due = args.students.reduce((n, s) => n + s.lines.length, 0);
+  const only = args.students.find((s) => s.lines.length);
+  const who = only ? only.name.trim().split(/\s+/)[0] : '';
+  return sendEmail({
+    userId: args.userId, to: args.to, kind: 'parent_weekly', dedupeKey: args.weekKey,
+    subject: due === 0 ? 'Your college list this week'
+      : args.students.filter((s) => s.lines.length).length > 1 ? `${due} college deadlines in the next two weeks`
+      : `${who} has ${due} deadline${due === 1 ? '' : 's'} in the next two weeks`,
+    preheader: 'What is due, and what is on your own list.',
+    heading: `The next two weeks, ${firstName(args.name)}`,
+    body: args.students.filter((s) => s.lines.length).map((s) =>
+      `<p style="margin:0 0 8px;font-weight:600;color:#1c1b19;">${escapeHtml(s.name)}</p>${list(s.lines.map((l) => row(l.title, l.when, l.detail)).join(''))}`).join('')
+      + (args.todos.length ? `<p style="margin:0 0 8px;font-weight:600;color:#1c1b19;">On your list</p>${list(args.todos.map((t) => row(t.label, t.when)).join(''))}` : ''),
+    ctaLabel: 'See everything',
+    ctaHref: `${APP_URL}/parent`,
+    footerNote: 'Sent on Sundays, only when something is due. Your student can see that you get it.',
   });
 }
 

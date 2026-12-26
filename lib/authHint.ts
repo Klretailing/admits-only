@@ -43,3 +43,14 @@ export function safeNext(raw: unknown): string | null {
   if (!raw.startsWith('/') || raw.startsWith('//') || raw.includes('\\')) return null;
   return raw;
 }
+
+const AREAS: [string, string][] = [['/dashboard', 'student'], ['/parent', 'parent'], ['/educator', 'educator'], ['/admin', 'admin']];
+
+/** safeNext, but only if this account can use the page. A parent sent to a
+    student page would land on a dashboard that isn't theirs. */
+export function nextFor(role: string | undefined, raw: unknown): string | null {
+  const next = safeNext(raw);
+  if (!next) return null;
+  const area = AREAS.find(([path]) => next === path || next.startsWith(`${path}/`) || next.startsWith(`${path}?`));
+  return area && area[1] !== role ? null : next;
+}

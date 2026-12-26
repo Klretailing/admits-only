@@ -131,13 +131,13 @@ export default function StudentSettings() {
           <div className="mt-4 p-3 bg-accent/5 rounded-xl border border-accent/10">
             <p className="text-xs text-slate-600">
               <span className="font-bold text-accent">How it works:</span> Share your connection code with a parent or tutor.
-              They&apos;ll enter it in their settings to get read-only access to your application progress and essays.
+              A parent sees your list, deadlines and progress, never your essays. A tutor can read the essays too, to give you feedback.
             </p>
           </div>
         </div>
 
         {/* Connected People */}
-        <div className="bg-white rounded-2xl border border-slate-100 p-5">
+        <div id="people" className="scroll-mt-24 bg-white rounded-2xl border border-slate-100 p-5">
           <div className="flex items-center gap-3 mb-4">
             <div className="w-10 h-10 rounded-xl bg-emerald-500 flex items-center justify-center">
               <Ico icon={UsersThree} size={22} className="text-white" />
@@ -253,14 +253,14 @@ export default function StudentSettings() {
                 <div className="w-2 h-2 rounded-full bg-teal-500" />
                 <p className="text-sm font-semibold text-primary">Parents can see:</p>
               </div>
-              <p className="text-xs text-slate-500 ml-4">Application progress, essay scores, college list, estimated costs, readiness status</p>
+              <p className="text-xs text-slate-500 ml-4">Your college list, deadlines and checklists, where each application stands (decisions included), and essay titles with whether each is finished. They get a short email on Sundays about what&apos;s due. They never see what an essay says, scores, tutor feedback or your private notes.</p>
             </div>
             <div className="p-4 rounded-xl bg-emerald-50/50 border border-emerald-100">
               <div className="flex items-center gap-2 mb-1">
                 <div className="w-2 h-2 rounded-full bg-emerald-500" />
                 <p className="text-sm font-semibold text-primary">Tutors can see:</p>
               </div>
-              <p className="text-xs text-slate-500 ml-4">Application progress, essay content for review, session history</p>
+              <p className="text-xs text-slate-500 ml-4">Your essays and their scores, your GPA and test scores, your college list with deadlines and where each stands (decisions included), and your sessions together. They never see your private notes about a school.</p>
             </div>
             <p className="text-xs text-slate-400 italic">Connected people have read-only access. They cannot edit your essays or profile.</p>
           </div>
