@@ -24,7 +24,6 @@ export interface Major {
   id: string;
   name: string;
   description: string;
-  icon: string;
   category: string;
   paths: CareerPath[];
 }
@@ -56,13 +55,14 @@ export interface QuizResult {
 
 /* ──────────────────────── CONFIGS ──────────────────────── */
 
-export const categoryConfig: Record<string, { bg: string; text: string; border: string }> = {
-  stem:     { bg: 'from-indigo-500 to-blue-500',   text: 'text-indigo-400', border: 'border-indigo-500/30' },
-  health:   { bg: 'from-emerald-500 to-teal-500',  text: 'text-emerald-400', border: 'border-emerald-500/30' },
-  business: { bg: 'from-amber-500 to-orange-500',   text: 'text-amber-400',  border: 'border-amber-500/30' },
-  social:   { bg: 'from-purple-500 to-fuchsia-500', text: 'text-purple-400', border: 'border-purple-500/30' },
-  creative: { bg: 'from-rose-500 to-pink-500',      text: 'text-rose-400',   border: 'border-rose-500/30' },
-  aviation: { bg: 'from-sky-500 to-cyan-500',       text: 'text-sky-400',    border: 'border-sky-500/30' },
+/** Label and icon-tile colour for each kind of major (styles/home.css tones). */
+export const categoryConfig: Record<string, { label: string; tone: 'mint' | 'sky' | 'lavender' | 'butter' | 'peach' | 'blush' }> = {
+  stem: { label: 'Science & tech', tone: 'sky' },
+  health: { label: 'Health', tone: 'mint' },
+  business: { label: 'Business', tone: 'butter' },
+  social: { label: 'People & society', tone: 'lavender' },
+  creative: { label: 'Creative', tone: 'blush' },
+  aviation: { label: 'Aviation', tone: 'peach' },
 };
 
 export const milestoneColor: Record<string, string> = {
@@ -110,7 +110,6 @@ export const MAJORS: Major[] = [
     id: 'cs',
     name: 'Computer Science',
     description: 'Design software, build AI systems, and solve complex computational problems.',
-    icon: '💻',
     category: 'stem',
     paths: [
       {
@@ -152,7 +151,6 @@ export const MAJORS: Major[] = [
     id: 'engineering',
     name: 'Mechanical Engineering',
     description: 'Apply physics and materials science to design, build, and optimize machines and systems.',
-    icon: '⚙️',
     category: 'stem',
     paths: [
       {
@@ -194,7 +192,6 @@ export const MAJORS: Major[] = [
     id: 'business',
     name: 'Business Administration',
     description: 'Lead organizations, manage teams, and drive strategic growth across industries.',
-    icon: '📊',
     category: 'business',
     paths: [
       {
@@ -237,7 +234,6 @@ export const MAJORS: Major[] = [
     id: 'biology',
     name: 'Biology / Pre-Med',
     description: 'Study living systems and prepare for careers in medicine, research, or biotechnology.',
-    icon: '🧬',
     category: 'health',
     paths: [
       {
@@ -279,7 +275,6 @@ export const MAJORS: Major[] = [
     id: 'nursing',
     name: 'Nursing',
     description: 'Provide direct patient care and advance into specialized clinical or leadership roles.',
-    icon: '🏥',
     category: 'health',
     paths: [
       {
@@ -321,7 +316,6 @@ export const MAJORS: Major[] = [
     id: 'psychology',
     name: 'Psychology',
     description: 'Understand human behavior, cognition, and emotion through research and clinical practice.',
-    icon: '🧠',
     category: 'social',
     paths: [
       {
@@ -363,7 +357,6 @@ export const MAJORS: Major[] = [
     id: 'economics',
     name: 'Economics',
     description: 'Analyze markets, policy, and human decision-making through data and theory.',
-    icon: '📈',
     category: 'business',
     paths: [
       {
@@ -405,7 +398,6 @@ export const MAJORS: Major[] = [
     id: 'polisci',
     name: 'Political Science',
     description: 'Study governance, law, and policy to shape public institutions and international affairs.',
-    icon: '⚖️',
     category: 'social',
     paths: [
       {
@@ -447,7 +439,6 @@ export const MAJORS: Major[] = [
     id: 'communications',
     name: 'Communications',
     description: 'Master storytelling, media, and persuasion to connect brands with audiences.',
-    icon: '📡',
     category: 'creative',
     paths: [
       {
@@ -489,7 +480,6 @@ export const MAJORS: Major[] = [
     id: 'art-design',
     name: 'Art & Design',
     description: 'Create visual experiences — from digital interfaces to architecture to brand identities.',
-    icon: '🎨',
     category: 'creative',
     paths: [
       {
@@ -533,7 +523,6 @@ export const MAJORS: Major[] = [
     id: 'finance',
     name: 'Finance',
     description: 'High-stakes capital markets, deals, and money management — where quantitative rigor meets big compensation.',
-    icon: '💰',
     category: 'business',
     paths: [
       {
@@ -577,7 +566,6 @@ export const MAJORS: Major[] = [
     id: 'management',
     name: 'Management & Operations',
     description: 'The people who ship products, run programs, and drive revenue — connecting teams, customers, and strategy.',
-    icon: '📈',
     category: 'business',
     paths: [
       {
@@ -621,7 +609,6 @@ export const MAJORS: Major[] = [
     id: 'aviation',
     name: 'Aviation',
     description: 'A cockpit career path from first flight lesson to the left seat of an airliner — highly regulated, seniority-driven, and in demand.',
-    icon: '✈️',
     category: 'aviation',
     paths: [
       {
@@ -654,7 +641,6 @@ export const MAJORS: Major[] = [
     id: 'law',
     name: 'Law & Legal Studies',
     description: 'From LSAT to law school to the bar — the paths into corporate practice, the courtroom, and public-interest advocacy.',
-    icon: '⚖️',
     category: 'social',
     paths: [
       {

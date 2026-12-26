@@ -67,6 +67,12 @@ const nextConfig = {
       { source: '/api/:path*', headers: [{ key: 'Cache-Control', value: 'no-store, max-age=0' }] },
     ];
   },
+  async redirects() {
+    return [
+      // College Match became part of the College Map.
+      { source: '/dashboard/college-match', destination: '/dashboard/college-heatmap', permanent: true },
+    ];
+  },
   // Browsers and crawlers still ask for /favicon.ico by default.
   async rewrites() {
     return [{ source: '/favicon.ico', destination: '/favicon.svg' }];

@@ -99,7 +99,7 @@ export default function FAQ() {
   return (
     <>
       <Head>
-        <title>FAQ | AdmitsOnly — The Notebook, Programs &amp; Enrollment</title>
+        <title>Questions and Answers | AdmitsOnly</title>
         <meta name="description" content="Answers about AdmitsOnly: the free notebook for grades 9 to 12, our mentor-led programs, enrollment, formats and pricing." />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </Head>

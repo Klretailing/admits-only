@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '../../lib/auth';
 import { prisma, ensureSchema } from '../../lib/db';
 import { computeHolisticScore } from '../../lib/scoring';
+import { newId } from '../../lib/ids';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   const session = await getServerSession(req, res, authOptions);
@@ -17,28 +18,31 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   }
 
   if (req.method === 'PUT') {
-    const { gpa, gpaScale, gpaWeighted, satMath, satRW, actScore, extracurriculars } = req.body;
+    const body = req.body || {};
+    // Whatever arrives, only sensible numbers are stored. Text in a number
+    // field used to reach the database as NaN and fail the whole save.
+    const num = (v: unknown, lo: number, hi: number) => {
+      const n = typeof v === 'number' ? v : parseFloat(String(v ?? ''));
+      return Number.isFinite(n) && n >= lo && n <= hi ? n : null;
+    };
+    const whole = (v: unknown, lo: number, hi: number) => { const n = num(v, lo, hi); return n === null ? null : Math.round(n); };
+    const gpaScale: '4.0' | '5.0' = body.gpaScale === '5.0' ? '5.0' : '4.0';
+    const gpa = num(body.gpa, 0, 5), gpaWeighted = num(body.gpaWeighted, 0, 6);
+    const satMath = whole(body.satMath, 200, 800), satRW = whole(body.satRW, 200, 800), actScore = whole(body.actScore, 1, 36);
+    const text = (v: unknown, max: number) => (typeof v === 'string' ? v.slice(0, max) : '');
+    const extracurriculars = (Array.isArray(body.extracurriculars) ? body.extracurriculars : [])
+      .filter((e: any) => e && typeof e === 'object').slice(0, 60).map((e: any) => ({
+        ...e, id: text(e.id, 80) || newId('ec'), name: text(e.name, 200), role: text(e.role, 200), description: text(e.description, 2000),
+        category: text(e.category, 60), years: num(e.years, 0, 20) ?? 0, hoursPerWeek: num(e.hoursPerWeek, 0, 168) ?? 0,
+      }));
+    if (JSON.stringify(extracurriculars).length > 200_000) return res.status(400).json({ error: 'That is more than we can save.' });
 
-    const scores = computeHolisticScore({
-      gpa: gpa ?? '0',
-      gpaScale: gpaScale || '4.0',
-      gpaWeighted: gpaWeighted ?? null,
-      satMath: satMath ?? '0',
-      satRW: satRW ?? '0',
-      actScore: actScore ?? null,
-      extracurriculars: extracurriculars || [],
-    });
+    const scores = computeHolisticScore({ gpa: gpa ?? 0, gpaScale, gpaWeighted, satMath: satMath ?? 0, satRW: satRW ?? 0, actScore, extracurriculars });
 
     const data = {
-      gpa: gpa != null ? parseFloat(gpa) : null,
-      gpaScale: gpaScale || '4.0',
-      gpaWeighted: gpaWeighted != null && gpaWeighted !== '' ? parseFloat(gpaWeighted) : null,
-      satMath: satMath != null ? parseInt(satMath) : null,
-      satRW: satRW != null ? parseInt(satRW) : null,
-      actScore: actScore != null && actScore !== '' ? parseInt(actScore) : null,
-      extracurriculars: extracurriculars || [],
+      gpa, gpaScale, gpaWeighted, satMath, satRW, actScore, extracurriculars,
       holisticScore: scores.holistic,
-      percentile: scores.percentile,
+      percentile: null,
       gpaScore: scores.gpaScore,
       satScore: scores.satScore,
       ecScore: scores.ecScore,

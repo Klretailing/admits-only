@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import { signIn } from 'next-auth/react';
 import { nextFor, safeNext } from '../../lib/authHint';
+import { firstSource } from '../../lib/signupSource';
 import Head from 'next/head';
 import Link from 'next/link';
 import LogoMark from '../../components/LogoMark';
@@ -57,7 +58,7 @@ export default function Register() {
       const res = await fetch('/api/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(inviteToken ? { ...form, inviteToken } : form),
+        body: JSON.stringify({ ...form, source: firstSource(), ...(inviteToken ? { inviteToken } : {}) }),
       });
 
       const data = await res.json();

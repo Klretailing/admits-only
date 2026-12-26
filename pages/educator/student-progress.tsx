@@ -11,7 +11,6 @@ interface StudentProfile {
   satMath: number | null;
   satRW: number | null;
   holisticScore: number | null;
-  percentile: number | null;
 }
 
 interface EssayCounts {

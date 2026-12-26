@@ -185,7 +185,7 @@ export default function EducatorOverview() {
     ? "We couldn't load your overview. Refresh the page to try again."
     : !data
       ? 'Loading your overview…'
-      : summaryParts.length > 0 ? summaryParts.join(' · ') : "You're all caught up — nothing needs attention right now.";
+      : summaryParts.length > 0 ? summaryParts.join(' · ') : "You're all caught up.";
 
   const stats = [
     { label: 'Active Students', value: data?.activeStudents || 0, icon: 'students', color: 'bg-emerald-500', href: '/educator/students' },

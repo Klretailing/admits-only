@@ -1,3 +1,4 @@
+import ChangePasswordForm from '../../components/ChangePasswordForm';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/router';
 import { useEffect, useState, useCallback } from 'react';
@@ -417,6 +418,11 @@ export default function EducatorSettings() {
             {saving ? 'Saving...' : saved ? 'Saved!' : 'Save All Changes'}
           </button>
         </div>
+
+        <section className="bg-white rounded-2xl border border-slate-100 p-6">
+          <h2 className="mb-4 text-lg font-bold text-primary">Password</h2>
+          <ChangePasswordForm />
+        </section>
       </div>
     </EducatorDashboardLayout>
   );

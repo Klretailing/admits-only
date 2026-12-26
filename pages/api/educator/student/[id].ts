@@ -133,7 +133,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     try {
       const rows: any[] = await prisma.$queryRaw`
         SELECT "gpa", "gpaScale", "gpaWeighted", "satMath", "satRW", "actScore",
-               "holisticScore", "percentile"
+               "holisticScore"
         FROM "student_profiles"
         WHERE "userId" = ${uid}
       `;

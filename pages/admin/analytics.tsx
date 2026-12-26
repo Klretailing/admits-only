@@ -140,7 +140,7 @@ function ActivityHeatmap({ data }: { data: Array<{ dow: number; hour: number; co
       <div className="min-w-[500px]">
         <div className="flex gap-0.5 mb-1 ml-10">
           {Array.from({ length: 24 }, (_, h) => (
-            <div key={h} className="flex-1 text-center text-[8px] text-slate-400">
+            <div key={h} className="flex-1 text-center text-[10px] text-slate-500">
               {h % 4 === 0 ? `${h}` : ''}
             </div>
           ))}
@@ -154,12 +154,8 @@ function ActivityHeatmap({ data }: { data: Array<{ dow: number; hour: number; co
                 <div
                   key={hour}
                   className="flex-1 h-4 rounded-sm transition-colors"
-                  style={{
-                    backgroundColor: intensity > 0
-                      ? `rgba(122, 119, 113, ${0.08 + intensity * 0.85})`
-                      : 'rgb(249, 244, 235)',
-                  }}
-                  title={`${day} ${hour}:00 — ${count} pageviews`}
+                  style={{ backgroundColor: intensity > 0 ? `rgb(51 140 237 / ${(0.2 + intensity * 0.8).toFixed(2)})` : 'rgb(var(--ink) / 0.05)' }}
+                  title={`${day} ${hour}:00, ${count} page views`}
                 />
               );
             })}

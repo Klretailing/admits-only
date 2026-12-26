@@ -139,14 +139,14 @@ function AnimatedStatCard({ label, value, change, positive, href, accentColor, d
     >
       <div className="flex items-center justify-between mb-2">
         <p className="text-sm text-slate-500 font-medium">{label}</p>
-        <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${label === 'SAT Score' ? 'bg-amber-100' : label === 'Essays' ? 'bg-accent/10' : label === 'Holistic Score' ? 'bg-emerald-100' : 'bg-blue-100'}`}>
+        <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${label === 'SAT Score' ? 'bg-amber-100' : label === 'Essays' ? 'bg-accent/10' : label === 'Profile score' ? 'bg-emerald-100' : 'bg-blue-100'}`}>
           {label === 'SAT Score' && (
             <svg className="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" /></svg>
           )}
           {label === 'Essays' && (
             <svg className="w-4 h-4 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
           )}
-          {label === 'Holistic Score' && (
+          {label === 'Profile score' && (
             <svg className="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
           )}
           {label === 'GPA' && (
@@ -171,7 +171,6 @@ interface DashboardStats {
   essayCount: string;
   essayStatus: string;
   holisticScore: string;
-  percentile: string;
   gpa: string;
 }
 
@@ -180,7 +179,6 @@ interface DashboardProfile {
   satScore: number | null;
   ecScore: number | null;
   holisticScore: number | null;
-  percentile: number | null;
 }
 
 function relativeDays(iso: string): string {
@@ -254,18 +252,12 @@ export default function Dashboard() {
           screens the news follows the main column. */}
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_19rem] items-start">
       <div className="space-y-6 min-w-0">
-        {router.query.payment === 'success' && (
-          <div className="p-4 bg-green-50 border border-green-100 rounded-2xl text-sm text-green-700 font-medium">
-            Payment successful! Your subscription is now active.
-          </div>
-        )}
-
         <PageHeader
           eyebrow="Overview"
           title={`${firstDay ? 'Welcome' : 'Welcome back'}, ${session.user?.name?.split(' ')[0] || 'Student'}`}
           subtitle={firstDay
             ? "Let's get your applications set up. It takes about five minutes."
-            : "Here's your academic progress at a glance."}
+            : "Here's where everything stands."}
         />
 
         {/* One honest progress bar + next action. Replaces the earlier
@@ -350,7 +342,7 @@ export default function Dashboard() {
           {[
             { label: 'SAT Score', value: stats?.satScore || '—', change: stats?.satScore && stats.satScore !== '—' ? 'from profile' : 'optional', positive: !!stats?.satScore && stats.satScore !== '—', accentColor: '#93908a', href: '/dashboard/profile' },
             { label: 'Essays', value: stats?.essayCount || '0', change: stats?.essayStatus || 'none yet', positive: (parseInt(stats?.essayCount || '0') > 0), accentColor: '#7a7771', href: '/dashboard/essays' },
-            { label: 'Holistic Score', value: stats?.holisticScore || '—', change: hasProfile ? '/100' : 'evaluate profile', positive: !!hasProfile, accentColor: '#87837d', href: '/dashboard/profile' },
+            { label: 'Profile score', value: stats?.holisticScore || '—', change: hasProfile ? '/100' : 'evaluate profile', positive: !!hasProfile, accentColor: '#87837d', href: '/dashboard/profile' },
             { label: 'GPA', value: stats?.gpa || '—', change: hasProfile ? 'unweighted' : 'add in profile', positive: !!hasProfile, accentColor: '#6f6d68', href: '/dashboard/profile' },
           ].map((stat, i) => (
             <AnimatedStatCard

@@ -2,6 +2,7 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '../../lib/auth';
 import { prisma, ensureSchema } from '../../lib/db';
+import { computeHolisticScore } from '../../lib/scoring';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
@@ -36,6 +37,13 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     status: draft.status,
   } : null;
 
+  // Worked out the same way as on the Profile page, so the two always agree.
+  const score = profile?.holisticScore != null ? computeHolisticScore({
+    gpa: profile.gpa ?? 0, gpaScale: profile.gpaScale === '5.0' ? '5.0' : '4.0', gpaWeighted: profile.gpaWeighted,
+    satMath: profile.satMath ?? 0, satRW: profile.satRW ?? 0, actScore: profile.actScore,
+    extracurriculars: Array.isArray(profile.extracurriculars) ? (profile.extracurriculars as any) : [],
+  }).holistic : null;
+
   return res.json({
     firstDay,
     resume,
@@ -48,8 +56,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       essayStatus: essaysInReview > 0 ? `${essaysInReview} in review`
         : essaysComplete > 0 ? `${essaysComplete} complete`
         : essayCount > 0 ? 'in draft' : 'none yet',
-      holisticScore: profile?.holisticScore?.toString() || '—',
-      percentile: profile?.percentile?.toString() || '—',
+      holisticScore: score != null ? String(score) : '—',
       gpa: profile?.gpa?.toFixed(2) || '—',
     },
   });

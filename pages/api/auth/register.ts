@@ -1,8 +1,14 @@
+import { createHash, timingSafeEqual } from 'crypto';
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { createUser } from '../../../lib/auth';
+import { prisma } from '../../../lib/db';
+import { cleanSource } from '../../../lib/signupSource';
 import { linkInvite } from '../../../lib/invites';
 import { checkSignupAge } from '../../../lib/age';
 import { passwordProblem } from '../../../lib/passwordPolicy';
+
+/** Compares without giving away, by timing, how much of the key was right. */
+const sameSecret = (a: string, b: string) => timingSafeEqual(createHash('sha256').update(a).digest(), createHash('sha256').update(b).digest());
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'POST') {
@@ -36,7 +42,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const adminKey = req.body.adminKey || req.headers['x-admin-key'];
     // Fail closed: with ADMIN_SECRET_KEY unset, a request with no key used to
     // match `undefined === undefined` and create an admin.
-    if (!process.env.ADMIN_SECRET_KEY || typeof adminKey !== 'string' || adminKey !== process.env.ADMIN_SECRET_KEY) {
+    if (!process.env.ADMIN_SECRET_KEY || typeof adminKey !== 'string' || !sameSecret(adminKey, process.env.ADMIN_SECRET_KEY)) {
       return res.status(403).json({ error: 'Unauthorized: invalid admin key' });
     }
   }
@@ -46,6 +52,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     user = await createUser(name, email, password, role, age.birthMonth);
   } catch (err: any) {
     return res.status(409).json({ error: err.message || 'Registration failed' });
+  }
+
+  // How they found us, for the owner's own numbers. Never blocks sign-up.
+  const source = cleanSource(req.body.source);
+  if (source) {
+    try { await prisma.$executeRaw`UPDATE "users" SET "source" = ${source} WHERE "id" = ${user.id}`; } catch { /* not worth failing over */ }
   }
 
   // Link the new student to the inviting educator — never block account creation

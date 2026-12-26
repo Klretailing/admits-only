@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback } from 'react';
 import Head from 'next/head';
 import DashboardLayout from '../../components/DashboardLayout';
 import PageHeader from '../../components/PageHeader';
+import ChangePasswordForm from '../../components/ChangePasswordForm';
 import EmailPreferences from '../../components/EmailPreferences';
 import BirthDateCard from '../../components/BirthDateCard';
 import { Ico, Key, ShieldCheck, User, UsersThree } from '../../components/icons';
@@ -236,6 +237,11 @@ export default function StudentSettings() {
               </p>
             </div>
           </div>
+        </div>
+
+        <div className="bg-white rounded-2xl border border-slate-100 p-5">
+          <h2 className="mb-4 text-lg font-bold text-primary">Password</h2>
+          <ChangePasswordForm />
         </div>
 
         {/* Privacy Info */}

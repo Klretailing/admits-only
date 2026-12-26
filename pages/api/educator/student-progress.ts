@@ -106,7 +106,7 @@ async function getDetailedStudentProgress(studentId: string, connections: any[])
 async function getStudentProfile(studentId: string) {
   try {
     const rows: any[] = await prisma.$queryRaw`
-      SELECT "gpa", "gpaScale", "satMath", "satRW", "holisticScore", "percentile"
+      SELECT "gpa", "gpaScale", "satMath", "satRW", "holisticScore"
       FROM "student_profiles"
       WHERE "userId" = ${studentId}
     `;

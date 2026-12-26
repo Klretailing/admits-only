@@ -10,7 +10,8 @@ import {
   getRecommendedColleges, scoreQuiz, PATH_OVERVIEWS,
   type Major, type CareerPath, type Milestone, type QuizResult, type CareerOverview,
 } from '../../lib/careerRoadmaps';
-import { Ico, Stack } from '../../components/icons';
+import MajorIcon from '../../components/MajorIcon';
+import { Ico, Path } from '../../components/icons';
 
 /* ──────────────────────── HELPERS ──────────────────────── */
 
@@ -68,7 +69,7 @@ function MajorPicker({
         title="Career Roadmap"
         subtitle="Explore career paths from any major"
         icon={
-          <Ico icon={Stack} size={22} className="text-white" />
+          <Ico icon={Path} size={22} />
         }
         actions={<button onClick={onStartQuiz} className="btn-primary">Help Me Explore</button>}
       />
@@ -85,13 +86,9 @@ function MajorPicker({
                 i < visibleCount ? 'animate-fade-up' : 'opacity-0'
               }`}
             >
-              <div className={`w-10 h-10 rounded-xl ${cat.bg} flex items-center justify-center mb-3 text-lg`}>
-                {major.icon}
-              </div>
+              <MajorIcon id={major.id} category={major.category} />
               <p className="text-sm font-bold font-display text-primary">{major.name}</p>
-              <span className={`inline-block text-xs font-semibold px-3 py-1.5 rounded-lg mt-2 ${cat.text} ${cat.bg} ${cat.border}`}>
-                {major.category}
-              </span>
+              <span className="block mt-1 text-[13px] font-medium text-slate-500">{cat.label}</span>
               <p className="text-xs text-slate-500 line-clamp-2 mt-2">{major.description}</p>
             </button>
           );
@@ -214,9 +211,7 @@ function QuizResults({
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <h3 className="text-lg font-bold text-primary">{major.name}</h3>
-                    <span className={`text-xs font-semibold px-3 py-1.5 rounded-lg ${cat.text} ${cat.bg} ${cat.border}`}>
-                      {major.category}
-                    </span>
+                    <span className="text-[13px] font-medium text-slate-500">{cat.label}</span>
                   </div>
                   <p className="text-sm text-slate-600 mt-2">{result.reasoning}</p>
                   <button
@@ -361,9 +356,7 @@ function RoadmapView({
 
       {/* Major header */}
       <div className="flex items-center gap-4">
-        <div className={`w-11 h-11 rounded-xl ${categoryConfig[major.category].bg} flex items-center justify-center shadow-sm text-xl`}>
-          {major.icon}
-        </div>
+        <MajorIcon id={major.id} category={major.category} />
         <div>
           <h1 className="text-2xl font-bold font-display text-primary">{major.name}</h1>
           <p className="text-sm text-slate-500 mt-0.5">{major.description}</p>
@@ -597,13 +590,9 @@ function CompareView({
                 onClick={() => onSelectB(major.id)}
                 className="bg-white rounded-2xl border border-slate-100 p-4 sm:p-5 dash-card-hover cursor-pointer text-left transition-all"
               >
-                <div className={`w-10 h-10 rounded-xl ${cat.bg} flex items-center justify-center mb-3 text-lg`}>
-                  {major.icon}
-                </div>
+                <MajorIcon id={major.id} category={major.category} />
                 <p className="text-sm font-bold font-display text-primary">{major.name}</p>
-                <span className={`inline-block text-xs font-semibold px-3 py-1.5 rounded-lg mt-2 ${cat.text} ${cat.bg} ${cat.border}`}>
-                  {major.category}
-                </span>
+                <span className="block mt-1 text-[13px] font-medium text-slate-500">{cat.label}</span>
               </button>
             );
           })}
@@ -630,9 +619,7 @@ function CompareView({
         <div className="bg-white rounded-2xl border border-slate-100 p-4 sm:p-5">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-3">
-              <div className={`w-10 h-10 rounded-xl ${catA.bg} flex items-center justify-center text-lg`}>
-                {majorA.icon}
-              </div>
+              <MajorIcon id={majorA.id} category={majorA.category} />
               <div>
                 <h3 className="text-lg font-bold text-primary">{majorA.name}</h3>
                 <p className="text-xs text-slate-400">{statsA.bestPath.name}</p>
@@ -649,9 +636,7 @@ function CompareView({
         <div className="bg-white rounded-2xl border border-slate-100 p-4 sm:p-5">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-3">
-              <div className={`w-10 h-10 rounded-xl ${catB.bg} flex items-center justify-center text-lg`}>
-                {majorB.icon}
-              </div>
+              <MajorIcon id={majorB.id} category={majorB.category} />
               <div>
                 <h3 className="text-lg font-bold text-primary">{majorB.name}</h3>
                 <p className="text-xs text-slate-400">{statsB.bestPath.name}</p>

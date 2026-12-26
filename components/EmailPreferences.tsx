@@ -8,7 +8,7 @@ interface Prefs { essayFeedback: boolean; deadlineReminders: boolean; weeklyDige
 const ROWS: { key: keyof Prefs; label: string; detail: string }[] = [
   { key: 'essayFeedback', label: 'Essay feedback', detail: 'When your tutor finishes reading a draft and leaves notes.' },
   { key: 'deadlineReminders', label: 'Deadline reminders', detail: 'A heads-up at 7, 3, and 1 day before an application is due. Once each, never repeated.' },
-  { key: 'weeklyDigest', label: 'Weekly catch-up', detail: 'A short Sunday summary — only sent when something actually happened.' },
+  { key: 'weeklyDigest', label: 'Weekly catch-up', detail: 'A short Sunday summary, sent only when something happened.' },
   { key: 'idleNudges', label: 'Unfinished-task check-ins', detail: 'If you have been away 5 days with tasks still open. At most twice per quiet stretch.' },
 ];
 
@@ -48,7 +48,7 @@ export default function EmailPreferences({ audience = 'student' }: { audience?: 
     <div className={audience === 'parent' ? 'rounded-[24px] border border-ink/[0.08] bg-card p-5 sm:p-6' : 'bg-white rounded-2xl border border-slate-100 surface p-5 lg:p-6'}>
       <h2 className={audience === 'parent' ? 'text-xl font-semibold leading-tight' : 'text-sm font-bold text-primary'}>Email</h2>
       <p className="mt-1 text-xs text-slate-500 max-w-xl">
-        We keep email rare and useful. Turn anything off here — it takes effect immediately.
+        Turn anything off here. It takes effect right away.
       </p>
       <div className="mt-4 divide-y divide-slate-100">
         {rows.map(r => {

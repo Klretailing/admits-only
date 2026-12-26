@@ -6,6 +6,7 @@ import { useState, type ReactNode } from 'react';
 import { useTheme } from '../lib/themeContext';
 import LogoMark from './LogoMark';
 import { useEscapeKey } from '../hooks/useEscapeKey';
+import { SideLink, TopWash } from './SideNav';
 import { Ico, CalendarDots, ChartLineUp, CreditCard, GearSix, List, Moon, NotePencil, PenNib, SignOut, SquaresFour, Storefront, Sun, UsersThree, VideoCamera, Wallet, X } from './icons';
 
 const sidebarLinks = [
@@ -85,13 +86,15 @@ export default function EducatorDashboardLayout({ children }: { children: ReactN
   useEscapeKey(mobileMenuOpen, () => setMobileMenuOpen(false));
   const { theme, toggleTheme } = useTheme();
 
-  const currentLabel = sidebarLinks.find((l) => l.href === router.pathname)?.label || 'Dashboard';
+  /* One student's page belongs under My Students. */
+  const isOn = (href: string) => router.pathname === href || (href === '/educator/students' && router.pathname === '/educator/student/[id]');
+  const currentLabel = router.pathname === '/educator/student/[id]' ? 'Student' : sidebarLinks.find((l) => l.href === router.pathname)?.label || 'Dashboard';
 
   return (
     <div className="flex min-h-screen bg-surface">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex flex-col w-64 bg-white border-r border-slate-100">
-        <div className="p-5 border-b border-slate-100">
+      <aside className="hidden lg:flex flex-col w-64 flex-none bg-card border-r border-ink/[0.07] sticky top-0 h-screen">
+        <div className="p-5">
           <Link href="/educator" className="flex items-center gap-2.5 group">
             <div className="w-9 h-9 rounded-xl logo-tile flex items-center justify-center">
               <LogoMark size={18} />
@@ -100,29 +103,16 @@ export default function EducatorDashboardLayout({ children }: { children: ReactN
               <span className="text-lg wordmark text-primary">
                 AdmitsOnly
               </span>
-              <span className="block text-[10px] font-semibold text-emerald-600 uppercase tracking-wider -mt-0.5">Educator</span>
+              <span className="block text-[12px] font-medium text-slate-500">For tutors</span>
             </div>
           </Link>
         </div>
 
-        <nav className="flex-1 p-4 space-y-1">
+        <nav className="flex-1 px-4 pb-4 space-y-1 overflow-y-auto" aria-label="Pages">
           {sidebarLinks.map((link) => {
-            const active = router.pathname === link.href;
+            const active = isOn(link.href);
             return (
-              <Link
-                key={link.href}
-                aria-current={active ? 'page' : undefined}
-                href={link.href}
-                className={`flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 ${
-                  active
-                    ? 'bg-emerald-50 text-emerald-700 shadow-sm border border-emerald-500/10'
-                    : 'text-slate-500 hover:text-primary hover:bg-slate-50'
-                }`}
-              >
-                {link.icon}
-                {link.label}
-                {active && <div className="ml-auto w-1.5 h-1.5 rounded-full bg-emerald-500" />}
-              </Link>
+              <SideLink key={link.href} href={link.href} label={link.label} icon={link.icon} active={active} />
             );
           })}
         </nav>
@@ -164,29 +154,18 @@ export default function EducatorDashboardLayout({ children }: { children: ReactN
                   <span className="text-lg wordmark text-primary">
                     AdmitsOnly
                   </span>
-                  <span className="block text-[10px] font-semibold text-emerald-600 uppercase tracking-wider -mt-0.5">Educator</span>
+                  <span className="block text-[12px] font-medium text-slate-500">For tutors</span>
                 </div>
               </Link>
               <button onClick={() => setMobileMenuOpen(false)} aria-label="Close menu" className="p-2 rounded-lg text-slate-600 hover:text-primary hover:bg-slate-50">
                 <Ico icon={X} />
               </button>
             </div>
-            <nav className="flex-1 p-4 space-y-1">
+            <nav className="flex-1 px-4 pb-4 space-y-1 overflow-y-auto" aria-label="Pages">
               {sidebarLinks.map((link) => {
-                const active = router.pathname === link.href;
+                const active = isOn(link.href);
                 return (
-                  <Link
-                    key={link.href}
-                    aria-current={active ? 'page' : undefined}
-                    href={link.href}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${
-                      active ? 'bg-emerald-500/10 text-emerald-700' : 'text-slate-500 hover:text-primary hover:bg-slate-50'
-                    }`}
-                  >
-                    {link.icon}
-                    {link.label}
-                  </Link>
+                  <SideLink key={link.href} href={link.href} label={link.label} icon={link.icon} active={active} onClick={() => setMobileMenuOpen(false)} />
                 );
               })}
             </nav>
@@ -215,8 +194,7 @@ export default function EducatorDashboardLayout({ children }: { children: ReactN
       {/* Main content */}
       <div className="flex-1 min-w-0 flex flex-col min-h-screen pb-16 lg:pb-0">
         {/* Top bar */}
-        <header className="h-14 lg:h-16 bg-white border-b border-slate-100 flex items-center justify-between px-4 lg:px-6 flex-shrink-0 relative">
-          <div className="absolute top-0 left-0 right-0 h-[2px] bg-emerald-500 opacity-30" />
+        <header className="sticky top-0 z-30 h-14 lg:h-16 bg-card/90 backdrop-blur border-b border-ink/[0.07] flex items-center justify-between px-4 lg:px-8 flex-shrink-0">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setMobileMenuOpen(true)}
@@ -267,7 +245,8 @@ export default function EducatorDashboardLayout({ children }: { children: ReactN
           </div>
         </header>
 
-        <main className="flex-1 p-4 lg:p-8 overflow-auto">
+        <main className="relative isolate flex-1 p-4 lg:p-8 overflow-x-hidden">
+          <TopWash />
           {children}
         </main>
       </div>
