@@ -58,34 +58,32 @@ const NAV_SOURCE_LABELS: Record<string, string> = {
 
 /* ──────────────────────── BAR CHART ──────────────────────── */
 
-function BarChart({ data, labelKey, valueKey, secondaryKey, color = 'from-accent to-purple-500', secondaryColor = 'from-purple-400 to-pink-500' }: {
+function BarChart({ data, labelKey, valueKey, secondaryKey }: {
   data: Array<Record<string, any>>;
   labelKey: string;
   valueKey: string;
   secondaryKey?: string;
-  color?: string;
-  secondaryColor?: string;
 }) {
   if (!data || data.length === 0) return <p className="text-sm text-slate-400">No data yet.</p>;
   const max = Math.max(...data.map(d => Math.max(d[valueKey] || 0, secondaryKey ? (d[secondaryKey] || 0) : 0)), 1);
   return (
     <div className="flex items-end gap-1.5 h-36">
       {data.map((d, i) => (
-        <div key={i} className="flex-1 flex flex-col items-center gap-1 min-w-0">
-          <span className="text-[9px] font-semibold text-slate-400 tabular-nums">{d[valueKey]}</span>
-          <div className="w-full flex gap-px items-end" style={{ height: '100%' }}>
+        <div key={i} className="flex-1 flex flex-col items-center gap-1 min-w-0 h-full">
+          <span className="text-[11px] text-slate-500 tabular-nums">{d[valueKey]}</span>
+          <div className="w-full flex-1 min-h-0 flex gap-[2px] items-end">
             <div
-              className={`flex-1 rounded-t bg-gradient-to-t ${color} transition-all duration-500`}
+              className="flex-1 rounded-t fam-1"
               style={{ height: `${(d[valueKey] / max) * 100}%`, minHeight: d[valueKey] > 0 ? 3 : 0 }}
             />
             {secondaryKey && (
               <div
-                className={`flex-1 rounded-t bg-gradient-to-t ${secondaryColor} transition-all duration-500 opacity-60`}
+                className="flex-1 rounded-t fam-2"
                 style={{ height: `${((d[secondaryKey] || 0) / max) * 100}%`, minHeight: d[secondaryKey] > 0 ? 3 : 0 }}
               />
             )}
           </div>
-          <span className="text-[8px] font-medium text-slate-400 truncate w-full text-center">
+          <span className="text-[11px] text-slate-500 truncate w-full text-center">
             {String(d[labelKey]).replace(/^\d{4}-\d{2}-/, '').replace(/^\d{4}-/, '')}
           </span>
         </div>
@@ -140,7 +138,7 @@ function ActivityHeatmap({ data }: { data: Array<{ dow: number; hour: number; co
       <div className="min-w-[500px]">
         <div className="flex gap-0.5 mb-1 ml-10">
           {Array.from({ length: 24 }, (_, h) => (
-            <div key={h} className="flex-1 text-center text-[8px] text-slate-400">
+            <div key={h} className="flex-1 text-center text-[10px] text-slate-500">
               {h % 4 === 0 ? `${h}` : ''}
             </div>
           ))}
@@ -154,12 +152,8 @@ function ActivityHeatmap({ data }: { data: Array<{ dow: number; hour: number; co
                 <div
                   key={hour}
                   className="flex-1 h-4 rounded-sm transition-colors"
-                  style={{
-                    backgroundColor: intensity > 0
-                      ? `rgba(122, 119, 113, ${0.08 + intensity * 0.85})`
-                      : 'rgb(249, 244, 235)',
-                  }}
-                  title={`${day} ${hour}:00 — ${count} pageviews`}
+                  style={{ backgroundColor: intensity > 0 ? `rgb(51 140 237 / ${(0.2 + intensity * 0.8).toFixed(2)})` : 'rgb(var(--ink) / 0.05)' }}
+                  title={`${day} ${hour}:00, ${count} page views`}
                 />
               );
             })}
@@ -283,16 +277,14 @@ export default function AdminAnalyticsPage() {
                     labelKey="day"
                     valueKey="sessions"
                     secondaryKey="pageviews"
-                    color="from-accent to-purple-500"
-                    secondaryColor="from-emerald-400 to-teal-500"
                   />
                   <div className="flex items-center gap-4 mt-3">
                     <div className="flex items-center gap-1.5 text-[10px] text-slate-400">
-                      <div className="w-2.5 h-2.5 rounded-sm bg-gradient-to-r from-accent to-purple-500" />
+                      <div className="w-2.5 h-2.5 rounded-sm fam-1" />
                       Sessions
                     </div>
                     <div className="flex items-center gap-1.5 text-[10px] text-slate-400">
-                      <div className="w-2.5 h-2.5 rounded-sm bg-gradient-to-r from-emerald-400 to-teal-500 opacity-60" />
+                      <div className="w-2.5 h-2.5 rounded-sm fam-2" />
                       Pageviews
                     </div>
                   </div>
@@ -364,7 +356,7 @@ export default function AdminAnalyticsPage() {
                       label: NAV_SOURCE_LABELS[n.source] || n.source,
                       value: n.count,
                     }))}
-                    color="bg-gradient-to-r from-accent to-purple-500"
+                    color="fam-1"
                   />
                 </Card>
 
@@ -372,7 +364,7 @@ export default function AdminAnalyticsPage() {
                 <Card title="Nav Destinations" subtitle="Most clicked nav links">
                   <HorizontalBarList
                     items={data.navTargets.map(n => ({ label: n.target, value: n.count }))}
-                    color="bg-gradient-to-r from-emerald-400 to-teal-500"
+                    color="fam-3"
                   />
                 </Card>
               </div>
@@ -384,7 +376,7 @@ export default function AdminAnalyticsPage() {
                 <Card title="Top Pages" subtitle="Most visited pages">
                   <HorizontalBarList
                     items={data.topPages.map(p => ({ label: p.path, value: p.views, suffix: ' views' }))}
-                    color="bg-gradient-to-r from-accent to-purple-500"
+                    color="fam-1"
                   />
                 </Card>
 
@@ -395,7 +387,7 @@ export default function AdminAnalyticsPage() {
                       value: s.avgDepth,
                       suffix: `% (${s.count})`,
                     }))}
-                    color="bg-gradient-to-r from-amber-400 to-orange-500"
+                    color="fam-2"
                   />
                 </Card>
               </div>
@@ -407,7 +399,7 @@ export default function AdminAnalyticsPage() {
                 <Card title="Feature Adoption" subtitle="Which tools are used most">
                   <HorizontalBarList
                     items={featureAgg.map(f => ({ label: f.feature, value: f.count }))}
-                    color="bg-gradient-to-r from-accent to-purple-500"
+                    color="fam-1"
                   />
                 </Card>
 

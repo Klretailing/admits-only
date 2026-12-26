@@ -37,8 +37,8 @@ const appLinks = [
   // First, because it is the one thing a visitor can use right now, free,
   // without an account.
   { href: '/essay-checker', label: 'Essay Checker' },
-  { href: '/#inside', label: 'What\'s inside' },
-  { href: '/faq', label: 'FAQ' },
+  { href: '/college-planner', label: 'College Planner' },
+  { href: '/guides', label: 'College Advice' },
   { href: '/about', label: 'About' },
 ];
 const consultingLink = { href: '/consulting', label: 'Consulting' };
@@ -111,7 +111,7 @@ export default function Layout({ children }: LayoutProps) {
   const isLoggedIn = status === 'authenticated' && !!session;
   const userRole = (session?.user as any)?.role;
   const dashboardHref = userRole === 'parent' ? '/parent' : userRole === 'educator' ? '/educator' : '/dashboard';
-  const isActive = (href: string) => router.pathname === href;
+  const isActive = (href: string) => router.pathname === href || (href === '/guides' && router.pathname.startsWith('/guides'));
   const inConsulting = CONSULTING_SECTION.includes(router.pathname);
   const onHome = router.pathname === '/';
 
@@ -133,7 +133,7 @@ export default function Layout({ children }: LayoutProps) {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="description" content="AdmitsOnly is the all-in-one notebook for high school, grades 9 to 12: activities and GPA, essay feedback, study groups, career exploration and college planning, in one place. Free to start." />
         <meta name="keywords" content="high school planner, student planner app, GPA tracker, extracurricular tracker, essay feedback, college essay checker, study group app, career exploration for teens, college list builder" />
-        <title>AdmitsOnly | The All-in-One Notebook for High School</title>
+        <title>AdmitsOnly | Free College Planner &amp; High School Notebook</title>
         {/* One canonical address. The same site is also served on two
             *.vercel.app domains, which otherwise compete with
             www.admitsonly.com in search results. */}
@@ -314,8 +314,8 @@ export default function Layout({ children }: LayoutProps) {
                   groups, careers and college planning, kept in one place.
                 </p>
                 {/* The homepage has its own newsletter card a scroll above;
-                    two sign-up forms on one screen is one too many. */}
-                {!onHome && (
+                    two sign-up forms on one screen is one too many. Same on the newsletter page. */}
+                {!onHome && router.pathname !== '/newsletter' && (
                   <div className="mt-6 max-w-xs">
                     <p className="text-sm text-slate-600 leading-relaxed mb-3">Opportunities and study tips for families, once a week.</p>
                     <FooterNewsletter />
@@ -327,7 +327,9 @@ export default function Layout({ children }: LayoutProps) {
                 <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-4">The notebook</h4>
                 <ul className="space-y-3 text-sm text-slate-600">
                   <li><Link href="/auth/register" className="hover:text-primary transition-colors">Start your notebook</Link></li>
+                  <li><Link href="/college-planner" className="hover:text-primary transition-colors">College planner</Link></li>
                   <li><Link href="/essay-checker" className="hover:text-primary transition-colors">Free essay checker</Link></li>
+                  <li><Link href="/essay-examples" className="hover:text-primary transition-colors">Essay examples</Link></li>
                   <li><Link href="/#inside" className="hover:text-primary transition-colors">What&apos;s inside</Link></li>
                   <li><Link href="/auth/login" className="hover:text-primary transition-colors">Sign In</Link></li>
                 </ul>
@@ -336,7 +338,7 @@ export default function Layout({ children }: LayoutProps) {
               <div>
                 <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-4">Consulting</h4>
                 <ul className="space-y-3 text-sm text-slate-600">
-                  <li><Link href="/consulting" className="hover:text-primary transition-colors">1-on-1 mentors</Link></li>
+                  <li><Link href="/consulting" className="hover:text-primary transition-colors">College consulting</Link></li>
                   <li><Link href="/services" className="hover:text-primary transition-colors">Programs</Link></li>
                   <li><Link href="/contact" className="hover:text-primary transition-colors">Book a free call</Link></li>
                 </ul>
@@ -345,6 +347,7 @@ export default function Layout({ children }: LayoutProps) {
               <div>
                 <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-4">Company</h4>
                 <ul className="space-y-3 text-sm text-slate-600">
+                  <li><Link href="/guides" className="hover:text-primary transition-colors">College advice</Link></li>
                   <li><Link href="/about" className="hover:text-primary transition-colors">About Us</Link></li>
                   <li><Link href="/faq" className="hover:text-primary transition-colors">FAQ</Link></li>
                   <li><Link href="/newsletter" className="hover:text-primary transition-colors">Newsletter</Link></li>

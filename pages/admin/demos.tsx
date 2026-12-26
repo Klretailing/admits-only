@@ -1549,6 +1549,8 @@ export default function AdminDemos() {
           </div>
         </div>
 
+        <p className="home-tint tone-butter px-6 py-2.5 text-center text-sm font-semibold text-primary">Draft. The figures, quotes, outcomes and case studies on these slides are placeholders, not real results.</p>
+
         {/* Section content */}
         <div className="max-w-6xl mx-auto px-6 py-12" key={`${activeDemo}-${sectionIdx}`}>
           <SectionComponent />
@@ -1605,7 +1607,13 @@ export default function AdminDemos() {
       <div className="space-y-8">
         <div>
           <h1 className="text-2xl font-bold font-display text-primary">Demo Mode</h1>
-          <p className="mt-1 text-slate-500">Launch rich, interactive presentations tailored for investors, clients, and partners.</p>
+          <p className="mt-1 text-slate-500">Draft presentations for investors, families and partner schools.</p>
+        </div>
+
+        {/* These decks were written with made-up revenue, admission rates, family quotes and case studies. */}
+        <div className="home-tint tone-blush rounded-[20px] p-5" role="note">
+          <h2 className="text-lg font-semibold">Don&apos;t show these to anyone yet</h2>
+          <p className="mt-1.5 max-w-3xl text-[15px] leading-relaxed text-slate-700">The revenue, admission rates, family quotes, staff backgrounds, prices and case studies in all three are placeholders. Some features they mention, like white-label sites and a public API, don&apos;t exist. Every slide now says it is a draft. Replace the figures with real ones first.</p>
         </div>
 
         {/* Demo profiles */}

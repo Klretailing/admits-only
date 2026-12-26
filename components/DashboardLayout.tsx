@@ -8,6 +8,7 @@ import { useTheme } from '../lib/themeContext';
 import { tracker } from '../lib/analytics';
 import LogoMark from './LogoMark';
 import { useEscapeKey } from '../hooks/useEscapeKey';
+import { SideLink, TopWash } from './SideNav';
 import { Ico, BookOpenText, ClipboardText, FileText, GearSix, List, MapTrifold, Moon, Newspaper, Path, PenNib, ShieldCheck, SignOut, SquaresFour, Sun, UserCircle, UsersThree, VideoCamera, X } from './icons';
 
 /** The desktop sidebar, grouped the way the homepage describes the notebook
@@ -110,7 +111,9 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   const [adamOpen, setAdamOpen] = useState(false);
   const { theme, toggleTheme } = useTheme();
 
-  const currentLabel = sidebarLinks.find((l) => l.href === router.pathname)?.label || 'Dashboard';
+  /* The Story Builder is part of Essays and has no link of its own. */
+  const isOn = (href: string) => router.pathname === href || (href === '/dashboard/essays' && router.pathname === '/dashboard/story-builder');
+  const currentLabel = router.pathname === '/dashboard/story-builder' ? 'Story Builder' : sidebarLinks.find((l) => l.href === router.pathname)?.label || 'Dashboard';
 
   /* Unread posts across the student's pods and the community channels,
      shown on the Study Pods link from anywhere in the app. Without it, new
@@ -146,8 +149,8 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-screen bg-surface">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex flex-col w-64 bg-white border-r border-slate-100">
-        <div className="p-5 border-b border-slate-100">
+      <aside className="hidden lg:flex flex-col w-64 flex-none bg-card border-r border-ink/[0.07] sticky top-0 h-screen">
+        <div className="p-5">
           <Link href="/" className="flex items-center gap-2.5 group">
             <div className="w-9 h-9 rounded-xl logo-tile flex items-center justify-center">
               <LogoMark size={18} />
@@ -158,7 +161,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           </Link>
         </div>
 
-        <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
+        <nav className="flex-1 px-4 pb-4 space-y-1 overflow-y-auto" aria-label="Pages">
           {NAV_GROUPS.map((group) => (
             <div key={group.title || 'home'} className={group.title ? 'pt-3' : ''}>
               {group.title && (
@@ -167,23 +170,11 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
               {group.hrefs.map((href) => {
                 const link = sidebarLinks.find((l) => l.href === href);
                 if (!link) return null;
-                const active = router.pathname === link.href;
+                const active = isOn(link.href);
                 return (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    onClick={() => tracker.nav('sidebar', link.href)}
-                    aria-current={active ? 'page' : undefined}
-                    className={`flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all duration-200 ${
-                      active
-                        ? 'bg-accent/8 text-accent'
-                        : 'text-slate-500 hover:text-primary hover:bg-slate-50'
-                    }`}
-                  >
-                    {link.icon}
-                    {link.label}
-                    {badgeFor(link.href) || (active && <div className="ml-auto w-1.5 h-1.5 rounded-full bg-accent" />)}
-                  </Link>
+                  <SideLink key={link.href} href={link.href} label={link.label} icon={link.icon} active={active} onClick={() => tracker.nav('sidebar', link.href)}>
+                    {badgeFor(link.href)}
+                  </SideLink>
                 );
               })}
             </div>
@@ -260,21 +251,11 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
             </div>
             <nav className="flex-1 p-4 space-y-1">
               {sidebarLinks.map((link) => {
-                const active = router.pathname === link.href;
+                const active = isOn(link.href);
                 return (
-                  <Link
-                    key={link.href}
-                    aria-current={active ? 'page' : undefined}
-                    href={link.href}
-                    onClick={() => { tracker.nav('sidebar', link.href); setMobileMenuOpen(false); }}
-                    className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${
-                      active ? 'bg-accent/8 text-accent' : 'text-slate-500 hover:text-primary hover:bg-slate-50'
-                    }`}
-                  >
-                    {link.icon}
-                    {link.label}
+                  <SideLink key={link.href} href={link.href} label={link.label} icon={link.icon} active={active} onClick={() => { tracker.nav('sidebar', link.href); setMobileMenuOpen(false); }}>
                     {badgeFor(link.href)}
-                  </Link>
+                  </SideLink>
                 );
               })}
 
@@ -334,7 +315,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           which otherwise sat on top of the last row of content ("+ Track"). */}
       <div className="flex-1 min-w-0 flex flex-col min-h-screen pb-36 lg:pb-0">
         {/* Top bar */}
-        <header className="h-14 lg:h-16 bg-white border-b border-slate-100 flex items-center justify-between px-4 lg:px-6 flex-shrink-0 relative">
+        <header className="sticky top-0 z-30 h-14 lg:h-16 bg-card/90 backdrop-blur border-b border-ink/[0.07] flex items-center justify-between px-4 lg:px-8 flex-shrink-0">
           <div className="flex items-center gap-3">
             {/* Mobile hamburger */}
             <button
@@ -389,8 +370,9 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         </header>
 
         {/* Page content */}
-        <main className="flex-1 p-4 lg:p-8 overflow-auto">
-          {children}
+        <main className="relative flex-1 p-4 lg:p-8 overflow-x-hidden">
+          <TopWash />
+          <div className="relative">{children}</div>
         </main>
       </div>
 

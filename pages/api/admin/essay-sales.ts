@@ -7,14 +7,14 @@ import { isPaypalConfigured } from '../../../lib/paypal';
 /* ──────────────────────────────────────────────────────────────────────
    ADMIN — ESSAY LIBRARY SALES (one-time PayPal purchases)
 
-   Surfaces revenue from essay_purchases (the UC Vault / Full Repository
+   Surfaces revenue from essay_purchases (the UC Vault / Full Library
    tiers) — separate from the subscription-plan MRR shown elsewhere.
    ────────────────────────────────────────────────────────────────────── */
 
 const n = (v: any) => Number(v || 0);
 
 function tierLabel(scope: string): string {
-  if (scope === 'all') return 'Full Repository';
+  if (scope === 'all') return 'Full Library';
   if (scope === 'university-of-california') return 'UC Essay Vault';
   return scope.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 }

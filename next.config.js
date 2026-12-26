@@ -1,5 +1,3 @@
-const path = require('path');
-
 /* ──────────────────────────────────────────────────────────────────────
    Security headers, sent with every response.
 
@@ -56,14 +54,8 @@ const securityHeaders = [
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  typescript: {
-    ignoreBuildErrors: true,
-  },
   eslint: {
     ignoreDuringBuilds: true,
-  },
-  turbopack: {
-    root: path.resolve(__dirname),
   },
   poweredByHeader: false,
   async headers() {
@@ -73,6 +65,12 @@ const nextConfig = {
       // sharing. Later entries override earlier ones for the same header.
       { source: '/room/:path*', headers: [{ key: 'Permissions-Policy', value: 'camera=(self), microphone=(self), display-capture=(self), geolocation=(), usb=()' }] },
       { source: '/api/:path*', headers: [{ key: 'Cache-Control', value: 'no-store, max-age=0' }] },
+    ];
+  },
+  async redirects() {
+    return [
+      // College Match became part of the College Map.
+      { source: '/dashboard/college-match', destination: '/dashboard/college-heatmap', permanent: true },
     ];
   },
   // Browsers and crawlers still ask for /favicon.ico by default.

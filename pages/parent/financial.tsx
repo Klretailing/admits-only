@@ -1,967 +1,299 @@
-import { useSession } from 'next-auth/react';
-import { useRouter } from 'next/router';
-import { useEffect, useState, useMemo, useCallback } from 'react';
-import Head from 'next/head';
-import Link from 'next/link';
-import ParentLayout from '../../components/ParentLayout';
-import { colleges } from '../../lib/colleges';
-import { Ico, ChartBar, CurrencyDollar, Sparkle, Table } from '../../components/icons';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import ParentPage from '../../components/parent/ParentPage';
+import { Card, CardHead, Empty, Field, MoneyInput, field, shortDay } from '../../components/parent/ui';
+import { Swipe } from '../../components/site/PageKit';
+import { useFamily } from '../../hooks/useFamily';
+import { COST_SOURCE, SECTOR_COST, STATES, netPriceUrl, schoolCost, usd, type CostEntry, type CostMap, type SchoolCost } from '../../lib/collegeCosts';
+import { firstNameOf, type FamilyApp, type FamilyStudent } from '../../lib/family';
 
-/* ─────────────────────────── Types ─────────────────────────── */
+interface Plan { annualBudget: number; savings: number; homeState: string | null; costs: CostMap }
+interface Award { id: string; name: string; amount: number; per: 'year' | 'total'; status: 'potential' | 'applied' | 'awarded' | 'rejected'; schoolName: string | null; deadline: string | null }
+type Saving = 'idle' | 'saving' | 'saved' | 'error';
 
-interface Application {
-  id: string;
-  name: string;
-  deadline: string;
-  type: string;
-  status: string;
-}
+const BASIS = { offer: 'Award letter', estimate: 'Your estimate', published: 'National average' } as const;
 
-interface Student {
-  id: string;
-  name: string;
-  applications: Application[];
-}
-
-interface ParentOverview {
-  connected: boolean;
-  students: Student[];
-}
-
-interface Plan {
-  id: string | null;
-  studentId: string | null;
-  annualBudget: number;
-  savings: number;
-  estimatedEFC: number | null;
-  incomeBracket: string | null;
-  notes: string;
-  netCostOverrides: Record<string, number>;
-}
-
-interface Scholarship {
-  id: string;
-  name: string;
-  amount: number;
-  type: 'scholarship' | 'grant' | 'loan' | 'other';
-  status: 'potential' | 'applied' | 'awarded' | 'declined';
-  schoolName: string | null;
-  deadline: string | null;
-  notes: string;
-}
-
-/* ─────────────────────── Cost / aid model ─────────────────────── */
-// All figures below are transparent, clearly-labeled ESTIMATES — not quotes.
-
-const STICKER = {
-  private: 62000,
-  publicInState: 28000,
-  publicOutState: 48000,
-};
-
-// Income brackets drive a simple, transparent grant-aid heuristic.
-// aidPct = share of sticker price we assume grant aid covers at that income.
-const INCOME_BRACKETS: { value: string; label: string; aidPct: number }[] = [
-  { value: 'under60', label: 'Under $60k', aidPct: 0.65 },
-  { value: '60to110', label: '$60k – $110k', aidPct: 0.45 },
-  { value: '110to200', label: '$110k – $200k', aidPct: 0.22 },
-  { value: 'over200', label: 'Over $200k', aidPct: 0.07 },
-];
-
-function collegeType(name: string): 'Private' | 'Public' | null {
-  const match = colleges.find((c) => c.name.toLowerCase() === name.toLowerCase());
-  return match ? match.type : null;
-}
-
-function stickerFor(name: string, inState: boolean): number {
-  const type = collegeType(name);
-  if (type === 'Public') return inState ? STICKER.publicInState : STICKER.publicOutState;
-  // Private, or unknown school -> treat as private (conservative).
-  return STICKER.private;
-}
-
-function aidPctFor(bracket: string | null): number {
-  const b = INCOME_BRACKETS.find((x) => x.value === bracket);
-  return b ? b.aidPct : 0;
-}
-
-function formatCurrency(amount: number): string {
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    maximumFractionDigits: 0,
-  }).format(Math.round(amount || 0));
-}
-
-function affordability(netAnnual: number, budgetAnnual: number): {
-  label: string;
-  chip: string;
-  bar: string;
-} {
-  // No budget set yet — stay neutral.
-  if (!budgetAnnual || budgetAnnual <= 0) {
-    return { label: 'Set budget', chip: 'bg-slate-100 text-slate-500', bar: 'bg-slate-300' };
-  }
-  if (netAnnual <= budgetAnnual) {
-    return { label: 'Affordable', chip: 'bg-emerald-100 text-emerald-700', bar: 'bg-emerald-500' };
-  }
-  if (netAnnual <= budgetAnnual * 1.25) {
-    return { label: 'Moderate', chip: 'bg-amber-100 text-amber-700', bar: 'bg-amber-500' };
-  }
-  return { label: 'Stretch', chip: 'bg-red-100 text-red-700', bar: 'bg-red-500' };
-}
-
-/* ─────────────────────── Small UI helpers ─────────────────────── */
-
-function EstimateTag() {
+/* ─── one college's price, and where to put a better number ─── */
+function CostEditor({ name, entry, onSave, onClose }: { name: string; entry: CostEntry | null; onSave: (e: CostEntry | null) => void; onClose: () => void }) {
+  const [kind, setKind] = useState<CostEntry['kind']>(entry?.kind || 'estimate');
+  const [net, setNet] = useState(entry && !entry.coa ? entry.net : 0);
+  const [coa, setCoa] = useState(entry?.coa || 0);
+  const [grants, setGrants] = useState(entry?.grants || 0);
+  const [workStudy, setWork] = useState(entry?.workStudy || 0);
+  const [loans, setLoans] = useState(entry?.loans || 0);
+  const letterNet = Math.max(0, coa - grants);
+  const ready = kind === 'estimate' ? net > 0 : coa > 0 || net > 0;
+  const save = () => {
+    if (kind === 'estimate') onSave({ kind, net });
+    else if (coa) onSave({ kind, net: letterNet, coa, grants, ...(workStudy ? { workStudy } : {}), ...(loans ? { loans } : {}) });
+    else onSave({ kind, net });
+  };
   return (
-    <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-teal-50 text-teal-600 text-[10px] font-semibold uppercase tracking-wide">
-      Estimate
-    </span>
-  );
-}
-
-function CardHeader({ icon, title, subtitle }: { icon: React.ReactNode; title: string; subtitle?: string }) {
-  return (
-    <div className="flex items-start gap-3 mb-5">
-      <div className="w-9 h-9 rounded-lg bg-teal-500 flex items-center justify-center flex-shrink-0">
-        {icon}
+    <div className="home-in mt-4 rounded-[20px] bg-ink/[0.035] p-4 sm:p-5">
+      <div className="inline-flex rounded-full border border-ink/12 bg-card p-1" role="group" aria-label="What kind of number">
+        {([['estimate', 'I have an estimate'], ['offer', 'I have an award letter']] as const).map(([k, label]) => (
+          <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)} className={`rounded-full px-3.5 py-1.5 text-sm font-semibold ${kind === k ? 'bg-ink text-paper' : 'text-slate-600'}`}>{label}</button>
+        ))}
       </div>
-      <div>
-        <h3 className="text-lg font-bold font-display text-primary leading-tight">{title}</h3>
-        {subtitle && <p className="text-xs text-slate-500 mt-0.5">{subtitle}</p>}
+      {kind === 'estimate' ? (
+        <div className="mt-4 max-w-md">
+          <Field label="Price per year for your family" hint={<>Use the college’s own calculator, then enter the net price it gives you. <a href={netPriceUrl(name)} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline underline-offset-2">Find it for {name}</a></>}>
+            <MoneyInput value={net} onChange={setNet} />
+          </Field>
+        </div>
+      ) : (
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Field label="Cost of attendance, per year" hint="The full price on the letter: tuition, fees, housing, food, books and travel."><MoneyInput value={coa} onChange={setCoa} /></Field>
+          <Field label="Grants and scholarships, per year" hint="Money you don’t pay back. This is what lowers the price."><MoneyInput value={grants} onChange={setGrants} /></Field>
+          <Field label="Loans offered, per year" hint="Borrowed, so it isn’t subtracted."><MoneyInput value={loans} onChange={setLoans} /></Field>
+          <Field label="Work-study, per year" hint="Earned in a campus job over the year, so it isn’t subtracted either."><MoneyInput value={workStudy} onChange={setWork} /></Field>
+          {coa > 0 && <p className="sm:col-span-2 text-[15px]">You’d pay <strong className="font-semibold">{usd(letterNet)} a year</strong>{loans > 0 && <>, of which {usd(Math.min(loans, letterNet))} could be borrowed</>}.</p>}
+        </div>
+      )}
+      <div className="mt-5 flex flex-wrap gap-2.5">
+        <button type="button" disabled={!ready} onClick={() => { save(); onClose(); }} className="btn-primary px-5 disabled:opacity-50">Save</button>
+        <button type="button" onClick={onClose} className="btn-secondary px-5">Cancel</button>
+        {entry && <button type="button" onClick={() => { onSave(null); onClose(); }} className="px-3 text-sm font-semibold text-slate-600 hover:text-red-pencil">Remove this number</button>}
       </div>
     </div>
   );
 }
 
-/* ─────────────────────────── Page ─────────────────────────── */
-
-const emptyPlan: Plan = {
-  id: null,
-  studentId: null,
-  annualBudget: 0,
-  savings: 0,
-  estimatedEFC: null,
-  incomeBracket: null,
-  notes: '',
-  netCostOverrides: {},
-};
-
-const emptyScholarshipForm = {
-  name: '',
-  amount: '',
-  type: 'scholarship',
-  status: 'potential',
-  schoolName: '',
-  deadline: '',
-  notes: '',
-};
-
-export default function FinancialPlanner() {
-  const { data: session, status } = useSession();
-  const router = useRouter();
-
-  const [overview, setOverview] = useState<ParentOverview | null>(null);
-  const [plan, setPlan] = useState<Plan>(emptyPlan);
-  const [scholarships, setScholarships] = useState<Scholarship[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [savingPlan, setSavingPlan] = useState(false);
-  const [planSaved, setPlanSaved] = useState(false);
-
-  // Per-school in-state toggle (publics only). Default = in-state.
-  const [inStateMap, setInStateMap] = useState<Record<string, boolean>>({});
-  // Projection target school.
-  const [targetSchool, setTargetSchool] = useState<string>('');
-
-  // Scholarship form
-  const [schForm, setSchForm] = useState<typeof emptyScholarshipForm>(emptyScholarshipForm);
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [showSchForm, setShowSchForm] = useState(false);
-
-  useEffect(() => {
-    if (status === 'unauthenticated') router.push('/auth/login');
-  }, [status, router]);
-
-  useEffect(() => {
-    if (status !== 'authenticated') return;
-    Promise.all([
-      fetch('/api/parent/overview').then((r) => r.json()).catch(() => ({ connected: false, students: [] })),
-      fetch('/api/parent/financial').then((r) => r.json()).catch(() => ({ plan: emptyPlan, scholarships: [] })),
-    ])
-      .then(([ov, fin]) => {
-        setOverview(ov);
-        if (fin?.plan) {
-          setPlan({
-            ...emptyPlan,
-            ...fin.plan,
-            annualBudget: Number(fin.plan.annualBudget) || 0,
-            savings: Number(fin.plan.savings) || 0,
-            estimatedEFC: fin.plan.estimatedEFC == null ? null : Number(fin.plan.estimatedEFC),
-            netCostOverrides: fin.plan.netCostOverrides || {},
-          });
-        }
-        if (Array.isArray(fin?.scholarships)) {
-          setScholarships(
-            fin.scholarships.map((s: any) => ({ ...s, amount: Number(s.amount) || 0 }))
-          );
-        }
-        setLoading(false);
-      })
-      .catch(() => setLoading(false));
-  }, [status]);
-
-  const student = overview?.students?.[0];
-  const apps = useMemo(() => student?.applications || [], [student]);
-
-  // Default the projection target once schools load.
-  useEffect(() => {
-    if (!targetSchool && apps.length > 0) setTargetSchool(apps[0].name);
-  }, [apps, targetSchool]);
-
-  const isInState = useCallback(
-    (name: string) => (name in inStateMap ? inStateMap[name] : true),
-    [inStateMap]
-  );
-
-  /* ── Persist plan ── */
-  const savePlan = useCallback(
-    async (next: Plan) => {
-      setSavingPlan(true);
-      setPlanSaved(false);
-      try {
-        const res = await fetch('/api/parent/financial', {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            action: 'savePlan',
-            studentId: student?.id || null,
-            annualBudget: next.annualBudget,
-            savings: next.savings,
-            estimatedEFC: next.estimatedEFC,
-            incomeBracket: next.incomeBracket,
-            notes: next.notes,
-            netCostOverrides: next.netCostOverrides,
-          }),
-        });
-        const data = await res.json();
-        if (data?.plan) {
-          setPlan((p) => ({ ...p, id: data.plan.id }));
-        }
-        setPlanSaved(true);
-        setTimeout(() => setPlanSaved(false), 2000);
-      } catch {
-        /* non-fatal */
-      } finally {
-        setSavingPlan(false);
-      }
-    },
-    [student]
-  );
-
-  const setOverride = useCallback(
-    (name: string, value: string) => {
-      const next = { ...plan.netCostOverrides };
-      const num = Number(value);
-      if (value === '' || !Number.isFinite(num) || num <= 0) {
-        delete next[name];
-      } else {
-        next[name] = num;
-      }
-      const updated = { ...plan, netCostOverrides: next };
-      setPlan(updated);
-      savePlan(updated);
-    },
-    [plan, savePlan]
-  );
-
-  /* ── Scholarship totals ── */
-  const scholarshipTotals = useMemo(() => {
-    let potential = 0;
-    let awarded = 0;
-    for (const s of scholarships) {
-      if (s.status === 'declined') continue;
-      if (s.status === 'awarded') awarded += s.amount;
-      else potential += s.amount;
-    }
-    return { potential, awarded };
-  }, [scholarships]);
-
-  const awardedForSchool = useCallback(
-    (name: string) => {
-      // Awarded aid tied to this school + school-agnostic awarded aid both count.
-      return scholarships
-        .filter((s) => s.status === 'awarded' && (!s.schoolName || s.schoolName === name))
-        .reduce((sum, s) => sum + s.amount, 0);
-    },
-    [scholarships]
-  );
-
-  /* ── Per-school affordability rows ── */
-  const rows = useMemo(() => {
-    const aidPct = aidPctFor(plan.incomeBracket);
-    return apps.map((a) => {
-      const type = collegeType(a.name);
-      const inState = isInState(a.name);
-      const sticker = stickerFor(a.name, inState);
-      const estAid = Math.round(sticker * aidPct);
-      const override = plan.netCostOverrides[a.name];
-      const hasOverride = typeof override === 'number' && override > 0;
-      const netAnnual = hasOverride ? override : Math.max(0, sticker - estAid);
-      const fourYear = netAnnual * 4;
-      const tier = affordability(netAnnual, plan.annualBudget);
-      const awarded = awardedForSchool(a.name);
-      // Annual "gap to cover" = net − (annual budget + per-year share of awarded aid)
-      const gap = Math.max(0, netAnnual - plan.annualBudget - awarded / 4);
-      return {
-        name: a.name,
-        type: type || 'Private',
-        isPublic: type === 'Public',
-        inState,
-        sticker,
-        estAid,
-        hasOverride,
-        netAnnual,
-        fourYear,
-        tier,
-        gap,
-      };
-    });
-  }, [apps, plan, isInState, awardedForSchool]);
-
-  const coverOverFour = (plan.annualBudget || 0) * 4 + (plan.savings || 0);
-
-  /* ── Projection for target school ── */
-  const projection = useMemo(() => {
-    const row = rows.find((r) => r.name === targetSchool) || rows[0];
-    if (!row) return null;
-    const totalCost = row.fourYear;
-    const savings = plan.savings || 0;
-    const budgetContribution = (plan.annualBudget || 0) * 4;
-    const awarded = scholarships
-      .filter((s) => s.status === 'awarded' && (!s.schoolName || s.schoolName === row.name))
-      .reduce((sum, s) => sum + s.amount, 0);
-    const covered = savings + budgetContribution + awarded;
-    const gap = Math.max(0, totalCost - covered);
-    return { row, totalCost, savings, budgetContribution, awarded, covered, gap };
-  }, [rows, targetSchool, plan, scholarships]);
-
-  /* ── Scholarship CRUD ── */
-  const resetSchForm = () => {
-    setSchForm(emptyScholarshipForm);
-    setEditingId(null);
-    setShowSchForm(false);
-  };
-
-  const submitScholarship = async () => {
-    if (!schForm.name.trim()) return;
-    const payload = {
-      name: schForm.name.trim(),
-      amount: Number(schForm.amount) || 0,
-      type: schForm.type,
-      status: schForm.status,
-      schoolName: schForm.schoolName || null,
-      deadline: schForm.deadline || null,
-      notes: schForm.notes || '',
-    };
-    try {
-      if (editingId) {
-        await fetch('/api/parent/financial', {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'updateScholarship', id: editingId, ...payload }),
-        });
-        setScholarships((list) =>
-          list.map((s) => (s.id === editingId ? ({ ...s, ...payload } as Scholarship) : s))
-        );
-      } else {
-        const res = await fetch('/api/parent/financial', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'addScholarship', studentId: student?.id || null, ...payload }),
-        });
-        const data = await res.json();
-        if (data?.scholarship) {
-          setScholarships((list) => [...list, { ...data.scholarship, amount: Number(data.scholarship.amount) || 0 }]);
-        }
-      }
-    } catch {
-      /* non-fatal */
-    }
-    resetSchForm();
-  };
-
-  const editScholarship = (s: Scholarship) => {
-    setSchForm({
-      name: s.name,
-      amount: String(s.amount || ''),
-      type: s.type,
-      status: s.status,
-      schoolName: s.schoolName || '',
-      deadline: s.deadline || '',
-      notes: s.notes || '',
-    });
-    setEditingId(s.id);
-    setShowSchForm(true);
-  };
-
-  const deleteScholarship = async (id: string) => {
-    setScholarships((list) => list.filter((s) => s.id !== id));
-    try {
-      await fetch('/api/parent/financial', {
-        method: 'DELETE',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id }),
-      });
-    } catch {
-      /* non-fatal */
-    }
-  };
-
-  /* ─────────────── Loading ─────────────── */
-  if (status === 'loading' || loading || !session) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-surface">
-        <svg className="w-6 h-6 animate-spin text-teal-500" fill="none" viewBox="0 0 24 24">
-          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-        </svg>
-      </div>
-    );
-  }
-
-  /* ─────────────── Not connected ─────────────── */
-  if (overview && !overview.connected) {
-    return (
-      <ParentLayout>
-        <Head><title>Financial Planner | AdmitsOnly</title></Head>
-        <div className="max-w-lg mx-auto mt-16">
-          <div className="bg-white rounded-2xl border border-slate-100 p-8 text-center">
-            <div className="w-16 h-16 mx-auto mb-5 rounded-2xl bg-teal-50 flex items-center justify-center">
-              <svg className="w-8 h-8 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
-              </svg>
-            </div>
-            <h2 className="text-xl font-bold font-display text-primary mb-2">Connect to Your Student</h2>
-            <p className="text-sm text-slate-500 mb-6">
-              Link your account to your student&apos;s profile to build a financial plan around their real college list.
-            </p>
-            <Link
-              href="/parent/settings"
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-teal-600 text-white text-sm font-semibold rounded-xl hover:bg-teal-700 transition-colors"
-            >
-              Go to Settings
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-              </svg>
-            </Link>
-          </div>
+function PriceRow({ cost, max, means, onSave }: { cost: SchoolCost; max: number; means: number; onSave: (e: CostEntry | null) => void }) {
+  const [open, setOpen] = useState(false);
+  const over = cost.annual !== null && means > 0 ? cost.annual - means : null;
+  return (
+    <li className="py-4">
+      <div className="grid grid-cols-1 gap-x-6 gap-y-2.5 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1.4fr)_8.5rem] items-center">
+        <div className="min-w-0">
+          <p className="font-display text-[16px] font-semibold text-primary leading-snug">{cost.name}</p>
+          <p className="mt-0.5 text-[13.5px] text-slate-600">{cost.entry ? BASIS[cost.entry.kind] : cost.publishedLabel}</p>
         </div>
-      </ParentLayout>
-    );
-  }
+        <div className="min-w-0">
+          {cost.annual !== null ? (
+            <>
+              <div className="flex items-baseline justify-between gap-3">
+                <span className="text-[17px] font-semibold tabular-nums">{cost.basis === 'published' && <span className="font-normal text-slate-600">about </span>}{usd(cost.annual)}<span className="text-[13.5px] font-normal text-slate-600"> a year</span></span>
+                {over !== null && <span className={`text-[13.5px] font-semibold whitespace-nowrap ${over > 0 ? 'text-amber-pencil' : 'text-green-pencil'}`}>{over > 0 ? `${usd(over)} over` : over === 0 ? 'Right at budget' : `${usd(-over)} under`}</span>}
+              </div>
+              <div className="relative mt-2 h-2.5" aria-hidden>
+                <div className="absolute inset-y-0 left-0 right-0 rounded-full bg-ink/[0.06]" />
+                <div className={`home-track-fill absolute inset-y-0 left-0 rounded-r-[4px] rounded-l-full ${cost.basis === 'published' ? 'fam-bar-soft' : 'fam-bar'}`} style={{ width: `${Math.max(1, (cost.annual / max) * 100)}%` }} />
+                {means > 0 && means <= max && <div className="absolute -inset-y-1 w-0.5 bg-ink rounded-full" style={{ left: `${(means / max) * 100}%` }} />}
+              </div>
+            </>
+          ) : <p className="text-[14.5px] text-slate-600">{cost.type === 'Public' ? 'Choose your home state above to see the average.' : 'No average for this one. Add your own number.'}</p>}
+        </div>
+        <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="btn-secondary !px-4 !py-2 text-sm justify-self-start sm:justify-self-end">{cost.entry ? 'Change' : 'Add a number'}</button>
+      </div>
+      {open && <CostEditor name={cost.name} entry={cost.entry} onSave={onSave} onClose={() => setOpen(false)} />}
+    </li>
+  );
+}
 
-  const firstName = student?.name?.split(' ')[0] || 'your student';
+/* ─── the four-year picture for one college ─── */
+function FourYears({ costs, plan, awards }: { costs: SchoolCost[]; plan: Plan; awards: Award[] }) {
+  const priced = costs.filter((c) => c.annual !== null);
+  const [name, setName] = useState('');
+  const pick = priced.find((c) => c.name === name) || priced.find((c) => c.basis === 'offer') || priced.find((c) => c.basis === 'estimate') || priced[0];
+  if (!pick || pick.annual === null) return null;
+  const total = pick.annual * 4;
+  const won = awards.filter((a) => a.status === 'awarded' && (!a.schoolName || a.schoolName === pick.name)).reduce((s, a) => s + a.amount * (a.per === 'year' ? 4 : 1), 0);
+  let rest = total;
+  const take = (n: number) => { const t = Math.min(rest, Math.max(0, n)); rest -= t; return t; };
+  const parts = [
+    { label: 'Outside scholarships won', value: take(won), cls: 'fam-3' },
+    { label: 'Savings', value: take(plan.savings), cls: 'fam-2' },
+    { label: 'Your yearly budget, times four', value: take(plan.annualBudget * 4), cls: 'fam-1' },
+  ];
+  return (
+    <Card aria-labelledby="four">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <CardHead id="four" title="The four-year picture" text="At this year’s price. Most colleges raise theirs a little each year." />
+        <label className="text-sm text-slate-600"><span className="sr-only">College</span>
+          <select value={pick.name} onChange={(e) => setName(e.target.value)} className={`${field} !w-auto max-w-[16rem] font-semibold`}>{priced.map((c) => <option key={c.name}>{c.name}</option>)}</select>
+        </label>
+      </div>
+      <p className="mt-5 text-[15px] text-slate-600">{pick.basis === 'published' ? 'An average college like this costs about' : 'Four years would cost about'} <strong className="font-display text-2xl text-primary font-bold tabular-nums whitespace-nowrap">{usd(total)}</strong></p>
+      <div className="mt-3 flex h-7 gap-0.5" role="img" aria-label={`Of ${usd(total)}: ${parts.map((p) => `${p.label} ${usd(p.value)}`).join(', ')}, still to cover ${usd(rest)}`}>
+        {parts.filter((p) => p.value > 0).map((p) => <div key={p.label} title={`${p.label}: ${usd(p.value)}`} className={`${p.cls} home-track-fill rounded-[4px] min-w-[3px]`} style={{ width: `${(p.value / total) * 100}%` }} />)}
+        {rest > 0 && <div title={`Still to cover: ${usd(rest)}`} className="home-track-fill rounded-[4px] flex-1 border border-dashed border-ink/35" />}
+      </div>
+      <dl className="mt-4 grid grid-cols-1 gap-x-8 gap-y-2 sm:grid-cols-2 text-[15px]">
+        {parts.map((p) => <div key={p.label} className="flex items-center justify-between gap-3"><dt className="flex items-center gap-2.5 text-slate-700"><i className={`${p.cls} w-3 h-3 rounded-[3px]`} aria-hidden />{p.label}</dt><dd className="font-semibold tabular-nums">{usd(p.value)}</dd></div>)}
+        <div className="flex items-center justify-between gap-3"><dt className="flex items-center gap-2.5 text-slate-700"><i className="w-3 h-3 rounded-[3px] border border-dashed border-ink/50" aria-hidden />Still to cover</dt><dd className={`font-semibold tabular-nums ${rest > 0 ? 'text-amber-pencil' : 'text-green-pencil'}`}>{usd(rest)}</dd></div>
+      </dl>
+      {rest > 0 && pick.basis === 'published' && <p className="mt-4 text-sm text-slate-600 leading-relaxed">Many families pay less than the published price once grants are counted. The college’s own calculator is the way to find out before applying.</p>}
+    </Card>
+  );
+}
+
+/* ─── scholarships ─── */
+const AWARD_STATUS: { id: Award['status']; label: string }[] = [{ id: 'potential', label: 'Thinking about it' }, { id: 'applied', label: 'Applied' }, { id: 'awarded', label: 'Won' }, { id: 'rejected', label: 'Not this time' }];
+
+function AwardForm({ apps, start, onSubmit, onCancel }: { apps: FamilyApp[]; start?: Award; onSubmit: (a: Omit<Award, 'id'>) => Promise<void>; onCancel: () => void }) {
+  const [f, setF] = useState<Omit<Award, 'id'>>(start || { name: '', amount: 0, per: 'total', status: 'potential', schoolName: null, deadline: null });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const put = (p: Partial<Award>) => setF((x) => ({ ...x, ...p }));
+  return (
+    <form className="home-in mt-4 rounded-[20px] bg-ink/[0.035] p-4 sm:p-5 grid grid-cols-1 gap-4 sm:grid-cols-2"
+      onSubmit={async (e) => { e.preventDefault(); if (!f.name.trim() || busy) return; setBusy(true); setError(''); try { await onSubmit(f); } catch (err) { setError((err as Error).message); setBusy(false); } }}>
+      <Field label="Name" className="sm:col-span-2"><input autoFocus required maxLength={200} value={f.name} onChange={(e) => put({ name: e.target.value })} className={field} placeholder="Rotary Club scholarship" /></Field>
+      <Field label="Amount"><MoneyInput value={f.amount} onChange={(amount) => put({ amount })} /></Field>
+      <Field label="That amount is"><select value={f.per} onChange={(e) => put({ per: e.target.value as Award['per'] })} className={field}><option value="total">in total</option><option value="year">every year, for four years</option></select></Field>
+      <Field label="Where it stands"><select value={f.status} onChange={(e) => put({ status: e.target.value as Award['status'] })} className={field}>{AWARD_STATUS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select></Field>
+      <Field label="Deadline"><input type="date" value={f.deadline || ''} onChange={(e) => put({ deadline: e.target.value || null })} className={field} /></Field>
+      <Field label="Works at" className="sm:col-span-2" hint="Awards from a college itself belong in that college’s award letter above."><select value={f.schoolName || ''} onChange={(e) => put({ schoolName: e.target.value || null })} className={field}><option value="">Any college</option>{apps.map((a) => <option key={a.id} value={a.name}>Only {a.name}</option>)}</select></Field>
+      {error && <p role="alert" className="sm:col-span-2 text-sm font-medium text-red-pencil">{error}</p>}
+      <div className="sm:col-span-2 flex gap-2.5"><button type="submit" disabled={busy || !f.name.trim()} className="btn-primary px-5 disabled:opacity-50">{busy ? 'Saving…' : 'Save'}</button><button type="button" onClick={onCancel} className="btn-secondary px-5">Cancel</button></div>
+    </form>
+  );
+}
+
+function Scholarships({ student, awards, setAwards }: { student: FamilyStudent; awards: Award[]; setAwards: (fn: (a: Award[]) => Award[]) => void }) {
+  const { reload } = useFamily();
+  const [form, setForm] = useState<'new' | string | null>(null);
+  const [error, setError] = useState('');
+  const call = async (method: string, body: unknown) => {
+    const res = await fetch('/api/parent/financial', { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(d.error || 'That did not save. Please try again.');
+    reload(); // its deadline also shows on Home and Calendar
+    return d;
+  };
+  const won = awards.filter((a) => a.status === 'awarded');
+  return (
+    <Card aria-labelledby="awards">
+      <CardHead id="awards" title="Outside scholarships" text="From clubs, employers, foundations: anything that isn’t from the college itself."
+        action={form !== 'new' ? <button type="button" onClick={() => setForm('new')} className="btn-secondary !px-4 !py-2 text-sm">Add one</button> : undefined} />
+      {form === 'new' && <AwardForm apps={student.applications} onCancel={() => setForm(null)} onSubmit={async (a) => { const d = await call('POST', { ...a, studentId: student.id }); setAwards((l) => [...l, d.scholarship]); setForm(null); }} />}
+      {error && <p role="alert" className="mt-3 text-sm font-medium text-red-pencil">{error}</p>}
+      {awards.length > 0 ? (
+        <ul className="mt-3 divide-y divide-ink/[0.07]">
+          {awards.map((a) => (
+            <li key={a.id} className="py-3.5">
+              {form === a.id ? <AwardForm apps={student.applications} start={a} onCancel={() => setForm(null)} onSubmit={async (x) => { const d = await call('PATCH', { ...x, id: a.id }); setAwards((l) => l.map((y) => (y.id === a.id ? d.scholarship : y))); setForm(null); }} /> : (
+                <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2">
+                  <div className="min-w-0 flex-1 basis-52">
+                    <p className="text-[15px] font-semibold text-primary break-words">{a.name}</p>
+                    <p className="mt-0.5 text-sm text-slate-600">{[a.amount ? `${usd(a.amount)} ${a.per === 'year' ? 'a year' : 'total'}` : 'Amount not set', a.schoolName && `only at ${a.schoolName}`, a.deadline && a.status !== 'awarded' && a.status !== 'rejected' && `due ${shortDay(a.deadline)}`].filter(Boolean).join(' · ')}</p>
+                  </div>
+                  <span className={`${a.status === 'awarded' ? 'home-tint tone-mint' : a.status === 'applied' ? 'home-tint tone-sky' : 'bg-ink/[0.06]'} rounded-full px-2.5 py-1 text-[12.5px] font-semibold`}>{AWARD_STATUS.find((s) => s.id === a.status)?.label}</span>
+                  <span className="flex gap-1 text-sm font-semibold">
+                    <button type="button" onClick={() => setForm(a.id)} aria-label={`Edit ${a.name}`} className="px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-primary hover:bg-ink/[0.05]">Edit</button>
+                    <button type="button" aria-label={`Delete ${a.name}`} onClick={async () => { setError(''); setAwards((l) => l.filter((x) => x.id !== a.id)); try { await call('DELETE', { id: a.id }); } catch (e) { setAwards((l) => [...l, a]); setError((e as Error).message); } }} className="px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-red-pencil hover:bg-ink/[0.05]">Delete</button>
+                  </span>
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+      ) : form !== 'new' && <Empty title="None yet" text="Start local. Smaller, nearby awards draw far fewer applicants than national ones." />}
+      {won.length > 0 && <p className="mt-2 text-[15px]">Won so far: <strong className="font-semibold tabular-nums">{usd(won.reduce((s, a) => s + a.amount * (a.per === 'year' ? 4 : 1), 0))}</strong> over four years</p>}
+    </Card>
+  );
+}
+
+function Costs({ student }: { student: FamilyStudent }) {
+  const [plan, setPlan] = useState<Plan | null>(null);
+  const [awards, setAwards] = useState<Award[]>([]);
+  const [failed, setFailed] = useState(false);
+  const [saving, setSaving] = useState<Saving>('idle');
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pending = useRef<Plan | null>(null);
+  const apps = student.applications;
+
+  const load = useCallback(() => {
+    setFailed(false);
+    fetch(`/api/parent/financial?studentId=${encodeURIComponent(student.id)}`).then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((d) => { setPlan(d.plan); setAwards(d.scholarships); }).catch(() => setFailed(true));
+  }, [student.id]);
+  useEffect(load, [load]);
+
+  /* Saves half a second after the last change, and straight away if the
+     parent leaves the page first, so nothing typed is lost. */
+  const push = useCallback(async (keepalive = false) => {
+    const p = pending.current;
+    if (!p) return;
+    pending.current = null;
+    if (timer.current) { clearTimeout(timer.current); timer.current = null; }
+    if (!keepalive) setSaving('saving');
+    try {
+      const res = await fetch('/api/parent/financial', { method: 'PUT', keepalive, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...p, studentId: student.id }) });
+      if (!res.ok) throw new Error();
+      if (!keepalive && !pending.current) setSaving('saved');
+    } catch { if (!keepalive) { pending.current = pending.current || p; setSaving('error'); } }
+  }, [student.id]);
+  const change = (patch: Partial<Plan>) => {
+    if (!plan) return;
+    const next = { ...plan, ...patch };
+    setPlan(next); pending.current = next; setSaving('saving');
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => push(), 500);
+  };
+  useEffect(() => {
+    const leave = () => { push(true); };
+    window.addEventListener('pagehide', leave);
+    return () => { window.removeEventListener('pagehide', leave); leave(); };
+  }, [push]);
+
+  const costs = useMemo(() => (plan ? apps.map((a) => schoolCost(a, plan.homeState, plan.costs)).sort((a, b) => (a.annual ?? 1e9) - (b.annual ?? 1e9) || a.name.localeCompare(b.name)) : []), [apps, plan]);
+
+  if (failed) return <Card className="text-center py-12"><p className="font-display text-xl font-semibold">Your numbers didn’t load</p><p className="mt-2 text-slate-600">Nothing is lost.</p><button onClick={load} className="btn-primary mt-5">Try again</button></Card>;
+  if (!plan) return <div className="h-72 rounded-[24px] bg-ink/[0.05] animate-pulse" role="status" aria-label="Loading" />;
+
+  const means = plan.annualBudget + plan.savings / 4;
+  const max = Math.max(means, ...costs.map((c) => c.annual || 0), 1);
+  const setCost = (name: string, e: CostEntry | null) => { const next = { ...plan.costs }; if (e) next[name] = e; else delete next[name]; change({ costs: next }); };
+  const first = firstNameOf(student.name);
 
   return (
-    <ParentLayout>
-      <Head><title>Financial Planner | AdmitsOnly</title></Head>
-
-      <div className="space-y-8 pb-12">
-        {/* ─── Header ─── */}
-        <div>
-          <h1 className="text-2xl font-bold font-display text-primary">Financial Planner</h1>
-          <p className="mt-1 text-slate-500">
-            Plan and compare the real cost of {firstName}&apos;s college list. All figures are estimates until you
-            enter a real award letter.
-          </p>
+    <div className="grid grid-cols-1 gap-5">
+      <Card aria-labelledby="budget">
+        <CardHead id="budget" title="What you can put toward college" text={`Only you see this page. ${first} doesn’t, and neither does a tutor.`}
+          action={<span aria-live="polite" className="text-sm text-slate-600">{saving === 'saving' ? 'Saving…' : saving === 'saved' ? 'Saved' : saving === 'error' ? <button type="button" onClick={() => push()} className="font-semibold text-red-pencil underline underline-offset-2">Not saved. Try again</button> : ''}</span>} />
+        <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <Field label="Each year, from income" hint="A number that wouldn’t strain the house."><MoneyInput value={plan.annualBudget} onChange={(annualBudget) => change({ annualBudget })} /></Field>
+          <Field label="Saved so far" hint="529 plans and other college savings."><MoneyInput value={plan.savings} onChange={(savings) => change({ savings })} /></Field>
+          <Field label="Home state" hint="Public colleges charge residents less.">
+            <select value={plan.homeState || ''} onChange={(e) => change({ homeState: e.target.value || null })} className={field}><option value="">Choose a state</option>{STATES.map((s) => <option key={s}>{s}</option>)}</select>
+          </Field>
         </div>
+        {means > 0 && <p className="mt-5 home-tint tone-mint rounded-2xl px-4 py-3 text-[15.5px]">That comes to about <strong className="font-semibold tabular-nums">{usd(means)} a year</strong>, or {usd(means * 4)} over four years, before any aid.</p>}
+      </Card>
 
-        {/* ─── 1. Family Budget ─── */}
-        <div className="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm">
-          <CardHeader
-            title="Family budget"
-            subtitle="What your family can put toward college each year, plus what you've saved."
-            icon={
-              <Ico icon={CurrencyDollar} size={18} className="text-white" />
-            }
-          />
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div>
-              <label className="block text-xs font-medium text-slate-500 mb-1.5">Annual budget (per year)</label>
-              <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">$</span>
-                <input
-                  type="number"
-                  min={0}
-                  value={plan.annualBudget || ''}
-                  onChange={(e) => setPlan({ ...plan, annualBudget: Number(e.target.value) || 0 })}
-                  placeholder="0"
-                  className="w-full pl-7 pr-3 py-2 text-sm rounded-lg border border-slate-200 focus:border-teal-400 focus:ring-1 focus:ring-teal-400 outline-none"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium text-slate-500 mb-1.5">Total savings (e.g. 529)</label>
-              <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">$</span>
-                <input
-                  type="number"
-                  min={0}
-                  value={plan.savings || ''}
-                  onChange={(e) => setPlan({ ...plan, savings: Number(e.target.value) || 0 })}
-                  placeholder="0"
-                  className="w-full pl-7 pr-3 py-2 text-sm rounded-lg border border-slate-200 focus:border-teal-400 focus:ring-1 focus:ring-teal-400 outline-none"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium text-slate-500 mb-1.5">Household income</label>
-              <select
-                value={plan.incomeBracket || ''}
-                onChange={(e) => setPlan({ ...plan, incomeBracket: e.target.value || null })}
-                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 focus:border-teal-400 focus:ring-1 focus:ring-teal-400 outline-none bg-white"
-              >
-                <option value="">Select…</option>
-                {INCOME_BRACKETS.map((b) => (
-                  <option key={b.value} value={b.value}>{b.label}</option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium text-slate-500 mb-1.5">
-                Estimated EFC / SAI <span className="text-slate-300">(optional)</span>
-              </label>
-              <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">$</span>
-                <input
-                  type="number"
-                  min={0}
-                  value={plan.estimatedEFC ?? ''}
-                  onChange={(e) => setPlan({ ...plan, estimatedEFC: e.target.value === '' ? null : Number(e.target.value) })}
-                  placeholder="0"
-                  className="w-full pl-7 pr-3 py-2 text-sm rounded-lg border border-slate-200 focus:border-teal-400 focus:ring-1 focus:ring-teal-400 outline-none"
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div className="flex items-center gap-3 px-4 py-3 rounded-xl bg-teal-50">
-              <div>
-                <p className="text-xs text-teal-700 font-medium">You can cover about</p>
-                <p className="text-xl font-bold font-display text-teal-800">{formatCurrency(coverOverFour)}</p>
-              </div>
-              <p className="text-xs text-teal-600 max-w-[14rem] leading-snug">
-                over 4 years (annual budget &times; 4 + savings). Loans &amp; scholarships add to this.
-              </p>
-            </div>
-
-            <div className="flex items-center gap-3">
-              {planSaved && <span className="text-xs text-emerald-600 font-medium">Saved</span>}
-              <button
-                onClick={() => savePlan(plan)}
-                disabled={savingPlan}
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-teal-600 text-white text-sm font-semibold rounded-xl hover:bg-teal-700 transition-colors disabled:opacity-60"
-              >
-                {savingPlan ? 'Saving…' : 'Save budget'}
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* ─── Empty (connected, no schools) ─── */}
-        {apps.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-slate-100 p-8 text-center shadow-sm">
-            <div className="w-16 h-16 mx-auto mb-5 rounded-2xl bg-teal-50 flex items-center justify-center">
-              <svg className="w-8 h-8 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-              </svg>
-            </div>
-            <h2 className="text-lg font-bold font-display text-primary mb-2">No schools on the list yet</h2>
-            <p className="text-sm text-slate-500 max-w-md mx-auto">
-              Once {firstName} adds schools to their application list, you&apos;ll see per-school affordability,
-              net-price estimates, and a 4-year projection here.
-            </p>
-          </div>
-        ) : (
+      <Card aria-labelledby="prices">
+        <CardHead id="prices" title="What each college might cost" text="Tuition, fees, housing, food and the rest, for one year." />
+        {costs.length ? (
           <>
-            {/* ─── 2. Affordability by school ─── */}
-            <div className="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm">
-              <CardHeader
-                title="Affordability by school"
-                subtitle="Estimated net price after aid, compared with your annual budget."
-                icon={
-                  <Ico icon={Table} size={18} className="text-white" />
-                }
-              />
-
-              {!plan.incomeBracket && (
-                <div className="mb-4 px-4 py-2.5 rounded-lg bg-amber-50 text-amber-700 text-xs">
-                  Select a household income bracket above to estimate grant aid. Until then, net price shows the full
-                  sticker price.
-                </div>
-              )}
-
-              <div className="overflow-x-auto -mx-2 px-2">
-                <table className="w-full text-sm min-w-[720px]">
-                  <thead>
-                    <tr className="border-b border-slate-100">
-                      <th className="text-left py-3 px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">School</th>
-                      <th className="text-right py-3 px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Sticker / yr</th>
-                      <th className="text-right py-3 px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Est. aid / yr</th>
-                      <th className="text-right py-3 px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Net / yr</th>
-                      <th className="text-right py-3 px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">4-year net</th>
-                      <th className="text-right py-3 px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Real net (award letter)</th>
-                      <th className="text-center py-3 px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Fit</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {rows.map((r) => (
-                      <tr key={r.name} className="border-b border-slate-50 align-top">
-                        <td className="py-3 px-3">
-                          <div className="font-medium text-primary">{r.name}</div>
-                          <div className="mt-1 flex items-center gap-2">
-                            <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium ${
-                              r.type === 'Private' ? 'bg-violet-50 text-violet-700' : 'bg-blue-50 text-blue-700'
-                            }`}>
-                              {r.type}
-                            </span>
-                            {r.isPublic && (
-                              <button
-                                onClick={() => setInStateMap((m) => ({ ...m, [r.name]: !r.inState }))}
-                                className="inline-flex items-center gap-1 text-[11px] font-medium text-teal-600 hover:text-teal-700"
-                              >
-                                <span className={`w-2 h-2 rounded-full ${r.inState ? 'bg-emerald-500' : 'bg-amber-500'}`} />
-                                {r.inState ? 'In-state' : 'Out-of-state'}
-                              </button>
-                            )}
-                          </div>
-                        </td>
-                        <td className="py-3 px-3 text-right text-slate-600">{formatCurrency(r.sticker)}</td>
-                        <td className="py-3 px-3 text-right text-slate-600">
-                          {r.hasOverride ? <span className="text-slate-300">—</span> : formatCurrency(r.estAid)}
-                        </td>
-                        <td className="py-3 px-3 text-right font-semibold text-primary">
-                          {formatCurrency(r.netAnnual)}
-                          {r.hasOverride && (
-                            <span className="ml-1 inline-flex items-center px-1 py-0.5 rounded bg-emerald-50 text-emerald-600 text-[10px] font-semibold">real</span>
-                          )}
-                        </td>
-                        <td className="py-3 px-3 text-right text-slate-600">{formatCurrency(r.fourYear)}</td>
-                        <td className="py-3 px-3 text-right">
-                          <div className="relative w-28 ml-auto">
-                            <span className="absolute left-2 top-1/2 -translate-y-1/2 text-slate-400 text-xs">$</span>
-                            <input
-                              type="number"
-                              min={0}
-                              defaultValue={r.hasOverride ? plan.netCostOverrides[r.name] : ''}
-                              onBlur={(e) => setOverride(r.name, e.target.value)}
-                              placeholder="—"
-                              className="w-full pl-5 pr-2 py-1.5 text-xs text-right rounded-lg border border-slate-200 focus:border-teal-400 focus:ring-1 focus:ring-teal-400 outline-none"
-                            />
-                          </div>
-                        </td>
-                        <td className="py-3 px-3 text-center">
-                          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-bold ${r.tier.chip}`}>
-                            {r.tier.label}
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-
-              <div className="mt-4 flex items-start gap-2 text-xs text-slate-400 leading-relaxed">
-                <EstimateTag />
-                <p>
-                  Sticker: Private ~{formatCurrency(STICKER.private)}, Public in-state ~{formatCurrency(STICKER.publicInState)},
-                  Public out-of-state ~{formatCurrency(STICKER.publicOutState)} per year (tuition + room &amp; board).
-                  Estimated aid is a rough heuristic from your income bracket, not a quote. For a personalized figure use each
-                  college&apos;s official <span className="font-medium text-slate-500">Net Price Calculator</span>, then enter the
-                  real net cost in the &ldquo;Real net&rdquo; column — it overrides the estimate everywhere.
-                </p>
-              </div>
-            </div>
-
-            {/* ─── 3. Scholarship & grant tracker ─── */}
-            <div className="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm">
-              <div className="flex items-start justify-between gap-3 mb-5">
-                <CardHeader
-                  title="Scholarship & grant tracker"
-                  subtitle="Track outside aid — awarded amounts reduce your remaining gap."
-                  icon={
-                    <Ico icon={Sparkle} size={18} className="text-white" />
-                  }
-                />
-                {!showSchForm && (
-                  <button
-                    onClick={() => { setSchForm(emptyScholarshipForm); setEditingId(null); setShowSchForm(true); }}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-teal-600 text-white text-sm font-semibold rounded-xl hover:bg-teal-700 transition-colors flex-shrink-0"
-                  >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                    </svg>
-                    Add
-                  </button>
-                )}
-              </div>
-
-              {/* Totals */}
-              <div className="grid grid-cols-2 gap-4 mb-5">
-                <div className="px-4 py-3 rounded-xl bg-slate-50 border border-slate-100">
-                  <p className="text-xs text-slate-500 font-medium">Potential / applied</p>
-                  <p className="text-lg font-bold font-display text-slate-700">{formatCurrency(scholarshipTotals.potential)}</p>
-                </div>
-                <div className="px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-100">
-                  <p className="text-xs text-emerald-600 font-medium">Awarded</p>
-                  <p className="text-lg font-bold font-display text-emerald-700">{formatCurrency(scholarshipTotals.awarded)}</p>
-                </div>
-              </div>
-
-              {/* Form */}
-              {showSchForm && (
-                <div className="mb-5 p-4 rounded-xl border border-teal-100 bg-teal-50/40">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                    <div className="lg:col-span-2">
-                      <label className="block text-xs font-medium text-slate-500 mb-1">Name</label>
-                      <input
-                        value={schForm.name}
-                        onChange={(e) => setSchForm({ ...schForm, name: e.target.value })}
-                        placeholder="e.g. National Merit Scholarship"
-                        className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 focus:border-teal-400 focus:ring-1 focus:ring-teal-400 outline-none"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-medium text-slate-500 mb-1">Amount</label>
-                      <div className="relative">
-                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">$</span>
-                        <input
-                          type="number"
-                          min={0}
-                          value={schForm.amount}
-                          onChange={(e) => setSchForm({ ...schForm, amount: e.target.value })}
-                          placeholder="0"
-                          className="w-full pl-7 pr-3 py-2 text-sm rounded-lg border border-slate-200 focus:border-teal-400 focus:ring-1 focus:ring-teal-400 outline-none"
-                        />
-                      </div>
-                    </div>
-                    <div>
-                      <label className="block text-xs font-medium text-slate-500 mb-1">Type</label>
-                      <select
-                        value={schForm.type}
-                        onChange={(e) => setSchForm({ ...schForm, type: e.target.value })}
-                        className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 focus:border-teal-400 focus:ring-1 focus:ring-teal-400 outline-none bg-white"
-                      >
-                        <option value="scholarship">Scholarship</option>
-                        <option value="grant">Grant</option>
-                        <option value="loan">Loan</option>
-                        <option value="other">Other</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label className="block text-xs font-medium text-slate-500 mb-1">Status</label>
-                      <select
-                        value={schForm.status}
-                        onChange={(e) => setSchForm({ ...schForm, status: e.target.value })}
-                        className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 focus:border-teal-400 focus:ring-1 focus:ring-teal-400 outline-none bg-white"
-                      >
-                        <option value="potential">Potential</option>
-                        <option value="applied">Applied</option>
-                        <option value="awarded">Awarded</option>
-                        <option value="declined">Declined</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label className="block text-xs font-medium text-slate-500 mb-1">School (optional)</label>
-                      <select
-                        value={schForm.schoolName}
-                        onChange={(e) => setSchForm({ ...schForm, schoolName: e.target.value })}
-                        className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 focus:border-teal-400 focus:ring-1 focus:ring-teal-400 outline-none bg-white"
-                      >
-                        <option value="">Any / general</option>
-                        {apps.map((a) => <option key={a.id} value={a.name}>{a.name}</option>)}
-                      </select>
-                    </div>
-                    <div>
-                      <label className="block text-xs font-medium text-slate-500 mb-1">Deadline (optional)</label>
-                      <input
-                        type="date"
-                        value={schForm.deadline}
-                        onChange={(e) => setSchForm({ ...schForm, deadline: e.target.value })}
-                        className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 focus:border-teal-400 focus:ring-1 focus:ring-teal-400 outline-none"
-                      />
-                    </div>
-                  </div>
-                  <div className="mt-3 flex items-center gap-2">
-                    <button
-                      onClick={submitScholarship}
-                      disabled={!schForm.name.trim()}
-                      className="px-4 py-2 bg-teal-600 text-white text-sm font-semibold rounded-lg hover:bg-teal-700 transition-colors disabled:opacity-50"
-                    >
-                      {editingId ? 'Save changes' : 'Add scholarship'}
-                    </button>
-                    <button onClick={resetSchForm} className="px-4 py-2 text-sm font-medium text-slate-500 hover:text-slate-700">
-                      Cancel
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {/* List */}
-              {scholarships.length === 0 ? (
-                <p className="text-sm text-slate-400 text-center py-6">
-                  No scholarships tracked yet. Add merit awards, grants, or outside scholarships to see them subtracted from your gap.
-                </p>
-              ) : (
-                <div className="space-y-2">
-                  {scholarships.map((s) => {
-                    const statusStyle: Record<string, string> = {
-                      potential: 'bg-slate-100 text-slate-600',
-                      applied: 'bg-blue-50 text-blue-700',
-                      awarded: 'bg-emerald-100 text-emerald-700',
-                      declined: 'bg-red-50 text-red-600',
-                    };
-                    return (
-                      <div key={s.id} className="flex items-center gap-3 p-3 rounded-xl border border-slate-100 hover:bg-slate-50/50 transition-colors">
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className="font-medium text-primary text-sm truncate">{s.name}</span>
-                            <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold ${statusStyle[s.status] || statusStyle.potential}`}>
-                              {s.status}
-                            </span>
-                            <span className="text-[11px] text-slate-400 capitalize">{s.type}</span>
-                          </div>
-                          {(s.schoolName || s.deadline) && (
-                            <div className="mt-0.5 text-xs text-slate-400 flex items-center gap-2 flex-wrap">
-                              {s.schoolName && <span>{s.schoolName}</span>}
-                              {s.deadline && <span>Due {s.deadline}</span>}
-                            </div>
-                          )}
-                        </div>
-                        <div className="text-sm font-bold font-display text-primary flex-shrink-0">{formatCurrency(s.amount)}</div>
-                        <div className="flex items-center gap-1 flex-shrink-0">
-                          <button onClick={() => editScholarship(s)} className="p-1.5 text-slate-400 hover:text-teal-600" aria-label="Edit">
-                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                            </svg>
-                          </button>
-                          <button onClick={() => deleteScholarship(s.id)} className="p-1.5 text-slate-400 hover:text-red-500" aria-label="Delete">
-                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                            </svg>
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-
-            {/* ─── 4. 4-year projection / summary ─── */}
-            <div className="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm">
-              <div className="flex items-start justify-between gap-3 mb-5 flex-wrap">
-                <CardHeader
-                  title="4-year projection"
-                  subtitle="Estimated total cost, minus what you've lined up, equals the gap to close."
-                  icon={
-                    <Ico icon={ChartBar} size={18} className="text-white" />
-                  }
-                />
-                <div className="flex-shrink-0">
-                  <label className="block text-xs font-medium text-slate-500 mb-1">Target school</label>
-                  <select
-                    value={targetSchool}
-                    onChange={(e) => setTargetSchool(e.target.value)}
-                    className="px-3 py-2 text-sm rounded-lg border border-slate-200 focus:border-teal-400 focus:ring-1 focus:ring-teal-400 outline-none bg-white"
-                  >
-                    {apps.map((a) => <option key={a.id} value={a.name}>{a.name}</option>)}
-                  </select>
-                </div>
-              </div>
-
-              {projection && (
-                <>
-                  {/* Numbers */}
-                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
-                    <div className="px-4 py-3 rounded-xl bg-slate-50 border border-slate-100">
-                      <p className="text-xs text-slate-500 font-medium flex items-center gap-1">
-                        4-yr {projection.row.hasOverride ? 'net cost' : 'est. cost'}
-                        {!projection.row.hasOverride && <EstimateTag />}
-                      </p>
-                      <p className="text-lg font-bold font-display text-primary">{formatCurrency(projection.totalCost)}</p>
-                    </div>
-                    <div className="px-4 py-3 rounded-xl bg-slate-50 border border-slate-100">
-                      <p className="text-xs text-slate-500 font-medium">Savings</p>
-                      <p className="text-lg font-bold font-display text-slate-700">{formatCurrency(projection.savings)}</p>
-                    </div>
-                    <div className="px-4 py-3 rounded-xl bg-slate-50 border border-slate-100">
-                      <p className="text-xs text-slate-500 font-medium">Budget &times; 4</p>
-                      <p className="text-lg font-bold font-display text-slate-700">{formatCurrency(projection.budgetContribution)}</p>
-                    </div>
-                    <div className="px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-100">
-                      <p className="text-xs text-emerald-600 font-medium">Awarded aid</p>
-                      <p className="text-lg font-bold font-display text-emerald-700">{formatCurrency(projection.awarded)}</p>
-                    </div>
-                  </div>
-
-                  {/* Stacked bar: coverage vs total */}
-                  <div className="mb-3">
-                    <div className="flex items-center justify-between text-xs text-slate-500 mb-1.5">
-                      <span>Coverage vs. 4-year cost</span>
-                      <span>{formatCurrency(projection.covered)} of {formatCurrency(projection.totalCost)}</span>
-                    </div>
-                    <div className="h-8 w-full rounded-lg bg-slate-100 overflow-hidden flex">
-                      {(() => {
-                        const total = Math.max(projection.totalCost, projection.covered, 1);
-                        const seg = (v: number) => `${(v / total) * 100}%`;
-                        return (
-                          <>
-                            <div className="h-full bg-teal-500" style={{ width: seg(projection.savings) }} title="Savings" />
-                            <div className="h-full bg-teal-400" style={{ width: seg(projection.budgetContribution) }} title="Budget × 4" />
-                            <div className="h-full bg-emerald-500" style={{ width: seg(projection.awarded) }} title="Awarded aid" />
-                          </>
-                        );
-                      })()}
-                    </div>
-                    <div className="mt-2 flex items-center gap-4 text-[11px] text-slate-500 flex-wrap">
-                      <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-teal-500" />Savings</span>
-                      <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-teal-400" />Budget &times; 4</span>
-                      <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-emerald-500" />Awarded aid</span>
-                      <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-slate-200" />Remaining gap</span>
-                    </div>
-                  </div>
-
-                  {/* Gap callout */}
-                  <div className={`mt-5 flex items-center justify-between gap-4 px-5 py-4 rounded-xl ${
-                    projection.gap <= 0 ? 'bg-emerald-50 border border-emerald-100' : 'bg-red-50 border border-red-100'
-                  }`}>
-                    <div>
-                      <p className={`text-xs font-semibold ${projection.gap <= 0 ? 'text-emerald-600' : 'text-red-600'}`}>
-                        {projection.gap <= 0 ? 'Fully covered' : 'Remaining gap to close (4 years)'}
-                      </p>
-                      <p className={`text-2xl font-bold font-display ${projection.gap <= 0 ? 'text-emerald-700' : 'text-red-700'}`}>
-                        {projection.gap <= 0 ? formatCurrency(0) : formatCurrency(projection.gap)}
-                      </p>
-                    </div>
-                    <p className="text-xs text-slate-500 max-w-xs leading-snug hidden sm:block">
-                      {projection.gap <= 0
-                        ? `Your savings, budget, and awarded aid cover ${projection.row.name} over 4 years.`
-                        : `That's about ${formatCurrency(projection.gap / 4)}/yr to find through additional aid, loans, or scholarships.`}
-                    </p>
-                  </div>
-                </>
-              )}
-            </div>
+            <p className="mt-3 text-sm text-slate-600 leading-relaxed">
+              {means > 0 && <><span className="inline-block w-0.5 h-3.5 bg-ink rounded-full align-middle mr-2" aria-hidden />The line marks your {usd(means)} a year. </>}
+              Lighter bars are national averages, not that college’s own price: {usd(SECTOR_COST.private)} private, {usd(SECTOR_COST.publicIn)} public in state, {usd(SECTOR_COST.publicOut)} public out of state in 2025–26 (<a href={COST_SOURCE.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">{COST_SOURCE.label}</a>).
+            </p>
+            <ul className="mt-2 divide-y divide-ink/[0.07]">{costs.map((c, i) => <PriceRow key={`${c.name}-${i}`} cost={c} max={max} means={means} onSave={(e) => setCost(c.name, e)} />)}</ul>
           </>
-        )}
-      </div>
-    </ParentLayout>
+        ) : <Empty title="No colleges yet" text={`When ${first} adds colleges, their prices show up here.`} />}
+      </Card>
+
+      <FourYears costs={costs} plan={plan} awards={awards} />
+      <Scholarships student={student} awards={awards} setAwards={(fn) => setAwards(fn)} />
+
+      <section aria-labelledby="aid" className="home-tint tone-lavender rounded-[24px] p-5 sm:p-7">
+        <h2 id="aid" className="text-xl font-semibold">Three things that change the price</h2>
+        <ol className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-3 text-[15px] text-slate-700 leading-relaxed">
+          <li><h3 className="font-semibold text-primary">The college’s calculator</h3>Colleges that take federal aid must offer a Net Price Calculator. It takes about ten minutes and beats any average.</li>
+          <li><h3 className="font-semibold text-primary">The FAFSA</h3>Opens the door to federal grants, loans and work-study, and many states and colleges use it too. It’s free at <a href="https://studentaid.gov" target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline underline-offset-2">studentaid.gov</a>.</li>
+          <li><h3 className="font-semibold text-primary">The CSS Profile</h3>A second form many private colleges use to give out their own money. Check each college’s aid page for its date.</li>
+        </ol>
+      </section>
+    </div>
+  );
+}
+
+export default function ParentCosts() {
+  return (
+    <ParentPage title="Costs" heading={<>What college <Swipe>really costs</Swipe></>} lead="Start with averages, swap in real numbers as you get them, and see how each college compares with what you can spend.">
+      {({ student }) => <Costs key={student.id} student={student} />}
+    </ParentPage>
   );
 }

@@ -23,14 +23,18 @@
                  community channels; no emails sent to other students
      access      the authorization holes fixed in the November audit stay
                  fixed; the health check doesn't leak; DOB can't be rewritten
+     family      parents and tutors get only what the student was told they
+                 share; no reaching another family; codes can't be guessed
      payments    checkout endpoints require sign-in and validate input;
                  the PayPal secret never reaches the browser
+     forms       the open forms check input and stop floods
      ai          Adam's instructions disclose it's an AI and carry the
                  teen-safety rules
    ────────────────────────────────────────────────────────────────────── */
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
@@ -380,6 +384,80 @@ async function round(n) {
     expect(again.status === 410, `joining an ended room: expected 410, got ${again.status}`);
   });
 
+  /* family: what a connected adult is sent, and what they can touch */
+  {
+    const kid = new Client(), mom = new Client(), stranger = new Client(), tutor = new Client();
+    const people = [[kid, 'student', 16], [mom, 'parent', 45], [stranger, 'parent', 44], [tutor, 'educator', 30]];
+    for (const [c, role, age] of people) { const u = await signUp(c, { role, age, name: `Fam ${role}` }); created.push(u.email); await c.signIn(u.email, GOOD_PW); }
+    const kidId = (await kid.req('GET', '/api/auth/session')).json?.user?.id;
+    await kid.req('PUT', '/api/applications', { applications: [{ id: 'x1', name: 'Rice University', type: 'RD', deadline: '2099-01-04', status: 'in_progress', priority: 'PRIVATE-RANK', notes: 'PRIVATE-NOTE', tasks: [{ id: 't', label: 'Essay', done: false }] }] });
+    await kid.req('POST', '/api/essays', { title: 'Family test essay', prompt: 'p', content: 'PRIVATE-ESSAY '.repeat(12) });
+    const code = (await kid.req('GET', '/api/connection-code')).json?.code;
+
+    await check('family', 'nothing is shared before the student connects someone', async () => {
+      const r = await mom.req('GET', '/api/parent/overview');
+      expect(r.status === 200 && r.json?.students?.length === 0, `got ${r.status} with ${r.json?.students?.length} student(s)`);
+    });
+    await check('family', 'a parent never receives notes, rankings or essay text', async () => {
+      const c = await mom.req('POST', '/api/connection-code', { code, role: 'tutor' });
+      expect(c.status === 200, `connecting returned ${c.status}`);
+      const r = await mom.req('GET', '/api/parent/overview');
+      expect(r.json?.students?.[0]?.applications?.length === 1, 'the shared list did not arrive');
+      expect(r.json.students[0].role === 'parent', 'the request chose its own role');
+      for (const word of ['PRIVATE-NOTE', 'PRIVATE-RANK', 'PRIVATE-ESSAY', 'overallScore', 'gpa']) expect(!r.text.includes(word), `sent ${word}`);
+    });
+    await check('family', "a tutor never receives a student's private notes", async () => {
+      const c = await tutor.req('POST', '/api/connection-code', { code });
+      expect(c.status === 200, `connecting returned ${c.status}`);
+      const a = await tutor.req('GET', `/api/educator/student-progress?studentId=${kidId}`);
+      expect(a.status === 200 && a.text.includes('Rice University'), `progress returned ${a.status}`);
+      const b = await tutor.req('GET', '/api/educator/student-progress');
+      for (const r of [a, b]) expect(!/PRIVATE-(NOTE|RANK)/.test(r.text), 'private notes were sent');
+    });
+    await check('family', "a parent cannot reach another family's to-dos or money", async () => {
+      const made = await mom.req('POST', '/api/parent/action-items', { label: 'File the FAFSA' });
+      const id = made.json?.item?.id;
+      expect(id, `could not add a to-do (${made.status})`);
+      const put = await stranger.req('PUT', '/api/parent/action-items', { id, done: true });
+      const del = await stranger.req('DELETE', '/api/parent/action-items', { id });
+      const list = await mom.req('GET', '/api/parent/action-items');
+      expect(put.status === 404, `edit: expected 404, got ${put.status}`);
+      expect(list.json?.items?.some((i) => i.id === id && !i.done), `delete by a stranger went through (${del.status})`);
+      await mom.req('PUT', '/api/parent/financial', { studentId: kidId, annualBudget: 12345, savings: 0, homeState: 'TX', costs: {} });
+      const peek = await stranger.req('GET', `/api/parent/financial?studentId=${kidId}`);
+      expect(!peek.text.includes('12345'), "a stranger read the family's budget");
+    });
+    await check('family', 'a student account cannot use a code to watch another student', async () => {
+      const other = new Client(); const u = await signUp(other); created.push(u.email); await other.signIn(u.email, GOOD_PW);
+      const r = await other.req('POST', '/api/connection-code', { code });
+      expect(r.status === 403, `expected 403, got ${r.status}`);
+    });
+    await check('family', 'connecting by invite link takes a signed-in student', async () => {
+      const invite = (await stranger.req('GET', '/api/connection-code')).json?.code;
+      const out = await new Client().req('POST', `/api/family/${invite}`);
+      const adult = await mom.req('POST', `/api/family/${invite}`);
+      expect(out.status === 401, `signed out: expected 401, got ${out.status}`);
+      expect(adult.status === 403, `parent: expected 403, got ${adult.status}`);
+      const info = await new Client().req('GET', `/api/family/${invite}`);
+      expect(info.status === 200 && Object.keys(info.json).sort().join(',') === 'connected,parentName', `the link exposed ${Object.keys(info.json || {})}`);
+    });
+    await check('family', 'guessing connection codes is cut off', async () => {
+      let last = 0;
+      for (let i = 0; i < 12 && last !== 429; i++) last = (await stranger.req('POST', '/api/connection-code', { code: `ZZZZ-Z${String(i).padStart(3, '2')}` })).status;
+      expect(last === 429, `still answering ${last} after 12 wrong codes`);
+    });
+    await check('family', 'disconnecting ends access at once', async () => {
+      const mine = (await kid.req('GET', '/api/connection-code')).json;
+      const conn = (await mom.req('GET', '/api/parent/overview')).json.students[0].connectionId;
+      const bad = await stranger.req('DELETE', '/api/connection-code', { connectionId: conn });
+      expect((await mom.req('GET', '/api/parent/overview')).json.students.length === 1, `a stranger ended the connection (${bad.status})`);
+      await kid.req('DELETE', '/api/connection-code', { connectionId: conn });
+      expect((await mom.req('GET', '/api/parent/overview')).json.students.length === 0, 'still sharing after the student disconnected');
+      expect(mine, 'no connection list');
+    });
+    await q(`DELETE FROM "auth_throttle" WHERE "key" LIKE 'code:%' OR "key" LIKE 'codeip:%'`).catch(() => {});
+  }
+
   await check('access', 'public health check reveals nothing but status', async () => {
     const r = await new Client().req('GET', '/api/health');
     expect(r.json && Object.keys(r.json).join(',') === 'status', `health exposed: ${Object.keys(r.json || {}).join(',')}`);
@@ -478,6 +556,114 @@ async function round(n) {
     expect(!/personally guided hundreds/.test(src), 'persona still claims human experience');
   });
 
+  /* every endpoint, by role. The list is read from the code, so an endpoint
+     added later is covered the day it is written. */
+  const routes = [];
+  (function walk(dir, base) {
+    for (const f of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (f.isDirectory()) walk(path.join(dir, f.name), `${base}/${f.name}`);
+      else if (f.name.endsWith('.ts')) routes.push(`${base}/${f.name.replace(/\.ts$/, '')}`.replace(/\/index$/, ''));
+    }
+  })(path.join(ROOT, 'pages/api'), '/api');
+  const live = (r) => r.replace(/\[[^\]]+\]/g, 'nope');
+  // Open on purpose: sign-in, sign-up, password reset, the contact form, email
+  // unsubscribe links (signed), the health check, page-view counts, an invite's
+  // own page, and the signed cron jobs (they refuse with 401 like the rest).
+  const OPEN = [/^\/api\/auth\//, /^\/api\/contact$/, /^\/api\/subscribe$/, /^\/api\/unsubscribe$/, /^\/api\/health$/, /^\/api\/analytics$/, /^\/api\/join\//, /^\/api\/paypal\/config$/];
+  const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'];
+  const sweep = async (client, list) => {
+    const jobs = list.flatMap((r) => METHODS.map((m) => [r, m]));
+    const out = [];
+    for (let i = 0; i < jobs.length; i += 8) {
+      out.push(...await Promise.all(jobs.slice(i, i + 8).map(async ([r, m]) => ({ r, m, status: (await client.req(m, live(r), m === 'GET' ? undefined : {})).status }))));
+    }
+    return out;
+  };
+  await check('access', 'every endpoint refuses a visitor who is not signed in', async () => {
+    const out = await sweep(new Client(), routes.filter((r) => !OPEN.some((o) => o.test(r))));
+    // The news job answers 503 when no CRON_SECRET is set: also a refusal.
+    const bad = out.filter((x) => (x.status < 400 || x.status >= 500) && !(x.r === '/api/cron/news' && x.status === 503));
+    expect(bad.length === 0, bad.map((x) => `${x.m} ${x.r} -> ${x.status}`).join('; '));
+  });
+  await check('access', 'every admin endpoint refuses students, parents and tutors', async () => {
+    const adminRoutes = routes.filter((r) => r.startsWith('/api/admin/'));
+    expect(adminRoutes.length > 10, 'admin endpoints not found');
+    for (const role of ['student', 'parent', 'educator']) {
+      const c = new Client(); const u = await signUp(c, { role, age: role === 'student' ? 16 : 40 }); created.push(u.email);
+      expect((await c.signIn(u.email, u.password)).ok, `${role} could not sign in`);
+      const bad = (await sweep(c, adminRoutes)).filter((x) => ![401, 403, 405].includes(x.status));
+      expect(bad.length === 0, `${role}: ${bad.map((x) => `${x.m} ${x.r} -> ${x.status}`).join('; ')}`);
+    }
+  });
+  await check('access', 'no endpoint breaks on empty or odd input', async () => {
+    const teenOut = await sweep(teen, routes.filter((r) => !/^\/api\/(auth|contact|admin|account)/.test(r)));
+    const bad = teenOut.filter((x) => x.status >= 500 && x.status !== 503);
+    expect(bad.length === 0, bad.map((x) => `${x.m} ${x.r} -> ${x.status}`).join('; '));
+  });
+
+  /* signing out everywhere */
+  await check('sign-in', 'changing a password signs out every other device', async () => {
+    const a = new Client(); const b = new Client(); const u = await signUp(a, { age: 17 }); created.push(u.email);
+    await a.signIn(u.email, u.password); await b.signIn(u.email, u.password);
+    expect((await b.req('GET', '/api/profile')).status === 200, 'the second device was not signed in to begin with');
+    const wrong = await a.req('POST', '/api/auth/change-password', { currentPassword: 'not it at all', newPassword: 'Another good one 77' });
+    expect(wrong.status === 400, `wrong current password: expected 400, got ${wrong.status}`);
+    const r = await a.req('POST', '/api/auth/change-password', { currentPassword: u.password, newPassword: 'Another good one 77' });
+    expect(r.status === 200, `change refused: ${r.status} ${r.json?.error || ''}`);
+    const after = await b.req('GET', '/api/profile');
+    expect(after.status === 401, `the other device still works (${after.status})`);
+    expect(!(await b.req('GET', '/api/auth/session')).json?.user, 'the other device still has a session');
+    expect((await new Client().signIn(u.email, 'Another good one 77')).ok, 'the new password does not work');
+    expect(!(await new Client().signIn(u.email, u.password)).ok, 'the old password still works');
+  });
+  await check('sign-in', 'resetting a password signs out every device and works once', async () => {
+    const a = new Client(); const u = await signUp(a, { age: 17 }); created.push(u.email);
+    await a.signIn(u.email, u.password);
+    const token = createHash('sha256').update(stamp()).digest('hex');
+    await new Client().req('GET', `/api/auth/reset-password?token=${token}`); // makes sure the table exists
+    const [{ id }] = await q(`SELECT "id" FROM "users" WHERE "email" = $1`, [u.email.toLowerCase()]);
+    await q(`INSERT INTO "password_reset_tokens" ("id","userId","tokenHash","expiresAt") VALUES ($1,$2,$3, NOW() + INTERVAL '1 hour')`, [`prt_${stamp()}`, id, createHash('sha256').update(token).digest('hex')]);
+    const c = new Client();
+    const r = await c.req('POST', '/api/auth/reset-password', { token, password: 'Another good one 78' });
+    expect(r.status === 200, `reset refused: ${r.status} ${r.json?.error || ''}`);
+    expect((await a.req('GET', '/api/profile')).status === 401, 'the old sign-in still works');
+    expect((await c.req('POST', '/api/auth/reset-password', { token, password: 'Another good one 79' })).status === 400, 'the link worked twice');
+    await q(`DELETE FROM "password_reset_tokens" WHERE "userId" = $1`, [id]);
+  });
+  await check('sign-in', 'shared demo logins cannot have their password changed', async () => {
+    const c = new Client();
+    const s = await c.signIn('demo.student@admitsonly.com', 'Student@2026');
+    if (!s.ok) return; // demo accounts not seeded here
+    const r = await c.req('POST', '/api/auth/change-password', { currentPassword: 'Student@2026', newPassword: 'Another good one 80' });
+    expect(r.status === 403, `expected 403, got ${r.status}`);
+  });
+
+  /* open forms */
+  await check('forms', 'the contact form checks its input and stops floods and robots', async () => {
+    const c = new Client(); const mark = `sec-test-${stamp()}`;
+    const send = (over = {}) => c.req('POST', '/api/contact', { name: 'Sec Test', email: `${mark}@example.com`, message: mark, ...over });
+    expect((await send({ email: 'not an email' })).status === 400, 'a bad email was accepted');
+    expect((await send({ name: { a: 1 } })).status === 400, 'an object was accepted as a name');
+    await send({ website: 'http://spam.example' });
+    expect((await q(`SELECT 1 FROM "contact_submissions" WHERE "message" = $1`, [mark])).length === 0, 'a robot message was saved');
+    let last = 0; for (let i = 0; i < 8; i++) last = (await send()).status;
+    expect(last === 429, `no limit after 8 messages (${last})`);
+    await q(`DELETE FROM "contact_submissions" WHERE "message" = $1`, [mark]);
+    await q(`DELETE FROM "auth_throttle" WHERE "key" LIKE 'contact:%'`);
+    await send({ message: `${mark} menus`, grade: '11th', topic: '<b>made up</b>' });
+    const kept = await q(`SELECT "message" FROM "contact_submissions" WHERE "message" LIKE $1`, [`%${mark} menus`]);
+    expect(kept.length === 1 && kept[0].message.includes('11th') && !kept[0].message.includes('made up'), 'the form menus are not checked against their lists');
+    await q(`DELETE FROM "contact_submissions" WHERE "message" LIKE $1`, [`%${mark} menus`]);
+    await q(`DELETE FROM "auth_throttle" WHERE "key" LIKE 'contact:%'`);
+  });
+  await check('forms', 'sign-up refuses odd names and emails', async () => {
+    const c = new Client();
+    for (const over of [{ name: 'x'.repeat(200) }, { name: '   ' }, { email: 'sec-test-<b>@example.com' }]) {
+      const r = await signUp(c, over);
+      expect(r.status === 400, `${JSON.stringify(over).slice(0, 40)}: expected 400, got ${r.status}`);
+    }
+  });
+
   /* cleanup */
   if (created.length) {
     await q(`DELETE FROM "users" WHERE "email" = ANY($1::text[])`, [created.map((e) => e.toLowerCase())]);
@@ -495,7 +681,7 @@ for (let n = 1; n <= ROUNDS; n++) {
   await round(n);
   // The suite's own sign-in failures count toward the per-address limit;
   // clear them so repeated rounds test the same conditions.
-  await q(`DELETE FROM "auth_throttle" WHERE "key" LIKE 'ip:%'`).catch(() => {});
+  await q(`DELETE FROM "auth_throttle" WHERE "key" LIKE 'ip:%' OR "key" LIKE 'signup:%' OR "key" LIKE 'pwchange%' OR "key" LIKE 'reset:%'`).catch(() => {});
   const failed = results.filter((r) => !r.ok);
   if (failed.length) failedRounds++;
   console.log(`\nRound ${n}/${ROUNDS}: ${results.length - failed.length}/${results.length} passed (${((Date.now() - t0) / 1000).toFixed(1)}s)`);

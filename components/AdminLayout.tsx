@@ -3,6 +3,7 @@ import { signOutAndForget } from '../lib/authHint';
 import { useRouter } from 'next/router';
 import { useSession } from 'next-auth/react';
 import { useState, type ReactNode } from 'react';
+import { TopWash } from './SideNav';
 import LogoMark from './LogoMark';
 import { Ico, BookOpenText, CalendarDots, ChartLineUp, ChatsCircle, CurrencyDollar, Gauge, GearSix, List, Newspaper, PenNib, ShieldCheck, SignOut, Sparkle, Student, Users, VideoCamera, X } from './icons';
 
@@ -33,8 +34,8 @@ const adminLinks = [
   },
   {
     href: '/admin/essays',
-    label: 'Essays',
-    mobileLabel: 'Essays',
+    label: 'Essay reviews',
+    mobileLabel: 'Reviews',
     icon: <Ico icon={PenNib} tone="butter" className="quiet" />,
   },
   {
@@ -101,7 +102,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-screen bg-surface">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex flex-col w-64 bg-primary">
+      <aside className="hidden lg:flex flex-col w-64 flex-none bg-primary sticky top-0 h-screen">
         <div className="p-5 border-b border-white/10">
           <Link href="/" className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl logo-tile flex items-center justify-center">
@@ -116,7 +117,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
           </Link>
         </div>
 
-        <nav className="flex-1 p-4 space-y-1">
+        <nav className="flex-1 p-4 space-y-1 overflow-y-auto" aria-label="Admin pages">
           {adminLinks.map((link) => {
             const active = router.pathname === link.href;
             return (
@@ -271,8 +272,9 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
         </header>
 
         {/* Page content */}
-        <main className="flex-1 p-4 lg:p-8 overflow-auto">
-          {children}
+        <main className="relative flex-1 p-4 lg:p-8 overflow-x-hidden">
+          <TopWash />
+          <div className="relative">{children}</div>
         </main>
       </div>
 

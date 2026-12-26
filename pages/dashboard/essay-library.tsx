@@ -4,6 +4,7 @@ import { useEffect, useState, useMemo, useRef } from 'react';
 import Head from 'next/head';
 import DashboardLayout from '../../components/DashboardLayout';
 import PageHeader from '../../components/PageHeader';
+import EssayCheckout from '../../components/EssayCheckout';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 
 /* ── Types (mirror /api/sample-essays) ── */
@@ -40,23 +41,6 @@ interface ReaderDoc {
   previewFraction?: number;
   fullWordCount?: number;
 }
-interface PaypalTier {
-  id: 'uc' | 'all';
-  name: string;
-  scope: string;
-  price: number;
-  includes: string;
-  currency?: string;
-}
-interface PaypalConfig {
-  configured: boolean;
-  clientId: string | null;
-  env?: 'sandbox' | 'live';
-  price?: number;
-  currency?: string;
-  tiers?: PaypalTier[];
-}
-
 const UC_SLUG = 'university-of-california';
 
 const TYPE_COLORS: Record<string, string> = {
@@ -68,27 +52,6 @@ const TYPE_COLORS: Record<string, string> = {
 
 function typeColor(t: string): string {
   return TYPE_COLORS[t] || 'bg-slate-100 text-slate-500';
-}
-
-/* ── PayPal SDK loader — injected exactly once per page ── */
-let paypalSdkPromise: Promise<any> | null = null;
-function ensurePaypalSdk(clientId: string): Promise<any> {
-  if (typeof window === 'undefined') return Promise.reject(new Error('no window'));
-  if ((window as any).paypal) return Promise.resolve((window as any).paypal);
-  if (paypalSdkPromise) return paypalSdkPromise;
-  paypalSdkPromise = new Promise((resolve, reject) => {
-    const s = document.createElement('script');
-    s.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(clientId)}&currency=USD&intent=capture`;
-    s.async = true;
-    s.onload = () =>
-      (window as any).paypal ? resolve((window as any).paypal) : reject(new Error('paypal missing'));
-    s.onerror = () => {
-      paypalSdkPromise = null; // allow a later retry
-      reject(new Error('sdk load failed'));
-    };
-    document.body.appendChild(s);
-  });
-  return paypalSdkPromise;
 }
 
 export default function EssaySamples() {
@@ -111,14 +74,12 @@ export default function EssaySamples() {
   useEscapeKey(!!reader, () => setReader(null));
   const [loadingDoc, setLoadingDoc] = useState(false);
 
-  /* Checkout state */
-  const [config, setConfig] = useState<PaypalConfig | null>(null);
-  const [captureError, setCaptureError] = useState<string | null>(null);
-  const [paypalLoadError, setPaypalLoadError] = useState(false);
   const [purchased, setPurchased] = useState(false); // just-purchased confirmation
   const [purchasedScope, setPurchasedScope] = useState<string>('all');
+  const [plans, setPlans] = useState(false); // the "open the whole library" window
+  useEscapeKey(plans && !reader, () => setPlans(false));
 
-  /* Refs used inside PayPal button callbacks (stable across renders) */
+  /* Read inside the payment callback, which outlives a render */
   const readerRef = useRef<ReaderDoc | null>(null);
 
   const applyReader = (doc: ReaderDoc | null) => {
@@ -148,16 +109,10 @@ export default function EssaySamples() {
       .then(() => {})
       .catch(() => {})
       .finally(() => setLoading(false));
-    // Fetch checkout config up front so the paywall renders instantly.
-    fetch('/api/paypal/config')
-      .then((r) => r.json())
-      .then((c: PaypalConfig) => setConfig(c))
-      .catch(() => setConfig({ configured: false, clientId: null, price: 0 }));
   }, [status]);
 
   const openEssay = async (id: string) => {
     setLoadingDoc(true);
-    setCaptureError(null);
     setPurchased(false);
     try {
       const res = await fetch(`/api/sample-essays?id=${encodeURIComponent(id)}`);
@@ -171,96 +126,23 @@ export default function EssaySamples() {
 
   const closeReader = () => {
     applyReader(null);
-    setCaptureError(null);
     setPurchased(false);
-    setPaypalLoadError(false);
   };
 
-  /* Capture handler — shared by every tier button. The server decides the tier
-     from the actual payment, so the client only sends the order id. */
-  const handleApprove = async (orderID: string) => {
+  /* After a payment: refresh what is open, and reopen the essay being read. */
+  const onBought = async (scope: string) => {
+    setPlans(false);
+    setPurchased(true);
+    setPurchasedScope(scope);
+    setAccess((a) => (scope === 'all' ? { ...a, all: true } : { ...a, schools: Array.from(new Set([...(a.schools || []), scope])) }));
+    try { await loadIndex(); } catch { /* ignore */ }
+    const cur = readerRef.current;
+    if (!cur?.essay?.id) return;
     try {
-      const r = await fetch('/api/paypal/capture-order', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ orderID }),
-      });
-      const d = await r.json();
-      if (d.ok) {
-        setCaptureError(null);
-        setPurchased(true);
-        setPurchasedScope(d.scope || 'all');
-        if (d.scope === 'all') setAccess((a) => ({ ...a, all: true }));
-        else setAccess((a) => ({ ...a, schools: Array.from(new Set([...(a.schools || []), d.scope])) }));
-        try { await loadIndex(); } catch { /* ignore */ }
-        const cur = readerRef.current;
-        if (cur?.essay?.id) {
-          try {
-            const er = await fetch(`/api/sample-essays?id=${encodeURIComponent(cur.essay.id)}`);
-            const edata = await er.json();
-            if (edata.essay) applyReader(edata as ReaderDoc);
-          } catch { /* ignore */ }
-        }
-      } else {
-        setCaptureError("We couldn't confirm your payment. Please try again.");
-      }
-    } catch {
-      setCaptureError("We couldn't confirm your payment. Please try again.");
-    }
+      const d = await (await fetch(`/api/sample-essays?id=${encodeURIComponent(cur.essay.id)}`)).json();
+      if (d.essay) applyReader(d as ReaderDoc);
+    } catch { /* ignore */ }
   };
-
-  /* ── Render a PayPal button into each visible tier's container ── */
-  useEffect(() => {
-    if (!reader?.locked) return;
-    if (!config?.configured || !config.clientId) return;
-    if (buyerIsMinor && !guardianOk) return;
-
-    let cancelled = false;
-    setPaypalLoadError(false);
-    const instances: any[] = [];
-
-    ensurePaypalSdk(config.clientId)
-      .then((paypal) => {
-        if (cancelled) return;
-
-        const mount = (tierId: 'uc' | 'all', containerId: string) => {
-          const container = document.getElementById(containerId);
-          if (!container) return;
-          container.innerHTML = '';
-          const btns = paypal.Buttons({
-            style: { color: tierId === 'all' ? 'gold' : 'blue', shape: 'pill', label: 'pay', height: 42 },
-            createOrder: async () => {
-              const r = await fetch('/api/paypal/create-order', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ tier: tierId }),
-              });
-              const d = await r.json();
-              return d.id;
-            },
-            onApprove: async (data: any) => { await handleApprove(data.orderID); },
-            onError: () => setCaptureError('Something went wrong with checkout. Please try again.'),
-          });
-          instances.push(btns);
-          if (typeof btns.isEligible === 'function' && !btns.isEligible()) return;
-          const rendered = btns.render('#' + containerId);
-          if (rendered && typeof rendered.catch === 'function') rendered.catch(() => {});
-        };
-
-        // Only mount into containers that are actually on screen.
-        mount('uc', 'paypal-btn-uc');
-        mount('all', 'paypal-btn-all');
-      })
-      .catch(() => {
-        if (!cancelled) setPaypalLoadError(true);
-      });
-
-    return () => {
-      cancelled = true;
-      instances.forEach((b) => { try { b.close(); } catch { /* ignore */ } });
-    };
-    // Re-mount when the essay, config, or the user's access changes.
-  }, [reader?.locked, reader?.essay?.id, reader?.essay?.schoolSlug, config, (access.schools || []).join(','), buyerIsMinor, guardianOk]);
 
   // Filter buckets/essays by the search query
   const filtered = useMemo(() => {
@@ -288,10 +170,8 @@ export default function EssaySamples() {
 
   if (status !== 'authenticated') return null;
 
-  const ucTier = config?.tiers?.find((t) => t.id === 'uc') || null;
-  const allTier = config?.tiers?.find((t) => t.id === 'all') || null;
   const readerIsUc = reader?.essay?.schoolSlug === UC_SLUG;
-  const ownsUc = (access.schools || []).includes(UC_SLUG);
+  const openCount = buckets.reduce((n, b) => n + b.essays.filter((e) => !e.locked).length, 0);
 
   return (
     <DashboardLayout>
@@ -302,8 +182,7 @@ export default function EssaySamples() {
           eyebrow="Essays"
           title="Essay Samples"
           subtitle={<>
-            Real, anonymized admissions essays — organized by the school and prompt each was written for.
-            {total > 0 && <span className="text-slate-400"> {total} essays available.</span>}
+            Real admissions essays with the names removed, sorted by the college and prompt each was written for.
           </>}
           actions={access.all ? (
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">
@@ -312,6 +191,23 @@ export default function EssaySamples() {
             </span>
           ) : undefined}
         />
+
+        {purchased && !reader && (
+          <p className="home-tint tone-mint rounded-[20px] px-5 py-4 text-[15px] font-semibold text-primary" role="status">
+            {purchasedScope === 'all' ? 'Thank you. Every essay in the library is open.' : 'Thank you. Every University of California essay is open.'}
+          </p>
+        )}
+
+        {/* What is free, what isn't, and the price, before anyone opens a locked essay. */}
+        {!loading && total > 0 && !access.all && (
+          <section aria-labelledby="library-plans" className="home-tint tone-lavender rounded-[24px] p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+            <div className="max-w-xl">
+              <h2 id="library-plans" className="text-xl font-semibold">{openCount} of {total} essays are open to you</h2>
+              <p className="mt-1 text-[15px] text-slate-700 leading-relaxed">Read those first. If they help, you can open the rest with one payment. No subscription.</p>
+            </div>
+            <button type="button" onClick={() => setPlans(true)} className="btn-primary">See prices</button>
+          </section>
+        )}
 
         {/* Search */}
         <div className="relative">
@@ -468,100 +364,15 @@ export default function EssaySamples() {
                   </div>
                 </div>
 
-                {/* Paywall gate — two clear access tiers */}
                 {reader.locked && (
                   <div className="px-6 pb-6">
-                    <div className="rounded-2xl border border-slate-100 bg-slate-50 p-5 sm:p-6">
-                      {/* Header */}
-                      <div className="text-center mb-5">
-                        <div className="w-12 h-12 mx-auto rounded-2xl bg-amber-50 flex items-center justify-center mb-3">
-                          <svg className="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
-                        </div>
-                        <h3 className="text-lg font-bold text-primary">Choose your access</h3>
-                        <p className="text-sm text-slate-500 mt-1.5 max-w-md mx-auto leading-relaxed">
-                          You&rsquo;re previewing ~{Math.round((reader.previewFraction ?? 0.25) * 100)}% of this{' '}
-                          <span className="font-medium text-slate-600">{reader.essay.school}</span> essay. Unlock the full text (plus downloads):
-                        </p>
-                      </div>
-
-                      {config === null ? (
-                        <p className="text-xs text-slate-400 text-center">Loading checkout…</p>
-                      ) : !config.configured ? (
-                        <div className="rounded-xl border border-slate-100 bg-white px-4 py-3 text-center max-w-xs mx-auto">
-                          <p className="text-xs text-slate-500">Checkout is coming soon — access will be available shortly.</p>
-                        </div>
-                      ) : paypalLoadError ? (
-                        <p className="text-xs text-rose-500 text-center">Checkout couldn&rsquo;t load. Please refresh and try again.</p>
-                      ) : (
-                        <>
-                        {buyerIsMinor && (
-                          <div className="max-w-2xl mx-auto mb-4 rounded-xl border-[1.5px] border-ink bg-white p-4 text-left">
-                            <p className="text-sm font-semibold text-primary">Ask a parent or guardian to check out</p>
-                            <p className="mt-1 text-sm text-slate-700 leading-snug">
-                              Payments go through PayPal, which is for adults 18 and older. Please have a parent or guardian
-                              complete this purchase with you.
-                            </p>
-                            <label className="mt-3 flex items-start gap-2 text-sm text-primary">
-                              <input type="checkbox" checked={guardianOk} onChange={(e) => setGuardianOk(e.target.checked)} className="mt-0.5 h-4 w-4" />
-                              <span>I&apos;m a parent or guardian, or one is buying this with me.</span>
-                            </label>
-                          </div>
-                        )}
-                        <div className={`grid gap-4 sm:grid-cols-2 max-w-2xl mx-auto items-start ${buyerIsMinor && !guardianOk ? 'opacity-50' : ''}`}>
-                          {/* ── UC Essay Vault ── */}
-                          {ucTier && !ownsUc && (
-                            <div className="relative rounded-2xl border border-slate-200 bg-white p-5 flex flex-col">
-                              <div className="flex items-center justify-between gap-2">
-                                <h4 className="text-base font-bold text-primary">{ucTier.name}</h4>
-                                <span className="text-[10px] font-bold text-blue-700 bg-blue-50 rounded px-1.5 py-0.5 whitespace-nowrap">UC APPLICANTS</span>
-                              </div>
-                              <p className="text-xs text-slate-500 mt-1 leading-snug min-h-[2rem]">{ucTier.includes}</p>
-                              <div className={`mt-2 flex items-center gap-1.5 text-xs font-medium ${readerIsUc ? 'text-emerald-600' : 'text-slate-400'}`}>
-                                {readerIsUc ? (
-                                  <><svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" /></svg>Unlocks this essay</>
-                                ) : (
-                                  <><svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" /></svg>Doesn&rsquo;t unlock this essay</>
-                                )}
-                              </div>
-                              <div className="mt-3 flex items-end gap-2">
-                                <span className="text-2xl font-bold font-display text-primary">${ucTier.price.toFixed(2)}</span>
-                                <span className="text-sm text-slate-500 mb-1">one-time</span>
-                              </div>
-                              <div className="mt-4"><div id="paypal-btn-uc" className="min-h-[42px]" /></div>
-                              {!readerIsUc && (
-                                <p className="mt-2 text-[11px] text-amber-600 leading-snug">
-                                  Unlocks University of California essays only — not this {reader.essay.school} essay.
-                                </p>
-                              )}
-                            </div>
-                          )}
-
-                          {/* ── Full Repository (best value) ── */}
-                          {allTier && (
-                            <div className="relative rounded-2xl border-2 border-accent bg-white p-5 flex flex-col shadow-sm">
-                              <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 text-[10px] font-bold text-white bg-accent rounded-full px-2.5 py-0.5 whitespace-nowrap">BEST VALUE · INCLUDES UC</span>
-                              <div className="flex items-center justify-between gap-2">
-                                <h4 className="text-base font-bold text-primary">{allTier.name}</h4>
-                              </div>
-                              <p className="text-xs text-slate-500 mt-1 leading-snug min-h-[2rem]">{allTier.includes}</p>
-                              <div className="mt-2 flex items-center gap-1.5 text-xs font-medium text-emerald-600">
-                                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" /></svg>
-                                Unlocks this essay + all 46 schools
-                              </div>
-                              <div className="mt-3 flex items-end gap-2">
-                                <span className="text-2xl font-bold font-display text-primary">${allTier.price.toFixed(2)}</span>
-                                <span className="text-sm text-slate-500 mb-1">one-time</span>
-                              </div>
-                              <div className="mt-4"><div id="paypal-btn-all" className="min-h-[42px]" /></div>
-                            </div>
-                          )}
-                        </div>
-                        </>
-                      )}
-
-                      {captureError && <p className="mt-3 text-xs text-rose-500 text-center">{captureError}</p>}
-                      <p className="mt-4 text-[11px] text-slate-400 text-center">One-time payment · instant access · secure checkout by PayPal</p>
-                    </div>
+                    <EssayCheckout
+                      title="Keep reading"
+                      text={`This is the first ${Math.round((reader.previewFraction ?? 0.25) * 100)}% of the essay. Open the rest, with a copy to download, in one of two ways.`}
+                      essay={{ school: reader.essay.school, uc: readerIsUc }}
+                      minor={buyerIsMinor}
+                      onBought={onBought}
+                    />
                   </div>
                 )}
               </div>
@@ -587,6 +398,15 @@ export default function EssaySamples() {
                   </div>
                 )}
               </div>
+            </div>
+          </div>
+        )}
+
+        {plans && !reader && (
+          <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" onClick={() => setPlans(false)}>
+            <div role="dialog" aria-modal="true" aria-label="Essay library prices" className="bg-card rounded-[28px] max-w-2xl w-full max-h-[88vh] overflow-y-auto p-5 sm:p-7" onClick={(e) => e.stopPropagation()}>
+              <div className="flex justify-end -mb-6"><button type="button" aria-label="Close" onClick={() => setPlans(false)} className="relative z-10 h-10 w-10 rounded-full text-xl leading-none text-slate-600 hover:bg-ink/[0.06]">&times;</button></div>
+              <EssayCheckout title="Open the library" text="Pay once and keep it. The free essays stay free." minor={buyerIsMinor} onBought={onBought} />
             </div>
           </div>
         )}

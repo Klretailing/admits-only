@@ -4,10 +4,10 @@ import { NEWS_CATEGORIES } from '../../lib/news/shared';
 import { Ico, Newspaper } from '../icons';
 import { CategoryTag, ForYouBadge, dayLabel, rankItems, useDrawer, useNewsFeed } from './NewsBits';
 
-/* The small news column on the student overview: this week's Sunday Notes,
+/* The small news column on the student and parent overviews: this week's Sunday Notes,
    five stories at a time, filterable by category. A story opens in a
    drawer; "All news" goes to the full page. */
-export default function NewsColumn() {
+export default function NewsColumn({ base = '/dashboard/news' }: { base?: string }) {
   const { feed, failed } = useNewsFeed();
   const [cat, setCat] = useState<string>('all');
 
@@ -30,7 +30,7 @@ export default function NewsColumn() {
             </p>
           </div>
         </div>
-        {feed?.edition && <Link href="/dashboard/news" className="text-sm font-semibold text-accent hover:underline flex-shrink-0">All news</Link>}
+        {feed?.edition && <Link href={base} className="text-sm font-semibold text-accent hover:underline flex-shrink-0">All news</Link>}
       </div>
 
       {!feed ? (
@@ -39,7 +39,7 @@ export default function NewsColumn() {
         </div>
       ) : !feed.edition ? (
         <p className="mt-4 text-sm text-slate-500 leading-relaxed">
-          Each Sunday this column fills with the week&apos;s admissions news, written for students: admit rates, deadlines, new programs and what changed at colleges. The first edition is on its way.
+          Each Sunday this column fills with the week&apos;s admissions news, in plain words: admit rates, deadlines, new programs and what changed at colleges. The first edition is on its way.
         </p>
       ) : (
         <>
@@ -73,7 +73,7 @@ export default function NewsColumn() {
             ))}
           </ul>
           {items.length > shown.length && (
-            <Link href={cat === 'all' ? '/dashboard/news' : `/dashboard/news?c=${cat}`} className="mt-1 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-primary">
+            <Link href={cat === 'all' ? base : `${base}?c=${cat}`} className="mt-1 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-primary">
               <Ico icon={Newspaper} size={14} /> {cat === 'all' ? `See all ${items.length} stories` : 'More in this category'}
             </Link>
           )}

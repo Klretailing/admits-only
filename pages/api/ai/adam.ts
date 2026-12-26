@@ -59,9 +59,7 @@ async function buildStudentData(userId: string): Promise<string> {
       const act = fmtNum(p.actScore);
       if (act) bits.push(`ACT ${act}`);
       const holistic = fmtNum(p.holisticScore);
-      if (holistic) bits.push(`AdmitsOnly holistic score ${holistic}`);
-      const pct = fmtNum(p.percentile);
-      if (pct) bits.push(`${pct}th percentile`);
+      if (holistic) bits.push(`AdmitsOnly profile score ${holistic} of 100 (our own measure, not used by colleges)`);
       lines.push(bits.length ? `Academics: ${bits.join(', ')}.` : 'Academics: profile exists but key fields are blank.');
     } else {
       lines.push('Academics: no profile filled in yet.');

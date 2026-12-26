@@ -2,8 +2,9 @@
    HOMEPAGE — the notebook, in colour
 
    The app stays graphite (see notebook.css); the front page is where the
-   highlighters come out. Everything here is prefixed `home-` and used only
-   by pages/index.tsx and components/home/*.
+   highlighters come out. Everything here is prefixed `home-` and used by
+   pages/index.tsx, components/home/*, and the other public pages through
+   components/site/PageKit.tsx.
 
    Motion rules: everything is decoration, so all of it stops under
    prefers-reduced-motion, and nothing is hidden waiting for JavaScript
@@ -171,3 +172,18 @@ a:hover > .home-arrow, button:hover > .home-arrow { transform: translateX(3px); 
   background-color: rgb(var(--card)); color: rgb(var(--ink));
 }
 .home-tile-plain > svg { color: rgb(var(--ink)); }
+
+/* ─── the parent Costs page: three sources of money, one price bar ───
+   Checked for colour-blind separation on white and on the chalkboard card.
+   Every colour also has a label and an amount beside it. */
+.fam-1, .fam-bar { background-color: #257de0; }
+.fam-2 { background-color: #f47230; }
+.fam-3 { background-color: #00b894; }
+.fam-bar-soft { background-color: #257de0; opacity: 0.42; }
+html.dark .fam-1, html.dark .fam-bar, html.dark .fam-bar-soft { background-color: #338ced; }
+html.dark .fam-2 { background-color: #e76624; }
+html.dark .fam-3 { background-color: #00a888; }
+
+/* A full-screen pop-up inside a `space-y-*` stack inherited the stack's top
+   margin, so its shading started 24px down the screen. */
+.fixed.inset-0 { margin: 0 !important; }

@@ -1,8 +1,9 @@
+import { newId } from '../../../lib/ids';
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '../../../lib/auth';
 import { prisma, ensureSchema } from '../../../lib/db';
-import { isPaypalConfigured, captureOrder, getOrder, getEssayTier, tierByAmount } from '../../../lib/paypal';
+import { isPaypalConfigured, captureOrder, getOrder, getEssayTier, readOrderLabel, tierByAmount } from '../../../lib/paypal';
 
 /*
  * Capture PayPal order — POST  [SECURITY-CRITICAL]
@@ -23,10 +24,6 @@ import { isPaypalConfigured, captureOrder, getOrder, getEssayTier, tierByAmount 
  *   503 { configured: false, error }              — PayPal not set up
  *   502 { ok: false, error: 'capture_failed' }    — PayPal/API error
  */
-
-function genId(prefix: string) {
-  return `${prefix}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
-}
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'POST') {
@@ -82,7 +79,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   // purely by captured amount. If neither resolves, grant nothing.
   const paidValue = Number(capObj?.amount?.value);
   const customId = capObj?.custom_id || pu?.custom_id;
-  let tier = getEssayTier(customId);
+  const label = readOrderLabel(customId);
+  let tier = getEssayTier(label.tierId);
   if (!tier || !(Math.abs(paidValue - tier.priceUsd) < 0.001)) {
     tier = tierByAmount(paidValue);
   }
@@ -91,16 +89,25 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(402).json({ ok: false, error: 'Payment amount not recognized' });
   }
 
+  // Who gets access was fixed when our server created the order (the buyer, or
+  // a student the buyer is connected to), so whoever sends the order number
+  // here can't claim someone else's payment. Older orders carry no account.
+  let ownerId = userId;
+  if (label.ownerId && label.ownerId !== userId) {
+    const owner = await prisma.user.findUnique({ where: { id: label.ownerId }, select: { id: true } });
+    if (owner) ownerId = owner.id;
+  }
+
   // ─── Grant the entitlement, idempotently keyed on the PayPal order id ───
   try {
     await ensureSchema();
-    const id = genId('ep');
+    const id = newId('ep');
     const amountCents = Math.round(paidValue * 100);
     await prisma.$executeRaw`
       INSERT INTO "essay_purchases"
-        ("id", "userId", "scope", "status", "provider", "providerOrderId", "amountCents", "currency")
+        ("id", "userId", "scope", "status", "provider", "providerOrderId", "amountCents", "currency", "paidBy")
       VALUES
-        (${id}, ${userId}, ${tier.scope}, 'active', 'paypal', ${orderID}, ${amountCents}, 'USD')
+        (${id}, ${ownerId}, ${tier.scope}, 'active', 'paypal', ${orderID}, ${amountCents}, 'USD', ${userId})
       ON CONFLICT ("providerOrderId") DO NOTHING
     `;
   } catch (e) {

@@ -8,6 +8,18 @@
    Navigation uses this to colour only the page you are on. */
 import type { Icon as PhosphorIcon } from '@phosphor-icons/react/dist/lib/types';
 
+export { AirplaneTilt } from '@phosphor-icons/react/dist/csr/AirplaneTilt';
+export { Bank } from '@phosphor-icons/react/dist/csr/Bank';
+export { Brain } from '@phosphor-icons/react/dist/csr/Brain';
+export { Broadcast } from '@phosphor-icons/react/dist/csr/Broadcast';
+export { ChartPie } from '@phosphor-icons/react/dist/csr/ChartPie';
+export { Coins } from '@phosphor-icons/react/dist/csr/Coins';
+export { Desktop } from '@phosphor-icons/react/dist/csr/Desktop';
+export { Dna } from '@phosphor-icons/react/dist/csr/Dna';
+export { FirstAid } from '@phosphor-icons/react/dist/csr/FirstAid';
+export { Gavel } from '@phosphor-icons/react/dist/csr/Gavel';
+export { Kanban } from '@phosphor-icons/react/dist/csr/Kanban';
+export { Palette } from '@phosphor-icons/react/dist/csr/Palette';
 export { ArrowSquareOut } from '@phosphor-icons/react/dist/csr/ArrowSquareOut';
 export { BookOpenText } from '@phosphor-icons/react/dist/csr/BookOpenText';
 export { CalendarBlank } from '@phosphor-icons/react/dist/csr/CalendarBlank';

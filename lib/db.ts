@@ -47,6 +47,10 @@ export async function ensureSchema() {
     await prisma.$executeRawUnsafe(`DO $$ BEGIN ALTER TABLE "users" ADD COLUMN "lastLoginAt" TIMESTAMP(3); EXCEPTION WHEN duplicate_column THEN NULL; END $$;`);
     // Birth month and year ("YYYY-MM") for age-based protections; see lib/age.ts.
     await prisma.$executeRawUnsafe(`DO $$ BEGIN ALTER TABLE "users" ADD COLUMN "birthMonth" TEXT; EXCEPTION WHEN duplicate_column THEN NULL; END $$;`);
+    // Raised when the password changes, which ends every older sign-in; see lib/sessionGuard.ts.
+    await prisma.$executeRawUnsafe(`ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "sessionVersion" INTEGER NOT NULL DEFAULT 0;`);
+    // The first site or link that brought them here, as a short label; see lib/signupSource.ts.
+    await prisma.$executeRawUnsafe(`DO $$ BEGIN ALTER TABLE "users" ADD COLUMN "source" TEXT; EXCEPTION WHEN duplicate_column THEN NULL; END $$;`);
 
     await prisma.$executeRawUnsafe(`
       CREATE TABLE IF NOT EXISTS "student_profiles" (
@@ -762,6 +766,8 @@ export async function ensureSchema() {
       );
     `);
     await prisma.$executeRawUnsafe(`CREATE INDEX IF NOT EXISTS "parent_action_items_userId_idx" ON "parent_action_items"("userId");`);
+    // Which student a to-do is about (null = the whole family).
+    await prisma.$executeRawUnsafe(`ALTER TABLE "parent_action_items" ADD COLUMN IF NOT EXISTS "studentId" TEXT;`);
 
     // Family financial plan — one row per parent per connected student.
     await prisma.$executeRawUnsafe(`
@@ -783,6 +789,8 @@ export async function ensureSchema() {
     await prisma.$executeRawUnsafe(`CREATE INDEX IF NOT EXISTS "parent_financial_plan_userId_idx" ON "parent_financial_plan"("userId");`);
     // Per-school net-cost overrides the parent enters as real award letters arrive (jsonb map schoolName -> netCost).
     await prisma.$executeRawUnsafe(`ALTER TABLE "parent_financial_plan" ADD COLUMN IF NOT EXISTS "netCostOverrides" JSONB NOT NULL DEFAULT '{}';`);
+    // The family's home state decides in-state or out-of-state prices.
+    await prisma.$executeRawUnsafe(`ALTER TABLE "parent_financial_plan" ADD COLUMN IF NOT EXISTS "homeState" TEXT;`);
 
     // Scholarships / grants the parent is tracking toward the college bill.
     await prisma.$executeRawUnsafe(`
@@ -804,6 +812,9 @@ export async function ensureSchema() {
       );
     `);
     await prisma.$executeRawUnsafe(`CREATE INDEX IF NOT EXISTS "parent_scholarships_userId_idx" ON "parent_scholarships"("userId");`);
+    // Whether an award's amount is per year or for all four years. The old
+    // form treated every amount as a total, so that is the default.
+    await prisma.$executeRawUnsafe(`ALTER TABLE "parent_scholarships" ADD COLUMN IF NOT EXISTS "per" TEXT NOT NULL DEFAULT 'total';`);
 
     // Adam (AI assistant) persistent memory — the "learns and grows" synthesis per student.
     await prisma.$executeRawUnsafe(`
@@ -853,6 +864,8 @@ export async function ensureSchema() {
     `);
     await prisma.$executeRawUnsafe(`CREATE INDEX IF NOT EXISTS "essay_purchases_userId_idx" ON "essay_purchases"("userId");`);
     // Idempotency: a captured PayPal order can only ever grant one entitlement.
+    // Who paid, when a parent buys for their student ("userId" is always who gets access).
+    await prisma.$executeRawUnsafe(`ALTER TABLE "essay_purchases" ADD COLUMN IF NOT EXISTS "paidBy" TEXT;`);
     await prisma.$executeRawUnsafe(`CREATE UNIQUE INDEX IF NOT EXISTS "essay_purchases_order_key" ON "essay_purchases"("providerOrderId");`);
 
     /* ─── Community channels ───

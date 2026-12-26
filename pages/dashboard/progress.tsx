@@ -24,6 +24,8 @@ interface ApplicationTask {
   category?: TaskCategory;
 }
 
+/** Sent or decided: nothing is due any more, and its checklist counts as done. */
+const CLOSED = ['submitted', 'accepted', 'rejected', 'waitlisted', 'deferred'];
 type Priority = 'reach' | 'target' | 'safety' | '';
 
 interface CollegeApp {
@@ -420,7 +422,7 @@ export default function Applications() {
   const targetCount = apps.filter(a => a.priority === 'target').length;
   const safetyCount = apps.filter(a => a.priority === 'safety').length;
   const totalTasks = apps.reduce((s, a) => s + a.tasks.length, 0);
-  const doneTasks = apps.reduce((s, a) => s + a.tasks.filter(t => t.done).length, 0);
+  const doneTasks = apps.reduce((s, a) => s + (CLOSED.includes(a.status) ? a.tasks.length : a.tasks.filter(t => t.done).length), 0);
   const overallPct = totalTasks > 0 ? Math.round((doneTasks / totalTasks) * 100) : 0;
   const upcomingDeadlines = [...apps]
     .filter(a => a.deadline && getDaysUntil(a.deadline)! >= 0 && !['submitted', 'accepted', 'rejected'].includes(a.status))
@@ -590,7 +592,7 @@ export default function Applications() {
             <p className="text-xs font-medium text-slate-400 uppercase tracking-wider">Results</p>
             <div className="flex items-end gap-4 mt-1">
               <div>
-                <p className="text-2xl font-bold font-display text-indigo-600">{apps.filter(a => ['submitted', 'accepted', 'rejected', 'waitlisted', 'deferred'].includes(a.status)).length}</p>
+                <p className="text-2xl font-bold font-display text-indigo-600">{apps.filter(a => CLOSED.includes(a.status)).length}</p>
                 <p className="text-[10px] text-slate-400">Submitted</p>
               </div>
               <div>
@@ -940,7 +942,7 @@ function BoardCard({ app, onClick }: { app: CollegeApp; onClick: () => void }) {
               &middot; {days === 0 ? 'Today' : days === 1 ? '1 day left' : `${days}d left`}
             </span>
           )}
-          {app.deadline && days !== null && days < 0 && (
+          {app.deadline && days !== null && days < 0 && !CLOSED.includes(app.status) && (
             <span className="ml-1.5 font-semibold text-slate-300">&middot; Past due</span>
           )}
         </p>
@@ -1061,7 +1063,7 @@ function DetailPanel({ app, onClose, onUpdate, onToggleTask, onAddTask, onDelete
                 onChange={e => onUpdate({ deadline: e.target.value })}
                 className="px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300 focus:border-indigo-400"
               />
-              {days !== null && (
+              {days !== null && !(days < 0 && CLOSED.includes(app.status)) && (
                 <span className={`text-sm font-bold ${
                   days < 0 ? 'text-slate-300' : days <= 7 ? 'text-red-500' : days <= 30 ? 'text-amber-500' : 'text-slate-500'
                 }`}>

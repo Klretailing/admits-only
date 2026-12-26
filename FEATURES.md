@@ -1,5 +1,10 @@
 # AdmitsOnly Platform — Complete Feature & Capability Reference
 
+> **Out of date.** Written before the 2026 rebuild. The subscription plans, percentiles,
+> parent tools and admin revenue figures described below no longer exist. What is sold
+> today is in `lib/paypal.ts` (essay library). Tutor plans (`lib/tutorPlans.ts`) aren't charged yet.
+> Don't quote this file to customers.
+
 A comprehensive college admissions platform built with Next.js, TypeScript, Tailwind CSS, PostgreSQL (Prisma), and NextAuth. Four user roles — Student, Parent, Educator, Admin — each with a dedicated dashboard, navigation, and feature set.
 
 ---

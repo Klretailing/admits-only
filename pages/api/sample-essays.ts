@@ -129,9 +129,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   // Per-user response — must never be cached by a CDN or the browser.
   res.setHeader('Cache-Control', 'private, no-store');
 
-  // Identify the user (may be unauthenticated — treat as no access).
+  // The library is part of a student's account, so it needs one.
   const session = await getServerSession(req, res, authOptions);
   const userId: string | null = (session?.user as any)?.id ?? null;
+  if (!userId) return res.status(401).json({ error: 'Sign in to read essay samples.' });
 
   const { id } = req.query;
 

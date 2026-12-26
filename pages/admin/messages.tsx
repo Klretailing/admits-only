@@ -52,7 +52,7 @@ export default function AdminMessages() {
 
   return (
     <AdminLayout>
-      <Head><title>Messages | Admin — AdmitsOnly</title></Head>
+      <Head><title>Messages | AdmitsOnly admin</title></Head>
 
       <div className="space-y-6">
         <div>

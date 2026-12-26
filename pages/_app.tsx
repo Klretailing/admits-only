@@ -18,6 +18,8 @@ import { useRouter } from 'next/router'
 import { useEffect, Component as ReactComponent, type ErrorInfo, type ReactNode } from 'react'
 import Layout from '../components/Layout'
 import { setAuthHint } from '../lib/authHint'
+import ErrorScreen from '../components/ErrorScreen';
+import { rememberSource } from '../lib/signupSource';
 import { tracker } from '../lib/analytics'
 import { ThemeProvider } from '../lib/themeContext'
 
@@ -36,30 +38,7 @@ class ErrorBoundary extends ReactComponent<{ children: ReactNode }, { error: Err
     console.error('ErrorBoundary caught:', error, info);
   }
   render() {
-    if (this.state.error) {
-      // Friendly, non-technical fallback for any account type. The real error
-      // + stack is logged to the console (componentDidCatch) for debugging, but
-      // end users never see a raw stack trace.
-      return (
-        <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24, background: '#f8fafc', fontFamily: 'system-ui, -apple-system, sans-serif' }}>
-          <div style={{ maxWidth: 440, textAlign: 'center' }}>
-            <div style={{ width: 56, height: 56, borderRadius: 16, background: '#f5f5f5', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px', fontSize: 26 }}>⚠️</div>
-            <h1 style={{ fontSize: 18, fontWeight: 700, color: '#1a1714', margin: '0 0 8px' }}>This page hit a snag</h1>
-            <p style={{ fontSize: 14, color: '#77726d', margin: '0 0 20px', lineHeight: 1.5 }}>
-              Sorry about that — something didn&rsquo;t load correctly. Reloading the page usually fixes it, and your data is safe.
-            </p>
-            <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
-              <button onClick={() => { if (typeof window !== 'undefined') window.location.reload(); }} style={{ padding: '10px 18px', background: '#62605a', color: '#fff', border: 'none', borderRadius: 10, fontWeight: 600, cursor: 'pointer', fontSize: 14 }}>
-                Reload page
-              </button>
-              <a href="/dashboard" style={{ padding: '10px 18px', background: '#fff', color: '#42403b', border: '1px solid #e7e7e7', borderRadius: 10, fontWeight: 600, textDecoration: 'none', fontSize: 14 }}>
-                Back to dashboard
-              </a>
-            </div>
-          </div>
-        </div>
-      );
-    }
+    if (this.state.error) return <ErrorScreen />;
     return this.props.children;
   }
 }
@@ -70,6 +49,7 @@ function AnalyticsInit() {
 
   useEffect(() => {
     tracker.init();
+    rememberSource();
     const handleRoute = (url: string) => tracker.pageview(url);
     router.events.on('routeChangeComplete', handleRoute);
     return () => {
@@ -107,29 +87,25 @@ export default function MyApp({ Component, pageProps: { session, ...pageProps } 
 
   if (!usesCustomLayout) {
     return (
-      <ErrorBoundary>
-        <ThemeProvider>
-          <SessionProvider session={session}>
-            {viewportMeta}
-            <AnalyticsInit />
-            <Layout>
-              <Component {...pageProps} />
-            </Layout>
-          </SessionProvider>
-        </ThemeProvider>
-      </ErrorBoundary>
-    );
-  }
-
-  return (
-    <ErrorBoundary>
       <ThemeProvider>
         <SessionProvider session={session}>
           {viewportMeta}
           <AnalyticsInit />
-          <Component {...pageProps} />
+          <Layout>
+            <ErrorBoundary key={router.pathname}><Component {...pageProps} /></ErrorBoundary>
+          </Layout>
         </SessionProvider>
       </ThemeProvider>
-    </ErrorBoundary>
+    );
+  }
+
+  return (
+    <ThemeProvider>
+      <SessionProvider session={session}>
+        {viewportMeta}
+        <AnalyticsInit />
+        <ErrorBoundary key={router.pathname}><Component {...pageProps} /></ErrorBoundary>
+      </SessionProvider>
+    </ThemeProvider>
   );
 }

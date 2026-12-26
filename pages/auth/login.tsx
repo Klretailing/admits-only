@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { signIn, useSession } from 'next-auth/react';
-import { safeNext } from '../../lib/authHint';
+import { nextFor, safeNext } from '../../lib/authHint';
 import { useRouter } from 'next/router';
 import Head from 'next/head';
 import Link from 'next/link';
 import LogoMark from '../../components/LogoMark';
+import { Wash } from '../../components/site/PageKit';
 
 /** Where each role lands after signing in. Admins go straight to the admin panel. */
 const homeFor = (role?: string) => (role === 'admin' ? '/admin' : role === 'parent' ? '/parent' : role === 'educator' ? '/educator' : '/dashboard');
@@ -24,7 +25,7 @@ export default function Login() {
   useEffect(() => {
     if (status !== 'authenticated') return;
     const role = (session?.user as any)?.role;
-    const next = role === 'student' ? safeNext(router.query.next) : null;
+    const next = nextFor(role, router.query.next);
     router.replace(next || homeFor(role));
   }, [status, session, router]);
 
@@ -50,7 +51,7 @@ export default function Login() {
       const { getSession } = await import('next-auth/react');
       const sess = await getSession();
       const role = (sess?.user as any)?.role;
-      const next = role === 'student' ? safeNext(router.query.next) : null;
+      const next = nextFor(role, router.query.next);
       router.push(next || homeFor(role));
     }
   };
@@ -61,7 +62,8 @@ export default function Login() {
         <title>Sign In | AdmitsOnly Dashboard</title>
       </Head>
 
-      <div className="min-h-[80vh] flex items-center justify-center bg-surface bg-grid py-16">
+      <div className="home-hero overflow-hidden min-h-[80vh] flex items-center justify-center py-16">
+        <Wash />
         <div className="w-full max-w-md mx-auto px-6">
           <div className="text-center mb-8">
             <Link href="/" className="inline-flex items-center gap-2.5 mb-6">

@@ -20,7 +20,6 @@ interface Profile {
   satRW: number | null;
   actScore: number | null;
   holisticScore: number | null;
-  percentile: number | null;
 }
 
 interface Essay {
@@ -321,7 +320,6 @@ export default function StudentWorkspace() {
               />
               <StatCard label="SAT" value={composite != null ? `${composite}` : '--'} />
               <StatCard label="ACT" value={profile.actScore != null ? `${profile.actScore}` : '--'} />
-              <StatCard label="Percentile" value={profile.percentile != null ? `${profile.percentile}` : '--'} />
               <div className="bg-white rounded-2xl border border-slate-100 p-5 flex flex-col items-center justify-center">
                 <div
                   className={`w-14 h-14 rounded-full border-4 ${holisticRingColor(profile.holisticScore)} flex items-center justify-center mb-1`}

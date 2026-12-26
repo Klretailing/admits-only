@@ -1,243 +1,109 @@
-import { useSession } from 'next-auth/react';
-import { useRouter } from 'next/router';
-import { useEffect, useState } from 'react';
-import Head from 'next/head';
-import ParentLayout from '../../components/ParentLayout';
-import { daysUntilDay, parseDay } from '../../lib/dateOnly';
+import { useMemo, useState } from 'react';
+import Link from 'next/link';
+import ParentPage from '../../components/parent/ParentPage';
+import { DayBadge, Empty, Meter, Pills, StatusChip, TypeChip, card, shortDay } from '../../components/parent/ui';
+import { Swipe } from '../../components/site/PageKit';
+import { daysUntilDay } from '../../lib/dateOnly';
+import { TYPE_NAME, firstNameOf, isSent, stageOf, type FamilyApp, type FamilyStudent, type Stage } from '../../lib/family';
 
-const STATUS_INFO: Record<string, { label: string; color: string }> = {
-  not_started: { label: 'Not Started', color: 'bg-slate-100 text-slate-500' },
-  in_progress: { label: 'In Progress', color: 'bg-blue-50 text-blue-600' },
-  submitted: { label: 'Submitted', color: 'bg-teal-50 text-teal-600' },
-  accepted: { label: 'Accepted', color: 'bg-emerald-50 text-emerald-600' },
-  rejected: { label: 'Rejected', color: 'bg-red-50 text-red-500' },
-  waitlisted: { label: 'Waitlisted', color: 'bg-amber-50 text-amber-600' },
-  deferred: { label: 'Deferred', color: 'bg-orange-50 text-orange-500' },
-  researching: { label: 'Researching', color: 'bg-slate-100 text-slate-500' },
-};
+type Filter = 'all' | Stage;
+type Sort = 'date' | 'name';
 
-const TYPE_BADGE: Record<string, string> = {
-  EA: 'bg-blue-50 text-blue-600 border-blue-200', ED: 'bg-purple-50 text-purple-600 border-purple-200',
-  ED2: 'bg-violet-50 text-violet-600 border-violet-200', RD: 'bg-slate-50 text-slate-600 border-slate-200',
-  REA: 'bg-indigo-50 text-indigo-600 border-indigo-200', Rolling: 'bg-emerald-50 text-emerald-600 border-emerald-200',
-  'Regular Decision': 'bg-slate-50 text-slate-600 border-slate-200',
-};
+/* Unsent first, soonest first; past-due unsent ones lead, because those are
+   the ones worth a conversation. Everything already sent follows. */
+const byDate = (a: FamilyApp, b: FamilyApp) =>
+  Number(isSent(a.status)) - Number(isSent(b.status)) || (a.deadline || '9999').localeCompare(b.deadline || '9999') || a.name.localeCompare(b.name);
 
-interface AppData {
-  id: string; name: string; deadline: string; type: string;
-  status: string; tasks: { id: string; label: string; done: boolean }[];
+function AppCard({ app }: { app: FamilyApp }) {
+  const [open, setOpen] = useState(false);
+  const done = app.tasks.filter((t) => t.done).length;
+  const left = app.tasks.filter((t) => !t.done);
+  const days = daysUntilDay(app.deadline);
+  const live = !isSent(app.status);
+  const panel = `steps-${app.id}`;
+  return (
+    <li className={`${card} overflow-hidden`}>
+      <h2 className="font-sans">
+        <button type="button" aria-expanded={open} aria-controls={panel} onClick={() => setOpen(!open)} className="w-full text-left p-5 sm:px-6 grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_auto] items-center hover:bg-ink/[0.02] transition-colors">
+          <span className="min-w-0">
+            <span className="font-display text-[17px] font-semibold text-primary leading-snug">{app.name}</span>
+            <span className="mt-1.5 flex flex-wrap items-center gap-2 text-sm font-normal text-slate-600">
+              <TypeChip type={app.type} />
+              {live && days !== null && days < 0 ? <>was due {shortDay(app.deadline)}</> : app.deadline ? <>{live ? 'due' : 'deadline'} {shortDay(app.deadline)}</> : 'no deadline yet'}
+              {live && days !== null && days >= 0 && days <= 30 && <DayBadge days={days} />}
+            </span>
+          </span>
+          <span className="min-w-0 block font-normal">
+            {app.tasks.length > 0 ? (
+              <>
+                <span className="flex justify-between text-[13.5px] text-slate-600 mb-1.5"><span>{left.length ? `${left.length} step${left.length === 1 ? '' : 's'} left` : 'All steps done'}</span><span className="tabular-nums">{done} of {app.tasks.length}</span></span>
+                <Meter done={done} total={app.tasks.length} label={`${app.name} checklist`} />
+              </>
+            ) : <span className="text-[13.5px] text-slate-500">No checklist</span>}
+          </span>
+          <span className="flex items-center justify-between sm:justify-end gap-3 sm:w-40">
+            <StatusChip status={app.status} />
+            <svg className={`w-5 h-5 text-slate-500 transition-transform ${open ? 'rotate-180' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M6 9l6 6 6-6" /></svg>
+          </span>
+        </button>
+      </h2>
+      {open && (
+        <div id={panel} className="home-in px-5 sm:px-6 pb-6 border-t border-ink/[0.07]">
+          <div className="pt-4 grid grid-cols-1 gap-6 sm:grid-cols-2">
+            <div>
+              <h3 className="text-sm font-semibold font-sans text-slate-600">Still to do</h3>
+              {left.length ? <ul className="mt-2 space-y-2 text-[15px] text-primary">{left.map((t) => <li key={t.id} className="flex gap-3"><span className="mt-0.5 w-5 h-5 flex-none rounded-md border-[1.5px] border-ink/30" aria-hidden />{t.label}</li>)}</ul>
+                : <p className="mt-2 text-[15px] text-slate-600">{app.tasks.length ? 'Nothing. The checklist is finished.' : 'No checklist for this one.'}</p>}
+            </div>
+            {done > 0 && (
+              <div>
+                <h3 className="text-sm font-semibold font-sans text-slate-600">Done</h3>
+                <ul className="mt-2 space-y-2 text-[15px] text-slate-600">{app.tasks.filter((t) => t.done).map((t) => <li key={t.id} className="flex gap-3"><span className="mt-0.5 w-5 h-5 flex-none rounded-md bg-green-pencil text-paper flex items-center justify-center" aria-hidden><svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3.4} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>{t.label}</li>)}</ul>
+              </div>
+            )}
+          </div>
+          <p className="mt-5 text-sm text-slate-600">
+            {[TYPE_NAME[app.type], app.college?.location, app.college && `${app.college.type.toLowerCase()} college`].filter(Boolean).join(' · ')}
+            {app.college && <> · <Link href="/parent/financial" className="font-semibold text-primary underline underline-offset-2">What it might cost</Link></>}
+          </p>
+        </div>
+      )}
+    </li>
+  );
 }
 
-export default function ParentProgress() {
-  const { data: session, status } = useSession();
-  const router = useRouter();
-  useEffect(() => { if (status === 'unauthenticated') router.push('/auth/login'); }, [status, router]);
-
-  const [apps, setApps] = useState<AppData[]>([]);
-  const [studentName, setStudentName] = useState('');
-  const [connected, setConnected] = useState<boolean | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [expandedApp, setExpandedApp] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (status !== 'authenticated') return;
-    fetch('/api/parent/overview').then(r => r.json()).then(data => {
-      setConnected(data.connected);
-      if (data.students?.length) {
-        setStudentName(data.students[0].name);
-        setApps(data.students[0].applications || []);
-      }
-    }).catch(() => {}).finally(() => setLoading(false));
-  }, [status]);
-
-  const totalTasks = apps.reduce((s, a) => s + (a.tasks?.length || 0), 0);
-  const doneTasks = apps.reduce((s, a) => s + (a.tasks?.filter(t => t.done).length || 0), 0);
-  const overallPct = totalTasks > 0 ? Math.round((doneTasks / totalTasks) * 100) : 0;
-  const submitted = apps.filter(a => ['submitted', 'accepted', 'rejected', 'waitlisted', 'deferred'].includes(a.status)).length;
-
-  const sortedApps = [...apps].sort((a, b) => {
-    if (!a.deadline && !b.deadline) return 0;
-    if (!a.deadline) return 1;
-    if (!b.deadline) return -1;
-    return new Date(a.deadline).getTime() - new Date(b.deadline).getTime();
-  });
-
-  const getDaysUntil = (d: string) => {
-    if (!d) return null;
-    return daysUntilDay(d);
-  };
-
-  if (status === 'loading' || loading) {
-    return (
-      <ParentLayout>
-        <Head><title>Progress | AdmitsOnly Parent</title></Head>
-        <div className="flex items-center justify-center min-h-[60vh]">
-          <div className="w-10 h-10 border-3 border-teal-500 border-t-transparent rounded-full animate-spin" />
-        </div>
-      </ParentLayout>
-    );
-  }
-
-  if (connected === false) {
-    return (
-      <ParentLayout>
-        <Head><title>Progress | AdmitsOnly Parent</title></Head>
-        <div className="flex items-center justify-center min-h-[60vh]">
-          <div className="text-center max-w-md">
-            <div className="w-16 h-16 mx-auto rounded-2xl bg-teal-50 flex items-center justify-center mb-4">
-              <svg className="w-8 h-8 text-teal-500" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101" /><path strokeLinecap="round" strokeLinejoin="round" d="M10.172 13.828a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" /></svg>
-            </div>
-            <h2 className="text-xl font-bold text-primary mb-2">Connect to Your Student</h2>
-            <p className="text-sm text-slate-500 mb-4">Enter your student&apos;s connection code to view their progress.</p>
-            <button onClick={() => router.push('/parent/settings')} className="px-6 py-3 rounded-xl text-sm font-semibold text-white bg-teal-500 hover:bg-teal-600">Go to Settings</button>
-          </div>
-        </div>
-      </ParentLayout>
-    );
-  }
-
+function List({ student }: { student: FamilyStudent }) {
+  const [filter, setFilter] = useState<Filter>('all');
+  const [sort, setSort] = useState<Sort>('date');
+  const apps = student.applications;
+  const n = (s: Stage) => apps.filter((a) => stageOf(a) === s).length;
+  const shown = useMemo(() => apps.filter((a) => filter === 'all' || stageOf(a) === filter).sort(sort === 'name' ? (a, b) => a.name.localeCompare(b.name) : byDate), [apps, filter, sort]);
+  const first = firstNameOf(student.name);
+  if (!apps.length) return <div className={`${card} p-6`}><Empty title="No colleges yet" text={`When ${first} adds a college to their tracker, it appears here with its deadline and checklist.`} /></div>;
   return (
-    <ParentLayout>
-      <Head><title>Progress | AdmitsOnly Parent</title></Head>
-
-      <div className="max-w-4xl mx-auto space-y-6">
-        <div>
-          <h1 className="text-2xl font-bold font-display text-primary">Application Progress</h1>
-          <p className="text-sm text-slate-500 mt-1">{studentName ? `${studentName}'s` : 'Your student\'s'} checklist status</p>
-        </div>
-
-        {/* Overall Progress Card */}
-        <div className="bg-white rounded-2xl border border-slate-100 p-5">
-          <div className="flex flex-col sm:flex-row items-center gap-6">
-            {/* Progress Ring */}
-            <div className="relative w-28 h-28 shrink-0">
-              <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
-                <circle cx="50" cy="50" r="42" fill="none" stroke="#f4f4f4" strokeWidth="8" />
-                <circle cx="50" cy="50" r="42" fill="none" stroke="#86847d" strokeWidth="8"
-                  strokeLinecap="round" strokeDasharray={`${overallPct * 2.64} 264`}
-                  className="transition-all duration-1000" />
-              </svg>
-              <div className="absolute inset-0 flex items-center justify-center">
-                <span className="text-2xl font-bold font-display text-primary">{overallPct}%</span>
-              </div>
-            </div>
-
-            <div className="flex-1 grid grid-cols-3 gap-4 text-center sm:text-left">
-              <div>
-                <p className="text-2xl font-bold font-display text-primary">{apps.length}</p>
-                <p className="text-xs text-slate-400">Schools</p>
-              </div>
-              <div>
-                <p className="text-2xl font-bold font-display text-teal-600">{submitted}</p>
-                <p className="text-xs text-slate-400">Submitted</p>
-              </div>
-              <div>
-                <p className="text-2xl font-bold font-display text-primary">{doneTasks}<span className="text-sm text-slate-300">/{totalTasks}</span></p>
-                <p className="text-xs text-slate-400">Tasks Done</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Per-School Cards */}
-        {sortedApps.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-slate-100 p-12 text-center">
-            <p className="text-sm text-slate-400">No applications tracked yet.</p>
-          </div>
-        ) : (
-          <div className="space-y-3">
-            {sortedApps.map(app => {
-              const isExpanded = expandedApp === app.id;
-              const si = STATUS_INFO[app.status] || STATUS_INFO.not_started;
-              const completed = app.tasks?.filter(t => t.done).length || 0;
-              const total = app.tasks?.length || 0;
-              const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
-              const days = getDaysUntil(app.deadline);
-              const isUrgent = days !== null && days >= 0 && days <= 7 && !['submitted', 'accepted'].includes(app.status);
-
-              return (
-                <div key={app.id} className={`bg-white rounded-2xl border transition-all ${
-                  isExpanded ? 'border-teal-200 shadow-sm' : 'border-slate-100'
-                } ${isUrgent ? 'ring-2 ring-amber-200' : ''}`}>
-                  {/* Header row */}
-                  <button
-                    onClick={() => setExpandedApp(isExpanded ? null : app.id)}
-                    className="w-full flex items-center gap-3 p-4 lg:p-5 text-left"
-                  >
-                    <svg className={`w-4 h-4 text-slate-300 transition-transform shrink-0 ${isExpanded ? 'rotate-90' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                    </svg>
-
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <h3 className="text-sm lg:text-base font-bold text-primary truncate">{app.name}</h3>
-                        {app.type && (
-                          <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold border ${TYPE_BADGE[app.type] || 'bg-slate-50 text-slate-500 border-slate-200'}`}>{app.type}</span>
-                        )}
-                      </div>
-                      {app.deadline && (
-                        <p className="text-xs text-slate-400 mt-0.5">
-                          {parseDay(app.deadline).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
-                          {days !== null && days >= 0 && !['submitted', 'accepted', 'rejected', 'waitlisted', 'deferred'].includes(app.status) && (
-                            <span className={`ml-2 font-semibold ${days <= 7 ? 'text-red-500' : days <= 30 ? 'text-amber-500' : 'text-slate-400'}`}>
-                              {days === 0 ? 'Due today' : `${days} day${days !== 1 ? 's' : ''} left`}
-                            </span>
-                          )}
-                          {days !== null && days < 0 && !['submitted', 'accepted', 'rejected', 'waitlisted', 'deferred'].includes(app.status) && <span className="ml-2 font-semibold text-slate-500">Past due</span>}
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="hidden sm:flex items-center gap-3 shrink-0">
-                      <div className="flex items-center gap-2">
-                        <div className="w-20 h-2 bg-slate-100 rounded-full overflow-hidden">
-                          <div className="h-full bg-teal-500 rounded-full transition-all" style={{ width: `${pct}%` }} />
-                        </div>
-                        <span className="text-[11px] font-semibold text-slate-400 w-8">{pct}%</span>
-                      </div>
-                    </div>
-
-                    <span className={`px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 ${si.color}`}>{si.label}</span>
-                  </button>
-
-                  {/* Expanded checklist (read-only) */}
-                  {isExpanded && app.tasks && (
-                    <div className="px-4 lg:px-5 pb-5 border-t border-slate-100">
-                      <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mt-4 mb-3">Checklist ({completed}/{total})</p>
-                      <div className="space-y-1.5">
-                        {app.tasks.map(task => (
-                          <div key={task.id} className="flex items-center gap-3 px-3 py-2.5 rounded-xl">
-                            <span className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 border-2 ${
-                              task.done ? 'bg-teal-500 border-teal-500' : 'border-slate-200'
-                            }`}>
-                              {task.done && (
-                                <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-                                </svg>
-                              )}
-                            </span>
-                            <span className={`text-sm ${task.done ? 'text-slate-400 line-through' : 'text-primary'}`}>{task.label}</span>
-                          </div>
-                        ))}
-                      </div>
-
-                      {/* Mobile progress */}
-                      <div className="sm:hidden mt-4">
-                        <div className="flex items-center gap-3">
-                          <div className="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
-                            <div className="h-full bg-teal-500 rounded-full" style={{ width: `${pct}%` }} />
-                          </div>
-                          <span className="text-xs font-bold text-slate-500">{pct}%</span>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        )}
+    <>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Pills<Filter> label="Show" value={filter} onChange={setFilter} items={[
+          { id: 'all', label: 'All', n: apps.length }, { id: 'planning', label: 'Planning', n: n('planning') }, { id: 'working', label: 'Working on', n: n('working') },
+          { id: 'sent', label: 'Sent', n: n('sent') }, { id: 'answer', label: 'Answers in', n: n('answer') },
+        ]} />
+        <label className="text-sm text-slate-600">Sort by{' '}
+          <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="ml-1 rounded-full border border-ink/15 bg-card px-3 py-1.5 text-sm font-semibold text-primary"><option value="date">deadline</option><option value="name">name</option></select>
+        </label>
       </div>
-    </ParentLayout>
+      {shown.length ? <ul className="mt-4 grid grid-cols-1 gap-3">{shown.map((a) => <AppCard key={a.id} app={a} />)}</ul>
+        : <div className={`${card} mt-4 p-6`}><Empty title="Nothing here right now" text="Pick another group above." /></div>}
+      <p className="mt-6 text-sm text-slate-600">This is a view of {first}’s own tracker. Only {first} can change it.</p>
+    </>
+  );
+}
+
+export default function ParentApplications() {
+  return (
+    <ParentPage title="Applications"
+      heading={(f) => (f.student ? <>{firstNameOf(f.student.name)}’s <Swipe>applications</Swipe></> : <>Applications</>)}
+      lead="Every college on the list, how far along it is, and what’s left.">
+      {({ student }) => <List key={student.id} student={student} />}
+    </ParentPage>
   );
 }

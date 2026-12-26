@@ -3,6 +3,9 @@ import { getServerSession } from 'next-auth';
 import { compare, hash } from 'bcryptjs';
 import { authOptions } from '../../../lib/auth';
 import { prisma } from '../../../lib/db';
+import { clientIp, underLimit } from '../../../lib/rateLimit';
+import { isInternalEmail } from '../../../lib/passwordReset';
+import { endAllSessions } from '../../../lib/sessionGuard';
 import { passwordProblem } from '../../../lib/passwordPolicy';
 
 /* Change the signed-in user's password. Requires the current password, so a
@@ -24,6 +27,15 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   const user = await prisma.user.findUnique({ where: { id: userId } });
   if (!user) return res.status(401).json({ error: 'Please sign in again.' });
 
+  // Demo logins are shared: a visitor must not be able to lock everyone out.
+  if (user.role !== 'admin' && isInternalEmail(user.email)) {
+    return res.status(403).json({ error: 'This is a shared demo account, so its password can’t be changed.' });
+  }
+  // Someone at an open computer shouldn't be able to guess here either.
+  if (!(await underLimit(`pwchange:${userId}`, 8)) || !(await underLimit(`pwchange-ip:${clientIp(req.headers)}`, 30))) {
+    return res.status(429).json({ error: 'Too many tries. Wait 15 minutes and try again.' });
+  }
+
   const minLength = user.role === 'admin' ? 12 : 8;
   if (newPassword.length < minLength) {
     return res.status(400).json({ error: `Use at least ${minLength} characters.` });
@@ -38,5 +50,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   }
 
   await prisma.user.update({ where: { id: user.id }, data: { password: await hash(newPassword, 12) } });
+  // Every sign-in made with the old password ends, this one included; the
+  // form signs this browser back in with the new password.
+  await endAllSessions(user.id);
   return res.json({ ok: true });
 }

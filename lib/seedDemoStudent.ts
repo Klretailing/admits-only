@@ -1,3 +1,4 @@
+import { computeHolisticScore } from './scoring';
 import { prisma } from './db';
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -235,11 +236,12 @@ export async function seedDemoStudent() {
     // 1. Profile + stats
     const existing = await prisma.studentProfile.findUnique({ where: { userId: uid } });
     if (!existing) {
+      const score = computeHolisticScore({ gpa: 3.98, gpaScale: '4.0', gpaWeighted: 4.15, satMath: 780, satRW: 700, extracurriculars: EXTRACURRICULARS as any });
       await prisma.studentProfile.create({
         data: {
           userId: uid, gpa: 3.98, gpaScale: '4.0', gpaWeighted: 4.15, satMath: 780, satRW: 700,
           extracurriculars: EXTRACURRICULARS as any,
-          holisticScore: 96, percentile: 95, gpaScore: 99, satScore: 90, ecScore: 100,
+          holisticScore: score.holistic, gpaScore: score.gpaScore, satScore: score.satScore, ecScore: score.ecScore,
         },
       });
     }

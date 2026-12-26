@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import { signIn } from 'next-auth/react';
-import { safeNext } from '../../lib/authHint';
+import { nextFor, safeNext } from '../../lib/authHint';
+import { firstSource } from '../../lib/signupSource';
 import Head from 'next/head';
 import Link from 'next/link';
 import LogoMark from '../../components/LogoMark';
+import { Wash } from '../../components/site/PageKit';
 
 export default function Register() {
   const router = useRouter();
@@ -56,7 +58,7 @@ export default function Register() {
       const res = await fetch('/api/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(inviteToken ? { ...form, inviteToken } : form),
+        body: JSON.stringify({ ...form, source: firstSource(), ...(inviteToken ? { inviteToken } : {}) }),
       });
 
       const data = await res.json();
@@ -80,7 +82,7 @@ export default function Register() {
       const signed = await signIn('credentials', { email: form.email, password: form.password, redirect: false });
       if (signed && !signed.error) {
         const role = data.user?.role || form.role;
-        const next = role === 'student' ? safeNext(router.query.next) : null;
+        const next = nextFor(role, router.query.next);
         router.push(next || (role === 'parent' ? '/parent' : role === 'educator' ? '/educator' : '/dashboard'));
         return;
       }
@@ -95,10 +97,13 @@ export default function Register() {
   return (
     <>
       <Head>
-        <title>Create Account | AdmitsOnly</title>
+        <title>Create a Free Account | AdmitsOnly</title>
+        <meta name="description" content="Start a free AdmitsOnly notebook as a student, parent or tutor. Grades, activities, essays and college planning for grades 9 to 12. No card needed." />
+        <link rel="canonical" key="canonical" href="https://www.admitsonly.com/auth/register" />
       </Head>
 
-      <div className="min-h-[80vh] flex items-center justify-center bg-surface bg-grid py-16">
+      <div className="home-hero overflow-hidden min-h-[80vh] flex items-center justify-center py-16">
+        <Wash />
         <div className="w-full max-w-md mx-auto px-6">
           <div className="text-center mb-8">
             <Link href="/" className="inline-flex items-center gap-2.5 mb-6">

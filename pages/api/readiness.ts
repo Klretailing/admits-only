@@ -2,6 +2,7 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '../../lib/auth';
 import { prisma, ensureSchema } from '../../lib/db';
+import { daysUntilDay } from '../../lib/dateOnly';
 
 interface ChecklistItem {
   id: string;
@@ -127,7 +128,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   const nudges: Nudge[] = [];
   const now = new Date();
   const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
-  const FOURTEEN_DAYS_MS = 14 * 24 * 60 * 60 * 1000;
 
   /* The first three rules restate Getting Started checklist items, which the
      dashboard already shows (as the checklist and as "Next up") whenever
@@ -139,7 +139,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   if (!profile && !checklistVisible) {
     nudges.push({
       id: 'setup-profile',
-      message: 'Set up your profile to unlock college matching and your holistic score',
+      message: 'Add your GPA and activities to see which colleges line up with you',
       action: 'Set up profile',
       href: '/dashboard/profile',
       type: 'info',
@@ -150,7 +150,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   if (nudges.length < 3 && profile && essays.length === 0 && !checklistVisible) {
     nudges.push({
       id: 'start-essay',
-      message: 'Start your first essay — colleges weigh personal statements heavily',
+      message: 'Start your first essay. A rough draft is enough for today.',
       action: 'Start writing',
       href: '/dashboard/essays',
       type: 'info',
@@ -161,7 +161,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   if (nudges.length < 3 && profile && applications.length === 0 && !checklistVisible) {
     nudges.push({
       id: 'add-schools',
-      message: 'Add your target schools to track deadlines and stay organized',
+      message: 'Add a college to start tracking its deadlines',
       action: 'Add schools',
       href: '/dashboard/progress',
       type: 'info',
@@ -195,7 +195,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       now.getTime() - new Date((profile as any).updatedAt).getTime() < THREE_DAYS_MS) {
     nudges.push({
       id: 'recheck-matches',
-      message: 'Your profile was updated — re-check your college matches for the latest fit scores',
+      message: 'You changed your profile, so your College Map has new matches',
       action: 'View matches',
       href: '/dashboard/college-heatmap',
       type: 'info',
@@ -206,9 +206,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   if (nudges.length < 3) {
     const hasUpcoming = applications.some((app) => {
       try {
-        const deadline = new Date(app.deadline);
-        const diff = deadline.getTime() - now.getTime();
-        return diff > 0 && diff <= FOURTEEN_DAYS_MS;
+        if (['submitted', 'accepted', 'rejected', 'waitlisted', 'deferred'].includes(app.status)) return false;
+        const left = daysUntilDay(app.deadline);
+        return left !== null && left >= 0 && left <= 14;
       } catch {
         return false;
       }
@@ -216,7 +216,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     if (hasUpcoming) {
       nudges.push({
         id: 'upcoming-deadlines',
-        message: 'You have upcoming deadlines — make sure your applications are on track',
+        message: 'You have deadlines coming up. Check what each one still needs.',
         action: 'Check deadlines',
         href: '/dashboard/progress',
         type: 'warning',
@@ -234,7 +234,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     if (topEssay) {
       nudges.push({
         id: 'top-essay',
-        message: `Your essay scored ${topEssay.overallScore}/100 — that's admissions-ready quality!`,
+        message: `Your best essay scores ${topEssay.overallScore} on our checker. Ask someone who knows you to read it too.`,
         action: 'View essay',
         href: '/dashboard/essays',
         type: 'success',

@@ -57,7 +57,7 @@ export default function DeadlineChips({ deadlines, collegeName, variant = 'compa
         {rounds.map(r => (
           <span
             key={r.key}
-            title={`${LABEL[r.key]} — typically ${r.date}`}
+            title={`${LABEL[r.key]}, usually ${r.date}`}
             className={`inline-flex items-center whitespace-nowrap rounded-md border px-1.5 py-0.5 text-[10px] font-semibold leading-tight ${ROUND_STYLE[r.key]}`}
           >
             {SHORT[r.key]}
@@ -106,7 +106,7 @@ export default function DeadlineChips({ deadlines, collegeName, variant = 'compa
 
       {anyBinding && (
         <p className="mt-2 text-[11px] leading-relaxed text-amber-800 dark:text-amber-300">
-          ED is binding — if you are admitted you must enrol and withdraw your other applications.
+          ED is binding: if you are admitted, you must enroll and withdraw your other applications.
         </p>
       )}
 

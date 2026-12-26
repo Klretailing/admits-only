@@ -1,138 +1,49 @@
-import Head from 'next/head';
-import { useState, useEffect } from 'react';
-import AdminLayout from '../../components/AdminLayout';
-import { useAdminGuard } from '../../hooks/useAdminGuard';
+import { useState } from 'react';
+import { AdminPage, FilterTabs, LoadNote, useAdminData } from '../../components/admin/ui';
+import { Card } from '../../components/parent/ui';
 
-interface UserRow {
-  id: string;
-  name: string;
-  email: string;
-  role: string;
-  createdAt: string;
-  _count: { essays: number };
-}
+interface UserRow { id: string; name: string; email: string; role: string; source: string; staff: boolean; essays: number; createdAt: string; lastLoginAt: string | null }
+const ROLE: Record<string, string> = { student: 'Student', parent: 'Parent', educator: 'Tutor', admin: 'Admin' };
+type Filter = 'all' | 'student' | 'parent' | 'educator' | 'staff';
+const day = (d: string | null) => (d ? new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Not yet');
 
 export default function AdminUsers() {
-  const { loading } = useAdminGuard();
-  const [filter, setFilter] = useState<'all' | 'student' | 'parent'>('all');
+  const { data, failed, retry } = useAdminData<{ users: UserRow[] }>('/api/admin/users');
+  const [filter, setFilter] = useState<Filter>('all');
   const [search, setSearch] = useState('');
-  const [users, setUsers] = useState<UserRow[]>([]);
-  const [fetching, setFetching] = useState(true);
-
-  useEffect(() => {
-    fetch('/api/admin/users')
-      .then((r) => r.json())
-      .then((d) => setUsers(d.users || []))
-      .catch(() => {})
-      .finally(() => setFetching(false));
-  }, []);
-
-  if (loading || fetching) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-surface">
-        <div className="animate-pulse text-slate-400">Loading...</div>
-      </div>
-    );
-  }
-
-  const filtered = users.filter((u) => {
-    const matchRole = filter === 'all' || u.role === filter;
-    const matchSearch = u.name.toLowerCase().includes(search.toLowerCase()) || u.email.toLowerCase().includes(search.toLowerCase());
-    return matchRole && matchSearch;
-  });
+  const users = data?.users || [];
+  const real = users.filter((u) => !u.staff);
+  const count = (f: Filter) => (f === 'staff' ? users.length - real.length : f === 'all' ? real.length : real.filter((u) => u.role === f).length);
+  const q = search.trim().toLowerCase();
+  const rows = (filter === 'staff' ? users.filter((u) => u.staff) : real).filter((u) => (filter === 'all' || filter === 'staff' || u.role === filter) && (!q || `${u.name} ${u.email}`.toLowerCase().includes(q)));
+  const tabs = ([['all', 'Everyone'], ['student', 'Students'], ['parent', 'Parents'], ['educator', 'Tutors'], ['staff', 'Demo and staff']] as [Filter, string][]).map(([key, label]) => ({ key, label: `${label} (${count(key)})` }));
 
   return (
-    <AdminLayout>
-      <Head><title>Users | Admin — AdmitsOnly</title></Head>
-
-      <div className="space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold font-display text-primary">Users</h1>
-            <p className="mt-1 text-slate-500">{users.length} registered accounts</p>
+    <AdminPage title="Users" text="Everyone with an account. Demo and staff accounts have their own tab.">
+      {!data ? <LoadNote failed={failed} retry={retry} /> : (
+        <div className="space-y-5">
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <FilterTabs label="Which accounts" value={filter} onChange={setFilter} tabs={tabs} />
+            <input type="search" aria-label="Search by name or email" placeholder="Search by name or email" value={search} onChange={(e) => setSearch(e.target.value)} className="w-full rounded-full border border-ink/15 bg-card px-5 py-2.5 text-[15px] lg:w-72" />
           </div>
+          <Card>
+            {rows.length ? (
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[640px] text-[15px]">
+                  <thead><tr className="text-left text-[13px] text-slate-500">{['Name', 'Role', 'From', 'Essays', 'Last signed in', 'Joined'].map((h) => <th key={h} className="pb-3 pr-4 font-medium last:pr-0">{h}</th>)}</tr></thead>
+                  <tbody>{rows.map((u) => (
+                    <tr key={u.id} className="border-t border-ink/[0.07] align-top">
+                      <td className="py-3 pr-4"><p className="font-semibold text-primary">{u.name}</p><p className="text-[13px] text-slate-500">{u.email}</p></td>
+                      <td className="py-3 pr-4 text-slate-700">{ROLE[u.role] || u.role}</td><td className="py-3 pr-4 text-slate-700">{u.source || 'Not recorded'}</td><td className="py-3 pr-4 tabular-nums text-slate-700">{u.essays}</td>
+                      <td className="py-3 pr-4 whitespace-nowrap text-slate-700">{day(u.lastLoginAt)}</td><td className="py-3 whitespace-nowrap text-slate-700">{day(u.createdAt)}</td>
+                    </tr>
+                  ))}</tbody>
+                </table>
+              </div>
+            ) : <p className="text-[15px] text-slate-600">{q ? 'Nobody matches that search.' : 'Nobody here yet.'}</p>}
+          </Card>
         </div>
-
-        {/* Filters */}
-        <div className="flex flex-col sm:flex-row gap-3">
-          <div className="relative flex-1 max-w-md">
-            <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
-            <input
-              type="text"
-              placeholder="Search by name or email..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent"
-            />
-          </div>
-          <div className="flex gap-2">
-            {(['all', 'student', 'parent'] as const).map((f) => (
-              <button
-                key={f}
-                onClick={() => setFilter(f)}
-                className={`px-4 py-2 rounded-xl text-sm font-medium transition-all ${
-                  filter === f
-                    ? 'bg-accent text-white'
-                    : 'bg-white text-slate-500 border border-slate-200 hover:bg-slate-50'
-                }`}
-              >
-                {f === 'all' ? 'All' : f.charAt(0).toUpperCase() + f.slice(1) + 's'}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Table */}
-        <div className="bg-white rounded-2xl border border-slate-100 overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="bg-slate-50/50 border-b border-slate-100">
-                  <th className="text-left py-3.5 px-5 text-slate-500 font-medium">User</th>
-                  <th className="text-left py-3.5 px-5 text-slate-500 font-medium">Role</th>
-                  <th className="text-center py-3.5 px-5 text-slate-500 font-medium">Essays</th>
-                  <th className="text-right py-3.5 px-5 text-slate-500 font-medium">Joined</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filtered.map((user) => (
-                  <tr key={user.id} className="border-b border-slate-50 last:border-0 hover:bg-slate-50/50 transition-colors">
-                    <td className="py-3.5 px-5">
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full bg-gradient-to-br from-accent to-purple-600 flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
-                          {user.name[0]}
-                        </div>
-                        <div>
-                          <p className="font-medium text-primary">{user.name}</p>
-                          <p className="text-xs text-slate-400">{user.email}</p>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="py-3.5 px-5">
-                      <span className={`inline-flex px-2 py-0.5 rounded-md text-xs font-semibold ${
-                        user.role === 'student' ? 'bg-accent/10 text-accent' :
-                        user.role === 'admin' ? 'bg-red-50 text-red-700' :
-                        'bg-amber-50 text-amber-700'
-                      }`}>
-                        {user.role}
-                      </span>
-                    </td>
-                    <td className="py-3.5 px-5 text-center text-slate-600">{user._count.essays}</td>
-                    <td className="py-3.5 px-5 text-right text-slate-400">
-                      {new Date(user.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          {filtered.length === 0 && (
-            <div className="py-12 text-center text-slate-400 text-sm">No users match your search.</div>
-          )}
-        </div>
-      </div>
-    </AdminLayout>
+      )}
+    </AdminPage>
   );
 }

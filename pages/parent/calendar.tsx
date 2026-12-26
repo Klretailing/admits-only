@@ -1,252 +1,139 @@
-import { useSession } from 'next-auth/react';
-import { useRouter } from 'next/router';
-import { useEffect, useState, useMemo } from 'react';
-import Head from 'next/head';
-import ParentLayout from '../../components/ParentLayout';
+import { useMemo, useState } from 'react';
+import ParentPage from '../../components/parent/ParentPage';
+import { Card, CardHead, DateLeaf, DayBadge, Empty } from '../../components/parent/ui';
+import { Swipe } from '../../components/site/PageKit';
 import { daysUntilDay, parseDay } from '../../lib/dateOnly';
+import { downloadIcs } from '../../lib/ics';
+import { TYPE_NAME, familyKeyDates, firstNameOf, isSent, type FamilyStudent, type MoneyDate, type ParentTodo } from '../../lib/family';
+import type { Tone } from '../../components/icons';
 
-const TYPE_COLORS: Record<string, string> = {
-  EA: 'bg-blue-500', ED: 'bg-purple-500', ED2: 'bg-violet-500',
-  RD: 'bg-slate-400', REA: 'bg-indigo-500', Rolling: 'bg-emerald-500',
-  'Regular Decision': 'bg-slate-400',
-};
-const TYPE_BADGE: Record<string, string> = {
-  EA: 'bg-blue-50 text-blue-600', ED: 'bg-purple-50 text-purple-600',
-  ED2: 'bg-violet-50 text-violet-600', RD: 'bg-slate-50 text-slate-600',
-  REA: 'bg-indigo-50 text-indigo-600', Rolling: 'bg-emerald-50 text-emerald-600',
-  'Regular Decision': 'bg-slate-50 text-slate-600',
-};
-const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+type Kind = 'deadline' | 'todo' | 'scholarship' | 'key';
+interface Entry { key: string; date: string; title: string; detail: string; kind: Kind; done: boolean }
 
-interface AppData {
-  id: string; name: string; deadline: string; type: string;
-  status: string; tasks: { id: string; label: string; done: boolean }[];
+const KINDS: { id: Kind; label: string; tone: Tone }[] = [
+  { id: 'deadline', label: 'Applications', tone: 'sky' }, { id: 'todo', label: 'Your list', tone: 'butter' },
+  { id: 'scholarship', label: 'Scholarships', tone: 'mint' }, { id: 'key', label: 'Key dates', tone: 'lavender' },
+];
+const toneOf = (k: Kind) => KINDS.find((x) => x.id === k)!.tone;
+
+function entriesFor(student: FamilyStudent, todos: ParentTodo[], money: MoneyDate[]): Entry[] {
+  return [
+    ...student.applications.filter((a) => a.deadline).map((a): Entry => ({ key: `a-${a.id}`, date: a.deadline, title: a.name, kind: 'deadline', done: isSent(a.status), detail: `${TYPE_NAME[a.type] || 'Application'} ${isSent(a.status) ? '· sent' : 'deadline'}` })),
+    ...todos.filter((t) => t.dueDate).map((t): Entry => ({ key: `t-${t.id}`, date: t.dueDate!, title: t.label, kind: 'todo', done: t.done, detail: t.done ? 'Your list · done' : 'Your list' })),
+    ...money.filter((m) => m.deadline).map((m): Entry => ({ key: `s-${m.id}`, date: m.deadline!, title: m.name, kind: 'scholarship', done: m.status === 'awarded' || m.status === 'rejected', detail: 'Scholarship deadline' })),
+    ...familyKeyDates(student.applications).map((k): Entry => ({ key: `k-${k.date}`, date: k.date, title: k.label, kind: 'key', done: false, detail: k.note })),
+  ].sort((a, b) => a.date.localeCompare(b.date) || a.title.localeCompare(b.title));
 }
 
-export default function ParentCalendar() {
-  const { data: session, status } = useSession();
-  const router = useRouter();
-  useEffect(() => { if (status === 'unauthenticated') router.push('/auth/login'); }, [status, router]);
+const iso = (y: number, m: number, d: number) => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 
-  const [apps, setApps] = useState<AppData[]>([]);
-  const [studentName, setStudentName] = useState('');
-  const [connected, setConnected] = useState<boolean | null>(null);
-  const [loading, setLoading] = useState(true);
-
+function Calendar({ student, todos, money }: { student: FamilyStudent; todos: ParentTodo[]; money: MoneyDate[] }) {
+  const all = useMemo(() => entriesFor(student, todos, money), [student, todos, money]);
+  const [off, setOff] = useState<Kind[]>([]);
   const now = new Date();
-  const [year, setYear] = useState(now.getFullYear());
-  const [month, setMonth] = useState(now.getMonth());
-  const [selectedDay, setSelectedDay] = useState<number | null>(null);
+  const [month, setMonth] = useState({ y: now.getFullYear(), m: now.getMonth() });
+  const [day, setDay] = useState<string | null>(null);
+  const shown = all.filter((e) => !off.includes(e.kind));
+  const today = iso(now.getFullYear(), now.getMonth(), now.getDate());
 
-  useEffect(() => {
-    if (status !== 'authenticated') return;
-    fetch('/api/parent/overview').then(r => r.json()).then(data => {
-      setConnected(data.connected);
-      if (data.students?.length) {
-        setStudentName(data.students[0].name);
-        setApps(data.students[0].applications || []);
-      }
-    }).catch(() => {}).finally(() => setLoading(false));
-  }, [status]);
+  const first = new Date(month.y, month.m, 1);
+  const lead = first.getDay();
+  const length = new Date(month.y, month.m + 1, 0).getDate();
+  const cells = Array.from({ length: Math.ceil((lead + length) / 7) * 7 }, (_, i) => { const d = i - lead + 1; return d >= 1 && d <= length ? d : null; });
+  const move = (by: number) => { const d = new Date(month.y, month.m + by, 1); setMonth({ y: d.getFullYear(), m: d.getMonth() }); setDay(null); };
+  const here = month.y === now.getFullYear() && month.m === now.getMonth();
 
-  const deadlineMap = useMemo(() => {
-    const map: Record<string, AppData[]> = {};
-    apps.forEach(app => {
-      if (!app.deadline) return;
-      const key = app.deadline.slice(0, 10);
-      if (!map[key]) map[key] = [];
-      map[key].push(app);
-    });
-    return map;
-  }, [apps]);
+  const agenda = day ? shown.filter((e) => e.date === day) : shown.filter((e) => !e.done && (daysUntilDay(e.date) ?? -1) >= 0).slice(0, 12);
+  const toExport = shown.filter((e) => !e.done && (daysUntilDay(e.date) ?? -1) >= 0);
+  const kinds = KINDS.filter((k) => all.some((e) => e.kind === k.id));
+  const who = firstNameOf(student.name);
 
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
-  const firstDayOfWeek = new Date(year, month, 1).getDay();
-  const monthName = new Date(year, month).toLocaleString('default', { month: 'long', year: 'numeric' });
-
-  const calendarCells: (number | null)[] = [];
-  for (let i = 0; i < firstDayOfWeek; i++) calendarCells.push(null);
-  for (let d = 1; d <= daysInMonth; d++) calendarCells.push(d);
-  while (calendarCells.length % 7 !== 0) calendarCells.push(null);
-
-  const prevMonth = () => { if (month === 0) { setMonth(11); setYear(y => y - 1); } else setMonth(m => m - 1); setSelectedDay(null); };
-  const nextMonth = () => { if (month === 11) { setMonth(0); setYear(y => y + 1); } else setMonth(m => m + 1); setSelectedDay(null); };
-
-  const getDateKey = (day: number) => `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-  const isToday = (day: number) => day === now.getDate() && month === now.getMonth() && year === now.getFullYear();
-
-  const selectedApps = selectedDay ? deadlineMap[getDateKey(selectedDay)] || [] : [];
-
-  const upcoming = useMemo(() => {
-    return apps
-      .filter(a => a.deadline && (daysUntilDay(a.deadline, now) ?? -1) >= 0)
-      .sort((a, b) => new Date(a.deadline).getTime() - new Date(b.deadline).getTime())
-      .slice(0, 10);
-  }, [apps, now]);
-
-  const getDaysUntil = (d: string) => daysUntilDay(d, now) ?? 0;
-
-  if (status === 'loading' || loading) {
-    return (
-      <ParentLayout>
-        <Head><title>Calendar | AdmitsOnly Parent</title></Head>
-        <div className="flex items-center justify-center min-h-[60vh]">
-          <div className="w-10 h-10 border-3 border-teal-500 border-t-transparent rounded-full animate-spin" />
-        </div>
-      </ParentLayout>
-    );
-  }
-
-  if (connected === false) {
-    return (
-      <ParentLayout>
-        <Head><title>Calendar | AdmitsOnly Parent</title></Head>
-        <div className="flex items-center justify-center min-h-[60vh]">
-          <div className="text-center max-w-md">
-            <div className="w-16 h-16 mx-auto rounded-2xl bg-teal-50 flex items-center justify-center mb-4">
-              <svg className="w-8 h-8 text-teal-500" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101" /><path strokeLinecap="round" strokeLinejoin="round" d="M10.172 13.828a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" /></svg>
-            </div>
-            <h2 className="text-xl font-bold text-primary mb-2">Connect to Your Student</h2>
-            <p className="text-sm text-slate-500 mb-4">Enter your student&apos;s connection code to view their deadlines.</p>
-            <button onClick={() => router.push('/parent/settings')} className="px-6 py-3 rounded-xl text-sm font-semibold text-white bg-teal-500 hover:bg-teal-600">Go to Settings</button>
-          </div>
-        </div>
-      </ParentLayout>
-    );
-  }
+  if (!all.length) return <Card><Empty title="No dates yet" text={`Deadlines ${who} adds, and dates on your own list, will show up here.`} /></Card>;
 
   return (
-    <ParentLayout>
-      <Head><title>Calendar | AdmitsOnly Parent</title></Head>
-
-      <div className="max-w-4xl mx-auto space-y-6">
-        <div>
-          <h1 className="text-2xl font-bold font-display text-primary">Deadline Calendar</h1>
-          <p className="text-sm text-slate-500 mt-1">Track every important date for {studentName || 'your student'}</p>
-        </div>
-
-        {/* Calendar Card */}
-        <div className="bg-white rounded-2xl border border-slate-100 p-5">
-          {/* Month nav */}
-          <div className="flex items-center justify-between mb-4">
-            <button aria-label="Previous month" onClick={prevMonth} className="p-2 rounded-lg hover:bg-slate-50 text-slate-500 hover:text-primary transition-all">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" /></svg>
-            </button>
-            <h2 className="text-lg font-bold font-display text-primary">{monthName}</h2>
-            <button aria-label="Next month" onClick={nextMonth} className="p-2 rounded-lg hover:bg-slate-50 text-slate-500 hover:text-primary transition-all">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" /></svg>
-            </button>
-          </div>
-
-          {/* Day headers */}
-          <div className="grid grid-cols-7 mb-1">
-            {DAYS.map(d => (
-              <div key={d} className="text-center text-xs font-bold text-slate-400 py-2">{d}</div>
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] items-start">
+      <Card aria-label="Month">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-xl font-semibold" aria-live="polite">{first.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</h2>
+          <div className="flex items-center gap-1.5">
+            {!here && <button type="button" onClick={() => { setMonth({ y: now.getFullYear(), m: now.getMonth() }); setDay(null); }} className="rounded-full border border-ink/15 px-3 py-1.5 text-sm font-semibold hover:border-ink/40">Today</button>}
+            {([['Previous month', -1, 'M15 6l-6 6 6 6'], ['Next month', 1, 'M9 6l6 6-6 6']] as const).map(([label, by, d]) => (
+              <button key={label} type="button" aria-label={label} onClick={() => move(by)} className="w-10 h-10 rounded-full border border-ink/15 flex items-center justify-center hover:border-ink/40">
+                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>
+              </button>
             ))}
           </div>
-
-          {/* Calendar grid */}
-          <div className="grid grid-cols-7">
-            {calendarCells.map((day, i) => {
-              if (day === null) return <div key={`e-${i}`} className="p-2" />;
-              const key = getDateKey(day);
-              const hasDeadlines = !!deadlineMap[key];
-              const deadlines = deadlineMap[key] || [];
-              const today = isToday(day);
-              const selected = selectedDay === day;
-
+        </div>
+        <div className="mt-4 grid grid-cols-7 text-center text-[13px] font-semibold text-slate-500" aria-hidden>
+          {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => <span key={d} className="pb-2"><span className="sm:hidden">{d[0]}</span><span className="hidden sm:inline">{d}</span></span>)}
+        </div>
+        <div className="grid grid-cols-7 gap-1">
+          {cells.map((d, i) => {
+            if (!d) return <span key={i} className="min-h-[3.1rem] sm:min-h-[5.6rem]" />;
+            const date = iso(month.y, month.m, d);
+            const list = shown.filter((e) => e.date === date);
+            const cls = `min-h-[3.1rem] sm:min-h-[5.6rem] rounded-xl p-1 sm:p-1.5 text-left align-top flex flex-col gap-1 border min-w-0 ${day === date ? 'border-ink' : date === today ? 'border-ink/30' : 'border-transparent'}`;
+            const num = <span className={`self-center sm:self-start text-[13.5px] tabular-nums leading-6 min-w-[1.5rem] text-center rounded-full ${date === today ? 'bg-ink text-paper font-bold' : list.length ? 'font-semibold text-primary' : 'text-slate-500'}`}>{d}</span>;
+            if (!list.length) return <span key={i} className={cls}>{num}</span>;
+            return (
+              <button key={i} type="button" aria-pressed={day === date} onClick={() => setDay(day === date ? null : date)}
+                aria-label={`${parseDay(date).toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}: ${list.map((e) => e.title).join(', ')}`} className={`${cls} bg-ink/[0.03] hover:bg-ink/[0.06]`}>
+                {num}
+                <span className="sm:hidden flex justify-center gap-0.5 flex-wrap" aria-hidden>{list.slice(0, 4).map((e) => <i key={e.key} className={`home-tile tone-${toneOf(e.kind)} w-2 h-2 rounded-full ${e.done ? 'opacity-50' : ''}`} />)}</span>
+                <span className="hidden sm:grid gap-1 min-w-0" aria-hidden>
+                  {list.slice(0, 2).map((e) => <span key={e.key} className={`home-tint tone-${toneOf(e.kind)} rounded-md px-1.5 py-0.5 text-[11.5px] leading-tight font-medium truncate text-primary ${e.done ? 'line-through opacity-60' : ''}`}>{e.title}</span>)}
+                  {list.length > 2 && <span className="text-[11.5px] text-slate-600 px-1">+{list.length - 2} more</span>}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        {kinds.length > 1 && (
+          <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="Show on the calendar">
+            {kinds.map((k) => {
+              const on = !off.includes(k.id);
               return (
-                <button
-                  key={`d-${day}`}
-                  onClick={() => setSelectedDay(selected ? null : day)}
-                  className={`relative p-2 rounded-xl text-sm transition-all ${
-                    selected ? 'bg-teal-50 ring-2 ring-teal-400' :
-                    today ? 'bg-blue-50' :
-                    'hover:bg-slate-50'
-                  }`}
-                >
-                  <span className={`font-medium ${today ? 'text-blue-600' : selected ? 'text-teal-700' : 'text-slate-600'}`}>{day}</span>
-                  {hasDeadlines && (
-                    <div className="flex justify-center gap-0.5 mt-1">
-                      {deadlines.slice(0, 3).map((app, j) => (
-                        <div key={j} className={`w-1.5 h-1.5 rounded-full ${TYPE_COLORS[app.type] || 'bg-slate-400'}`} />
-                      ))}
-                    </div>
-                  )}
+                <button key={k.id} type="button" aria-pressed={on} onClick={() => setOff(on ? [...off, k.id] : off.filter((x) => x !== k.id))}
+                  className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-[13.5px] font-medium ${on ? 'border-ink/20 text-primary' : 'border-ink/10 text-slate-500 line-through'}`}>
+                  <i className={`home-tile tone-${k.tone} w-2.5 h-2.5 rounded-full ${on ? '' : 'opacity-40'}`} aria-hidden />{k.label}
                 </button>
               );
             })}
           </div>
-
-          {/* Legend */}
-          <div className="flex flex-wrap gap-3 mt-4 pt-4 border-t border-slate-100">
-            {Object.entries(TYPE_COLORS).filter(([k]) => !k.includes('Regular')).map(([type, color]) => (
-              <div key={type} className="flex items-center gap-1.5">
-                <div className={`w-2 h-2 rounded-full ${color}`} />
-                <span className="text-[10px] text-slate-500 font-medium">{type}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Selected day detail */}
-        {selectedDay && (
-          <div className="bg-white rounded-2xl border border-slate-100 p-5 animate-fade-up">
-            <h3 className="text-sm font-bold text-primary mb-3">
-              {new Date(year, month, selectedDay).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
-            </h3>
-            {selectedApps.length === 0 ? (
-              <p className="text-sm text-slate-400">No deadlines on this day.</p>
-            ) : (
-              <div className="space-y-2">
-                {selectedApps.map(app => (
-                  <div key={app.id} className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
-                    <div className={`w-2.5 h-2.5 rounded-full ${TYPE_COLORS[app.type] || 'bg-slate-400'}`} />
-                    <div className="flex-1">
-                      <p className="text-sm font-semibold text-primary">{app.name}</p>
-                      <p className="text-xs text-slate-400">{app.type} deadline</p>
-                    </div>
-                    <span className={`px-2 py-1 rounded-lg text-[10px] font-bold ${TYPE_BADGE[app.type] || 'bg-slate-50 text-slate-500'}`}>{app.type}</span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
         )}
-
-        {/* Upcoming Deadlines */}
-        <div className="bg-white rounded-2xl border border-slate-100 p-5">
-          <h3 className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-3">Upcoming Deadlines</h3>
-          {upcoming.length === 0 ? (
-            <p className="text-sm text-slate-400">No upcoming deadlines found.</p>
-          ) : (
-            <div className="space-y-2">
-              {upcoming.map(app => {
-                const days = getDaysUntil(app.deadline);
-                return (
-                  <div key={app.id} className="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 transition-colors">
-                    <div className={`w-2.5 h-2.5 rounded-full shrink-0 ${
-                      days <= 7 ? 'bg-red-500' : days <= 30 ? 'bg-amber-500' : 'bg-slate-300'
-                    }`} />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold text-primary truncate">{app.name}</p>
-                      <p className="text-xs text-slate-400">
-                        {parseDay(app.deadline).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
-                      </p>
-                    </div>
-                    <span className={`px-2 py-1 rounded-lg text-[10px] font-bold ${TYPE_BADGE[app.type] || 'bg-slate-50 text-slate-500'}`}>{app.type}</span>
-                    <span className={`text-xs font-semibold shrink-0 ${
-                      days <= 7 ? 'text-red-500' : days <= 30 ? 'text-amber-500' : 'text-slate-400'
-                    }`}>
-                      {days === 0 ? 'Today' : days === 1 ? '1 day' : `${days} days`}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
+      </Card>
+      <div className="grid grid-cols-1 gap-5">
+        <Card aria-label="Dates">
+          <CardHead title={day ? parseDay(day).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) : 'Coming up'}
+            action={day ? <button type="button" onClick={() => setDay(null)} className="text-sm font-semibold underline underline-offset-4 decoration-ink/25 hover:decoration-ink">Show all</button> : undefined} />
+          {agenda.length ? (
+            <ul className="mt-2 divide-y divide-ink/[0.07]">
+              {agenda.map((e) => (
+                <li key={e.key} className="py-3 flex items-start gap-3.5">
+                  <DateLeaf date={e.date} tone={toneOf(e.kind)} />
+                  <div className="min-w-0 flex-1"><p className="text-[15px] font-semibold text-primary leading-snug break-words">{e.title}</p><p className="mt-0.5 text-sm text-slate-600 leading-snug">{e.detail}</p></div>
+                  {!e.done && <DayBadge date={e.date} />}
+                </li>
+              ))}
+            </ul>
+          ) : <p className="mt-3 text-[15px] text-slate-600">Nothing else is due.</p>}
+        </Card>
+        {toExport.length > 0 && (
+          <section className="home-tint tone-sky rounded-[24px] p-5 sm:p-6">
+            <h2 className="text-lg font-semibold">Put these on your own calendar</h2>
+            <p className="mt-1.5 text-[15px] text-slate-700 leading-relaxed">Downloads a file that Apple, Google and Outlook calendars can open. It’s a snapshot, so download it again if dates change.</p>
+            <button type="button" onClick={() => downloadIcs(toExport.map((e) => ({ uid: e.key, date: e.date, title: e.kind === 'deadline' ? `${e.title} deadline (${who})` : e.title, detail: e.detail })), `${who}’s college dates`, 'college-dates.ics')} className="btn-secondary mt-4">Download {toExport.length} date{toExport.length === 1 ? '' : 's'}</button>
+          </section>
+        )}
       </div>
-    </ParentLayout>
+    </div>
+  );
+}
+
+export default function ParentCalendar() {
+  return (
+    <ParentPage title="Calendar" wide heading={<>Every date, <Swipe>one place</Swipe></>} lead="Application deadlines, scholarship dates and the things on your own list.">
+      {({ student, todos, money }) => <Calendar key={student.id} student={student} todos={todos} money={money} />}
+    </ParentPage>
   );
 }

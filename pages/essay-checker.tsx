@@ -1,9 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import Head from 'next/head';
+import Faqs from '../components/site/Faqs';
+import { SITE, ORGANIZATION, faqLd } from '../components/site/Seo';
 import Link from 'next/link';
 import CraftStudio from '../components/CraftStudio';
 import { analyzeCraft } from '../lib/essayCraft';
 import { tracker } from '../lib/analytics';
+import { Wash } from '../components/site/PageKit';
 
 /* ══════════════════════════════════════════════════════════════════════
    FREE ESSAY CHECKER  (public, no account)
@@ -34,6 +37,14 @@ const PROMPTS: { id: string; short: string; text: string }[] = [
 ];
 
 const WORD_LIMIT = 650;
+
+const FAQS = [
+  { q: 'Is the essay checker really free?', a: 'Yes. You can check as many drafts as you like without an account or a card.' },
+  { q: 'Do you store my essay?', a: 'No. The checker runs in your browser, so your essay is never sent to us. It is kept in this browser only, so it is still there if you come back. If you make a free account and choose to save the essay, it goes into your own notebook.' },
+  { q: 'Does it use AI to write or rewrite my essay?', a: 'No. It points at things to look at again: showy words, sentences that all run the same length, places that tell instead of show. You decide what to change, and every word stays yours.' },
+  { q: 'What does the score mean?', a: 'It describes how the draft reads, such as how varied the sentences are. It is guidance, not a grade, and it can’t predict what a college will decide.' },
+  { q: 'Can I use it for supplemental essays?', a: 'Yes. Paste any essay in and ignore the prompt menu. Just check the word limit yourself, since supplements are often much shorter than 650 words.' },
+];
 
 export default function EssayChecker() {
   const [text, setText] = useState('');
@@ -73,8 +84,8 @@ export default function EssayChecker() {
     if (report.ready && !counted) { tracker.feature('essay-checker', 'analyzed', { words }); setCounted(true); }
   }, [report.ready, counted, words]);
 
-  const title = 'Free College Essay Checker: Instant Feedback on Your Personal Statement | AdmitsOnly';
-  const description = 'Paste your Common App essay and get instant feedback on structure, tone, readability, and word choice. Free, no account needed, and your essay never leaves your browser.';
+  const title = 'Free College Essay Checker, Instant Feedback | AdmitsOnly';
+  const description = 'Paste your Common App essay for instant feedback on structure, tone and word choice. Free, no account, and your essay never leaves your browser.';
 
   return (
     <>
@@ -85,12 +96,20 @@ export default function EssayChecker() {
         <meta property="og:description" key="og:description" content={description} />
         <meta name="twitter:title" key="twitter:title" content="Free College Essay Checker | AdmitsOnly" />
         <meta name="twitter:description" key="twitter:description" content={description} />
+        <script type="application/ld+json" key="jsonld" dangerouslySetInnerHTML={{ __html: JSON.stringify([
+          faqLd(FAQS),
+          { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'AdmitsOnly essay checker', url: `${SITE}/essay-checker`, applicationCategory: 'EducationalApplication', operatingSystem: 'Web', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, publisher: ORGANIZATION },
+        ]).replace(/</g, '\\u003c') }} />
       </Head>
 
-      <section className="bg-surface border-b border-slate-100">
+      <section className="home-hero overflow-hidden border-b border-ink/[0.06]">
+        <Wash />
         <div className="max-w-6xl mx-auto px-6 pt-12 pb-8 sm:pt-16">
-          <p className="text-sm font-semibold text-accent">Free essay checker</p>
-          <h1 className="mt-2 text-3xl sm:text-4xl font-bold font-display text-primary tracking-tight max-w-2xl">
+          <p className="inline-flex items-center gap-2 rounded-full border border-ink/10 bg-card/80 px-3 py-1 text-[13px] font-medium text-slate-700">
+            <span className="w-2 h-2 rounded-full bg-[#ffd43b] ring-[3px] ring-[#ffd43b]/30" aria-hidden />
+            Free essay checker
+          </p>
+          <h1 className="mt-4 text-3xl sm:text-[2.6rem] font-semibold leading-tight text-primary max-w-2xl">
             Get instant feedback on your college essay
           </h1>
           <p className="mt-3 text-slate-600 max-w-2xl">
@@ -98,7 +117,7 @@ export default function EssayChecker() {
             admissions reader might trip on. No account needed.
           </p>
           <p className="mt-3 inline-flex items-center gap-2 text-sm text-slate-600">
-            <svg className="w-4 h-4 text-emerald-700 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
+            <svg className="w-4 h-4 text-green-pencil flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
             Your essay stays in your browser. Nothing is uploaded or saved by us.
           </p>
         </div>
@@ -171,7 +190,18 @@ export default function EssayChecker() {
               </p>
             </div>
           )}
+          {report.ready && (
+            <p className="px-1 text-sm text-slate-600 leading-relaxed">
+              Want a person to read it too? <Link href="/contact" onClick={() => tracker.feature('essay-checker', 'call_click')} className="font-semibold underline underline-offset-4">Book a free call</Link> with a mentor.
+            </p>
+          )}
         </aside>
+      </section>
+
+      <section className="max-w-3xl mx-auto px-6 pt-10 pb-20">
+        <h2 className="mb-6 text-3xl font-semibold">About the essay checker</h2>
+        <Faqs items={FAQS} />
+        <p className="mt-6 text-slate-700">Haven&apos;t started yet? Read <Link href="/guides/common-app-essay" className="font-medium underline underline-offset-4">how to write your Common App essay</Link>.</p>
       </section>
     </>
   );

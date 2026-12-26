@@ -117,11 +117,10 @@ export function AdamFloatingButton({ onClick }: { onClick: () => void }) {
   return (
     <button
       onClick={onClick}
-      className="lg:hidden fixed bottom-20 right-4 z-40 w-14 h-14 rounded-full bg-orange-600 text-white flex items-center justify-center shadow-[0_0_20px_rgba(158,154,147,0.6)] active:scale-95 transition-transform"
+      className="lg:hidden fixed bottom-20 right-4 z-40 w-14 h-14 rounded-full home-tile tone-peach border border-ink/15 shadow-[0_4px_14px_rgba(28,27,25,0.18)] active:scale-95 transition-transform"
       title="Ask Adam"
       aria-label="Ask Adam"
     >
-      <span className="absolute inset-0 rounded-full bg-orange-500/40 blur-lg animate-pulse" />
       <AdamMark className="relative w-6 h-6" />
     </button>
   );
@@ -245,7 +244,7 @@ export function AdamPanel({
       }
       if (res.status === 429) {
         setLoading(false);
-        setStatusNote("Give me a sec — lots of students right now.");
+        setStatusNote("Adam needs a moment. Try again in a few seconds.");
         return;
       }
 
@@ -266,7 +265,7 @@ export function AdamPanel({
         if (data.limit) setLimit(data.limit);
       }
     } catch {
-      setStatusNote("I couldn't reach the server just then — mind trying again?");
+      setStatusNote("I couldn't reach the server. Try again?");
     }
     setLoading(false);
   }
@@ -358,7 +357,7 @@ export function AdamPanel({
               </span>
               <p className="text-sm font-semibold text-slate-700">Adam is taking a quick break</p>
               <p className="text-xs text-slate-500 mt-1 max-w-[260px]">
-                He&apos;ll be back soon — check back in a little while.
+                Check back in a little while.
               </p>
             </div>
           )}

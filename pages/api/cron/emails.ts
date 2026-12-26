@@ -1,6 +1,9 @@
+import { timingSafeEqual } from 'crypto';
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { prisma, ensureSchema } from '../../../lib/db';
-import { ensureEmailSchema, sendDeadlineEmail, sendWeeklyDigestEmail, sendIdleNudgeEmail, escapeHtml, type SendResult } from '../../../lib/email';
+import { ensureEmailSchema, sendDeadlineEmail, sendWeeklyDigestEmail, sendIdleNudgeEmail, sendParentWeeklyEmail, escapeHtml, type SendResult } from '../../../lib/email';
+import { loadStudents } from '../../../lib/familyServer';
+import { upcoming } from '../../../lib/family';
 
 /* ──────────────────────────────────────────────────────────────────────
    SCHEDULED EMAIL JOB   (Vercel cron → GET /api/cron/emails)
@@ -8,7 +11,7 @@ import { ensureEmailSchema, sendDeadlineEmail, sendWeeklyDigestEmail, sendIdleNu
    ?job=daily      deadlines, then idle check-ins (the scheduled daily run)
    ?job=deadlines  deadline reminders only
    ?job=idle       unfinished-task check-ins only
-   ?job=digest     weekly catch-up
+   ?job=digest     weekly catch-up for students, Sunday summary for parents
 
    Safe to run more than once: every send claims a dedupe key first, so a
    retried or double-scheduled run produces "duplicate", not a second email.
@@ -17,6 +20,12 @@ import { ensureEmailSchema, sendDeadlineEmail, sendWeeklyDigestEmail, sendIdleNu
    mostly do not exist, and bouncing mail at a fresh sending domain is a fast
    way to wreck deliverability for the students who do matter.
    ────────────────────────────────────────────────────────────────────── */
+
+/** Compares without leaking, through timing, how much of a guess was right. */
+function sameText(a: string, b: string): boolean {
+  const x = Buffer.from(a), y = Buffer.from(b);
+  return x.length === y.length && timingSafeEqual(x, y);
+}
 
 interface Task { id: string; label: string; done: boolean }
 interface App { id?: string; name?: string; deadline?: string; status?: string; tasks?: Task[] }
@@ -194,6 +203,42 @@ async function runIdle(students: { id: string; name: string | null; email: strin
   }
 }
 
+/* ─── the parent's Sunday summary ───
+   Deadlines their student hasn't sent yet, and their own to-dos, for the
+   next two weeks. Built from the same cleaned data as the parent pages, so
+   it can't say anything those pages don't. */
+const whenText = (n: number) => (n === 0 ? 'due today' : n === 1 ? 'due tomorrow' : `due in ${n} days`);
+
+async function runParents(weekKey: string, results: SendResult[]): Promise<number> {
+  const parents: any[] = await prisma.$queryRaw`
+    SELECT "id", "name", "email" FROM "users" u
+     WHERE "role" = 'parent' AND "email" NOT ILIKE '%admitsonly.com'
+       AND EXISTS (SELECT 1 FROM "account_connections" ac WHERE ac."connectedUserId" = u."id" AND ac."role" = 'parent')`;
+  for (const p of parents) {
+    // One family's bad data must not stop everyone after them.
+    try {
+      const students = (await loadStudents(p.id)).filter((s) => s.role === 'parent');
+      const todos: any[] = await prisma.$queryRaw`
+        SELECT "id", "label", "dueDate" FROM "parent_action_items" WHERE "userId" = ${p.id} AND "done" = false AND "dueDate" IS NOT NULL`;
+      results.push(await sendParentWeeklyEmail({
+        userId: p.id, to: p.email, name: p.name, weekKey,
+        students: students.map((s) => ({
+          name: s.name,
+          lines: upcoming(s.applications, [], [], new Date(), 14).filter((u) => u.kind === 'deadline').slice(0, 8)
+            .map((u) => ({ title: u.title, when: whenText(u.days), detail: u.detail })),
+        })),
+        todos: todos.map((t) => ({ label: t.label as string, days: daysUntil(t.dueDate) }))
+          .filter((t): t is { label: string; days: number } => t.days !== null && t.days >= 0 && t.days <= 14)
+          .sort((a, b) => a.days - b.days).slice(0, 8).map((t) => ({ label: t.label, when: whenText(t.days) })),
+      }));
+    } catch (e) {
+      console.error('Parent summary failed:', (e as Error).message);
+      results.push('failed');
+    }
+  }
+  return parents.length;
+}
+
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   // With CRON_SECRET set, Vercel sends it as a Bearer token on every cron
   // call, and that token is the only way in: a header like x-vercel-cron can
@@ -201,7 +246,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   // that header so the scheduled emails keep running; set the secret.
   const secret = process.env.CRON_SECRET;
   const auth = req.headers.authorization;
-  const allowed = secret ? auth === `Bearer ${secret}` : req.headers['x-vercel-cron'] != null;
+  const allowed = secret ? sameText(auth || '', `Bearer ${secret}`) : req.headers['x-vercel-cron'] != null;
   if (!allowed) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
@@ -270,11 +315,13 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
           userId: s.id, to: s.email, name: s.name, items, weekKey,
         }));
       }
-      return res.json({ ok: true, job, students: students.length, results: tally(results) });
+      const parents = await runParents(weekKey, results);
+      return res.json({ ok: true, job, students: students.length, parents, results: tally(results) });
     }
 
     return res.status(400).json({ error: `Unknown job "${job}"` });
   } catch (e) {
-    return res.status(500).json({ error: (e as Error).message, partial: tally(results) });
+    console.error('Email job failed:', (e as Error).message);
+    return res.status(500).json({ error: 'The email job failed part way. See the server log.', partial: tally(results) });
   }
 }

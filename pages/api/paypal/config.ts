@@ -1,6 +1,8 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '../../../lib/auth';
+import { getEntitlements } from '../../../lib/essayAccess';
+import { ownStudentId } from '../../../lib/familyServer';
 import {
   isPaypalConfigured,
   paypalClientId,
@@ -48,7 +50,14 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     currency: t.currency,
   }));
 
+  // What is already unlocked: for the person asking, or for a parent's student.
+  const me = (session.user as any).id as string;
+  let owner: string | null = me;
+  if (req.query.studentId) owner = (session.user as any).role === 'parent' ? await ownStudentId(me, req.query.studentId) : null;
+  if (!owner) return res.status(403).json({ error: 'Not your student' });
+
   return res.status(200).json({
+    owned: await getEntitlements(owner),
     configured,
     clientId: configured ? paypalClientId() : null,
     env: paypalEnv(),

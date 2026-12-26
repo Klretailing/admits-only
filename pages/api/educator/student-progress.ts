@@ -2,6 +2,7 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '../../../lib/auth';
 import { prisma, ensureSchema } from '../../../lib/db';
+import { cleanApps } from '../../../lib/familyServer';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
@@ -105,7 +106,7 @@ async function getDetailedStudentProgress(studentId: string, connections: any[])
 async function getStudentProfile(studentId: string) {
   try {
     const rows: any[] = await prisma.$queryRaw`
-      SELECT "gpa", "gpaScale", "satMath", "satRW", "holisticScore", "percentile"
+      SELECT "gpa", "gpaScale", "satMath", "satRW", "holisticScore"
       FROM "student_profiles"
       WHERE "userId" = ${studentId}
     `;
@@ -158,18 +159,16 @@ async function getEssayList(studentId: string) {
   }
 }
 
-async function getApplicationData(studentId: string): Promise<any[]> {
+async function getApplicationData(studentId: string) {
   try {
     const rows: any[] = await prisma.$queryRaw`
       SELECT "data" FROM "saved_applications" WHERE "userId" = ${studentId}
     `;
-    if (rows.length === 0) return [];
-
-    let data = rows[0].data;
-    if (typeof data === 'string') {
-      try { data = JSON.parse(data); } catch { return []; }
-    }
-    return Array.isArray(data) ? data : [];
+    // Named fields only: the student's private notes on a school stay theirs.
+    return cleanApps(rows[0]?.data).map((a) => ({
+      name: a.name, type: a.type, status: a.status, deadline: a.deadline || null,
+      tasks: a.tasks.length, tasksDone: a.tasks.filter((t) => t.done).length,
+    }));
   } catch {
     return [];
   }

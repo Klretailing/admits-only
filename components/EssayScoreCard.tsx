@@ -39,7 +39,7 @@ const overallInk = (v: number) => (v >= 70 ? 'text-green-pencil' : 'text-amber-p
 const partTone = (v: number) => (v >= 75 ? { text: 'text-green-pencil', bar: 'bg-green-pencil' } : { text: 'text-amber-pencil', bar: 'bg-amber-pencil' });
 
 function verdict(overall: number): string {
-  if (overall >= 80) return 'This reads like the essays admitted students submit.';
+  if (overall >= 80) return 'A strong draft by our rubric. Have someone you trust read it before you send it.';
   if (overall >= 70) return 'A solid draft. The open items below will lift it.';
   if (overall >= 55) return 'The bones are here. Start with what the prompt is asking for.';
   return 'An early draft. Start with the first open item below.';

@@ -1,4 +1,5 @@
 import { prisma } from './db';
+import { newId } from './ids';
 
 /** Link a student account to the tutor who invited them: create the tutor
  *  connection and mark the roster row active. Used by sign-up (new
@@ -22,7 +23,7 @@ export async function linkInvite(inviteToken: string, userId: string, name: stri
     WHERE "studentId" = ${userId} AND "connectedUserId" = ${row.educatorId}
   `;
   if (existing.length === 0) {
-    const connId = `ac_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+    const connId = newId('ac');
     await prisma.$executeRaw`
       INSERT INTO "account_connections" ("id", "studentId", "connectedUserId", "role")
       VALUES (${connId}, ${userId}, ${row.educatorId}, ${'tutor'})

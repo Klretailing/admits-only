@@ -11,7 +11,6 @@ interface StudentProfile {
   satMath: number | null;
   satRW: number | null;
   holisticScore: number | null;
-  percentile: number | null;
 }
 
 interface EssayCounts {
@@ -46,6 +45,7 @@ interface Application {
   type: string;
   deadline: string | null;
   tasks: number;
+  tasksDone: number;
 }
 
 interface StudentDetail extends StudentSummary {
@@ -579,7 +579,7 @@ function DetailView({
                         })}
                       </span>
                     )}
-                    {app.tasks != null && <span>{app.tasks} task{app.tasks !== 1 ? 's' : ''}</span>}
+                    {app.tasks > 0 && <span>{app.tasksDone} of {app.tasks} steps done</span>}
                   </div>
                 </div>
                 <span

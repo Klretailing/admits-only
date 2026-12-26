@@ -55,6 +55,11 @@ function classifyCollege(student: StudentStats, college: College): CollegeMatch 
     50 + composite * 40 + (100 - college.acceptanceRate) * 0.1
   )));
 
+  // Same rule as the College Map: below 20% admitted is a reach for everyone,
+  // and below 50% is a match at best, however good the numbers.
+  if (college.acceptanceRate < 20) tier = 'reach';
+  else if (college.acceptanceRate < 50 && tier === 'safety') tier = 'match';
+
   return { college, tier, gpaFit, satFit, overallFit };
 }
 
