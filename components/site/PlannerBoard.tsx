@@ -53,7 +53,7 @@ export default function PlannerBoard() {
           <div className="mt-3 h-2 overflow-hidden rounded-full bg-ink/[0.08]" aria-hidden>
             <div className={`tone-${y.tone} h-full rounded-full transition-[width] duration-300`} style={{ width: `${(counts[n].done / counts[n].all) * 100}%`, backgroundColor: 'rgb(var(--tone))' }} />
           </div>
-          <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className={`mt-6 grid grid-cols-1 gap-4 ${y.seasons.length === 3 ? 'lg:grid-cols-3' : 'md:grid-cols-2'}`}>
             {y.seasons.map((s) => (
               <fieldset key={s.name} className="min-w-0 rounded-[24px] border border-ink/[0.08] bg-card p-5 sm:p-6">
                 <legend className="float-left mb-3 w-full font-display text-lg font-semibold text-primary">{s.name}</legend>

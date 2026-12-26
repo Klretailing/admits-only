@@ -29,9 +29,11 @@ export default function Guides() {
         title={<>College advice, in <Swipe>plain words</Swipe></>}
         lead="Short guides for students and parents. Each one opens with the answer, then explains it. No sign-up needed."
       />
-      <div className="mx-auto max-w-6xl space-y-12 px-6 pb-14 lg:space-y-16 lg:pb-20">
-        {TOPICS.map((t) => (
-          <section key={t.name}>
+      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-12 px-6 pb-14 lg:grid-cols-2 lg:gap-x-8 lg:gap-y-16 lg:pb-20">
+        {TOPICS.map((t) => {
+          const guides = GUIDES.filter((g) => g.topic === t.name);
+          return (
+          <section key={t.name} className={guides.length > 1 ? 'lg:col-span-2' : ''}>
             <div className="flex items-center gap-4">
               <span className={`home-tile tone-${t.tone} h-12 w-12 flex-none rounded-2xl`}><Ico icon={t.icon} tone={t.tone} size={24} /></span>
               <div>
@@ -39,8 +41,8 @@ export default function Guides() {
                 <p className="mt-0.5 text-slate-600">{t.line}</p>
               </div>
             </div>
-            <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {GUIDES.filter((g) => g.topic === t.name).map((g, i) => (
+            <div className={`mt-6 grid grid-cols-1 gap-4 ${guides.length > 1 ? 'md:grid-cols-2 lg:grid-cols-3' : ''}`}>
+              {guides.map((g, i) => (
                 <Reveal key={g.slug} delay={i * 80} className="h-full">
                   <Link href={`/guides/${g.slug}`} onPointerMove={spotlight} className={`home-spot tone-${t.tone} flex h-full flex-col rounded-[24px] border border-ink/[0.08] bg-card p-6`}>
                     <span className="font-display text-xl font-semibold leading-snug text-primary">{g.title}</span>
@@ -51,7 +53,8 @@ export default function Guides() {
               ))}
             </div>
           </section>
-        ))}
+          );
+        })}
       </div>
       <PageFinale title={<>Rather ask a <Swipe>person</Swipe>?</>} text="Book a free 30-minute call. We’ll listen first, and tell you honestly if you don’t need us.">
         <Link href="/contact" className="btn-primary inline-flex items-center gap-2 !px-6 !py-3 text-base">Book a free call <Arrow /></Link>

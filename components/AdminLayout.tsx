@@ -272,9 +272,9 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
         </header>
 
         {/* Page content */}
-        <main className="relative isolate flex-1 p-4 lg:p-8 overflow-x-hidden">
+        <main className="relative flex-1 p-4 lg:p-8 overflow-x-hidden">
           <TopWash />
-          {children}
+          <div className="relative">{children}</div>
         </main>
       </div>
 

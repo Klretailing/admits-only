@@ -97,7 +97,9 @@ export default function Register() {
   return (
     <>
       <Head>
-        <title>Create Account | AdmitsOnly</title>
+        <title>Create a Free Account | AdmitsOnly</title>
+        <meta name="description" content="Start a free AdmitsOnly notebook as a student, parent or tutor. Grades, activities, essays and college planning for grades 9 to 12. No card needed." />
+        <link rel="canonical" key="canonical" href="https://www.admitsonly.com/auth/register" />
       </Head>
 
       <div className="home-hero overflow-hidden min-h-[80vh] flex items-center justify-center py-16">

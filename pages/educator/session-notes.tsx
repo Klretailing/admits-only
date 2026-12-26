@@ -695,14 +695,6 @@ export default function SessionNotes() {
 
                   {/* Actions */}
                   <div className="flex items-center gap-1">
-                    {/* Zoom summary — future integration */}
-                    <span
-                      className="hidden sm:inline-flex items-center gap-1 px-2 py-1 mr-1 rounded-lg text-[11px] font-medium text-slate-400 bg-slate-50 border border-slate-100 cursor-default"
-                      title="Coming soon: auto-generate a lesson summary from your Zoom recording"
-                    >
-                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>
-                      Zoom summary · soon
-                    </span>
                     {/* Pin toggle */}
                     <button
                       onClick={handleTogglePin}

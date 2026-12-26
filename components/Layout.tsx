@@ -314,8 +314,8 @@ export default function Layout({ children }: LayoutProps) {
                   groups, careers and college planning, kept in one place.
                 </p>
                 {/* The homepage has its own newsletter card a scroll above;
-                    two sign-up forms on one screen is one too many. */}
-                {!onHome && (
+                    two sign-up forms on one screen is one too many. Same on the newsletter page. */}
+                {!onHome && router.pathname !== '/newsletter' && (
                   <div className="mt-6 max-w-xs">
                     <p className="text-sm text-slate-600 leading-relaxed mb-3">Opportunities and study tips for families, once a week.</p>
                     <FooterNewsletter />
@@ -329,6 +329,7 @@ export default function Layout({ children }: LayoutProps) {
                   <li><Link href="/auth/register" className="hover:text-primary transition-colors">Start your notebook</Link></li>
                   <li><Link href="/college-planner" className="hover:text-primary transition-colors">College planner</Link></li>
                   <li><Link href="/essay-checker" className="hover:text-primary transition-colors">Free essay checker</Link></li>
+                  <li><Link href="/essay-examples" className="hover:text-primary transition-colors">Essay examples</Link></li>
                   <li><Link href="/#inside" className="hover:text-primary transition-colors">What&apos;s inside</Link></li>
                   <li><Link href="/auth/login" className="hover:text-primary transition-colors">Sign In</Link></li>
                 </ul>

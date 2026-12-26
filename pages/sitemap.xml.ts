@@ -4,7 +4,7 @@ import { GUIDES } from '../lib/guides';
 /* The list of pages we want search engines to visit. Guides add themselves,
    with the day each one was last updated. */
 const SITE = 'https://www.admitsonly.com';
-const PAGES = ['/', '/college-planner', '/essay-checker', '/guides', '/consulting', '/services', '/contact', '/about', '/faq', '/newsletter', '/auth/register', '/privacy', '/terms'];
+const PAGES = ['/', '/college-planner', '/essay-checker', '/essay-examples', '/guides', '/consulting', '/services', '/contact', '/about', '/faq', '/newsletter', '/auth/register', '/privacy', '/terms'];
 
 export const getServerSideProps: GetServerSideProps = async ({ res }) => {
   const urls = [

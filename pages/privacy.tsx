@@ -2,7 +2,7 @@ import Head from 'next/head';
 import Link from 'next/link';
 
 /* Plain-language privacy notice. Written to match what the code does
-   (see lib/email.ts, lib/ai.ts, lib/paypal.ts, app/api/subscribe, lib/analytics.ts).
+   (see lib/email.ts, lib/ai.ts, lib/paypal.ts, pages/api/subscribe.ts, lib/analytics.ts).
    If a feature changes what is collected or who receives it, update this page. */
 
 const UPDATED = 'December 26, 2026';
@@ -35,7 +35,7 @@ export default function Privacy() {
               <li><strong>How the site is used:</strong> pages visited, buttons used and time spent, so we can tell what works. When you are signed in, this is linked to your account.</li>
               <li><strong>How you found us:</strong> when you make an account we save where you first came from, such as &ldquo;google&rdquo; or the name of a link we shared, so we know what is worth doing more of.</li>
               <li><strong>If you write to us or book a call:</strong> your name, email and message, plus anything optional you add: a phone number, who you are, the student&apos;s grade, the help you want and a good time to talk. We use it to answer you.</li>
-              <li><strong>If you subscribe to the newsletter:</strong> name, email, region and district, and a phone number only if you choose to give one.</li>
+              <li><strong>If you subscribe to the newsletter:</strong> name, email, grade and region. School district, main interest and a phone number only if you choose to give them.</li>
             </ul>
           </section>
 

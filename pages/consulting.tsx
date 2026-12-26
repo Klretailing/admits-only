@@ -117,7 +117,7 @@ export default function Consulting() {
 
       <PageHero
         pill="College consulting, grades 9 to 12"
-        title={<>College consulting that <Swipe>knows your student</Swipe></>}
+        title={<>College consulting, <Swipe>one-on-one</Swipe></>}
         lead="One mentor who works with your student one-on-one: planning high school, choosing colleges, writing essays and getting applications in on time."
         aside={<RecentAdmits />}
       >

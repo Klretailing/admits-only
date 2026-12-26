@@ -18,7 +18,9 @@ export function SideLink({ href, label, icon, active, onClick, children }: {
   );
 }
 
-/** The soft colour behind the top of a page. Sits inside a `relative isolate` parent. */
+/** The soft colour behind the top of a page. Put it first in a `relative`
+    parent, with the page in a `relative` box after it. Don't `isolate` the
+    parent instead: that traps the page's pop-ups underneath the top bar. */
 export function TopWash() {
-  return <div className="absolute inset-x-0 top-0 h-60 overflow-hidden -z-10" aria-hidden="true"><Wash /></div>;
+  return <div className="absolute inset-x-0 top-0 h-60 overflow-hidden" aria-hidden="true"><Wash /></div>;
 }

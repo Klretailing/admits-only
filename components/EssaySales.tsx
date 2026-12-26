@@ -14,7 +14,7 @@ interface Sales {
 }
 
 const money = (cents: number) => `$${(cents / 100).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-const TIER_COLOR: Record<string, string> = { 'Full Repository': 'bg-accent', 'UC Essay Vault': 'bg-blue-500' };
+const TIER_COLOR: Record<string, string> = { 'Full Library': 'bg-accent', 'UC Essay Vault': 'bg-blue-500' };
 
 function relDate(d: string): string {
   const date = new Date(d);
@@ -54,7 +54,7 @@ export default function EssaySales() {
       <div className="flex items-center justify-between mb-5">
         <div>
           <h3 className="text-lg font-bold font-display text-primary">Essay Library Sales</h3>
-          <p className="text-xs text-slate-400">One-time PayPal purchases (UC Vault + Full Repository)</p>
+          <p className="text-xs text-slate-400">One-time PayPal purchases (UC Vault + Full Library)</p>
         </div>
         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg brand-paypal text-[11px] font-semibold">
           <span className="italic font-bold">P</span> PayPal
@@ -66,7 +66,7 @@ export default function EssaySales() {
           <p className="text-sm font-medium text-slate-600">No essay purchases yet</p>
           <p className="text-xs text-slate-400 mt-1 max-w-md mx-auto">
             {data.configured
-              ? 'Sales will appear here the moment a student unlocks the UC Vault or Full Repository.'
+              ? 'Sales will appear here the moment a student unlocks the UC Vault or Full Library.'
               : 'PayPal isn’t connected yet. The Settings page says what to add.'}
           </p>
         </div>

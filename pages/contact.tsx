@@ -192,11 +192,12 @@ export default function Contact() {
 
             <div className="rounded-[24px] home-tint tone-lavender p-6 sm:p-7">
               <span className="home-tile-plain w-10 h-10 rounded-xl"><Ico icon={CalendarCheck} tone="lavender" size={20} /></span>
-              <h2 className="mt-4 text-lg font-semibold">Schedule a free strategy call</h2>
-              <p className="mt-2 text-slate-700 leading-relaxed text-sm">
-                Prefer to talk? Book a complimentary 30-minute strategy call where we&apos;ll discuss your
-                student&apos;s goals, assess program fit, and recommend a personalized college admissions track.
-              </p>
+              <h2 className="mt-4 text-lg font-semibold">What the call is like</h2>
+              <ul className="mt-3 list-disc space-y-1.5 pl-5 text-[15px] leading-relaxed text-slate-700">
+                <li>You talk, we listen: grade, goals, worries.</li>
+                <li>We say what we think would help, even if it isn&apos;t us.</li>
+                <li>Ask anything, including the price.</li>
+              </ul>
               <Link href="/services" className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold underline underline-offset-4 decoration-[1.5px]">
                 Explore our programs first <Arrow />
               </Link>

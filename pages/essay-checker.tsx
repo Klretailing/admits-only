@@ -84,8 +84,8 @@ export default function EssayChecker() {
     if (report.ready && !counted) { tracker.feature('essay-checker', 'analyzed', { words }); setCounted(true); }
   }, [report.ready, counted, words]);
 
-  const title = 'Free College Essay Checker: Instant Feedback on Your Personal Statement | AdmitsOnly';
-  const description = 'Paste your Common App essay and get instant feedback on structure, tone, readability, and word choice. Free, no account needed, and your essay never leaves your browser.';
+  const title = 'Free College Essay Checker, Instant Feedback | AdmitsOnly';
+  const description = 'Paste your Common App essay for instant feedback on structure, tone and word choice. Free, no account, and your essay never leaves your browser.';
 
   return (
     <>

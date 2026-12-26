@@ -327,8 +327,8 @@ export default function AudienceInsights() {
                     <div className="h-full bg-slate-300" style={{ width: `${100 - mobilePct}%` }} title={`Desktop ${100 - mobilePct}%`} />
                   </div>
                   <div className="flex justify-between text-[10px] text-slate-400 mt-1">
-                    <span>📱 {mobilePct}% mobile</span>
-                    <span>🖥️ {100 - mobilePct}% desktop</span>
+                    <span>{mobilePct}% phone</span>
+                    <span>{100 - mobilePct}% computer</span>
                   </div>
                 </div>
               </div>

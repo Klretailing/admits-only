@@ -43,7 +43,7 @@ function MentoringRoadmap() {
             <div className="w-3 h-3 rounded-full bg-green-400" />
           </div>
           <span className="text-xs text-slate-400 font-medium">Student roadmap, 2026–27</span>
-          <span className="badge-accent !text-[10px] !py-0.5">Active</span>
+          <span className="badge-accent !text-[10px] !py-0.5">Example</span>
         </div>
 
         {/* Student header */}
@@ -237,7 +237,7 @@ function ApplicationTracker() {
                 <span className="text-xs font-medium text-slate-600">1 Under Review</span>
               </div>
             </div>
-            <span className="text-xs font-bold text-emerald-600">Ahead of Schedule</span>
+            <span className="text-xs font-medium text-slate-600">Next due: Friday</span>
           </div>
         </div>
       </div>
@@ -248,10 +248,10 @@ function ApplicationTracker() {
 /* ─── SAT Score Animation ─── */
 function SATScoreTracker() {
   const { ref, isVisible } = useInView(0.2);
-  const [currentScore, setCurrentScore] = useState(1080);
+  const [currentScore, setCurrentScore] = useState(1180);
   const [animPhase, setAnimPhase] = useState(0);
-  const targetScore = 1520;
-  const phases = [1080, 1180, 1290, 1380, 1460, 1520];
+  const targetScore = 1300;
+  const phases = [1180, 1200, 1230, 1220, 1260, 1280];
 
   useEffect(() => {
     if (!isVisible) return;
@@ -280,7 +280,7 @@ function SATScoreTracker() {
             <div className="w-3 h-3 rounded-full bg-green-400" />
           </div>
           <span className="text-xs text-slate-400 font-medium">SAT prep: practice tests</span>
-          <span className="badge-accent !text-[10px] !py-0.5">Live</span>
+          <span className="badge-accent !text-[10px] !py-0.5">Example</span>
         </div>
 
         {/* Header */}
@@ -304,7 +304,7 @@ function SATScoreTracker() {
               {currentScore}
             </div>
             <div className="text-xs text-slate-400 mt-1">
-              Target: {targetScore} &middot; +{currentScore - 1080} pts gained
+              Goal: {targetScore}
             </div>
           </div>
 
@@ -366,14 +366,14 @@ function SATScoreTracker() {
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-1.5">
                 <div className="w-2 h-2 rounded-full bg-green-500" />
-                <span className="text-xs font-medium text-slate-600">Improving</span>
+                <span className="text-xs font-medium text-slate-600">Reviewing mistakes</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <div className="w-2 h-2 rounded-full bg-amber-500" />
                 <span className="text-xs font-medium text-slate-600">6 tests completed</span>
               </div>
             </div>
-            <span className="text-xs font-bold text-amber-600">+440 pts</span>
+            <span className="text-xs font-medium text-slate-600">Next test Saturday</span>
           </div>
         </div>
       </div>
@@ -434,7 +434,7 @@ export default function ServiceShowcase() {
 
       <div className="mt-14 lg:mt-20 space-y-20 lg:space-y-28">
         <ServiceSection
-          badge="Grades 8–12"
+          badge="Grades 9–12"
           title="High School Mentoring"
           description="Navigating high school is about more than grades. We pair students with mentors who help them build strong academic habits, explore meaningful extracurriculars, and develop the confidence to take on challenging coursework, all while keeping the bigger picture in focus."
           highlights={[

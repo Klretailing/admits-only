@@ -864,6 +864,8 @@ export async function ensureSchema() {
     `);
     await prisma.$executeRawUnsafe(`CREATE INDEX IF NOT EXISTS "essay_purchases_userId_idx" ON "essay_purchases"("userId");`);
     // Idempotency: a captured PayPal order can only ever grant one entitlement.
+    // Who paid, when a parent buys for their student ("userId" is always who gets access).
+    await prisma.$executeRawUnsafe(`ALTER TABLE "essay_purchases" ADD COLUMN IF NOT EXISTS "paidBy" TEXT;`);
     await prisma.$executeRawUnsafe(`CREATE UNIQUE INDEX IF NOT EXISTS "essay_purchases_order_key" ON "essay_purchases"("providerOrderId");`);
 
     /* ─── Community channels ───

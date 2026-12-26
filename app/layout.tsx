@@ -1,10 +1,10 @@
-/* Root layout for the few App Router routes (the newsletter and the site-wide
-   "not found" page). Everything else is the Pages Router.
+/* Root layout for the one App Router page, the site-wide "not found" page.
+   Everything else is the Pages Router.
 
    This used to carry the newsletter's title, and Next.js uses the root
    layout for its 404, so every broken link on admitsonly.com showed a bare
-   page titled "Join Learner's Edge Weekly". The newsletter's title now lives
-   in app/newsletter/layout.tsx; the root carries the site's own.
+   page titled "Join Learner's Edge Weekly". The newsletter is now
+   pages/newsletter.tsx; the root carries the site's own title.
 
    The stylesheets are the same ones, in the same order, as pages/_app.tsx.
    Without notebook.css the 404 page lost its logo tile and button colours. */

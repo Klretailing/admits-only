@@ -58,7 +58,7 @@ export default function About() {
     <>
       <Head>
         <title>About AdmitsOnly | The Team Behind the High School Notebook</title>
-        <meta name="description" content="AdmitsOnly helps students through all four years of high school, with free tools for planning, writing and college prep and one-on-one mentors when they want them. Meet the people behind it." />
+        <meta name="description" content="Meet the people behind AdmitsOnly: free tools for all four years of high school, and one-on-one college mentors for families who want them." />
       </Head>
 
       <PageHero

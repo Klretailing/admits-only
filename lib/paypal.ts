@@ -78,22 +78,30 @@ export const ESSAY_TIERS: Record<'uc' | 'all', EssayTier> = {
     scope: 'university-of-california',
     priceUsd: 14.99,
     currency: 'USD',
-    description: 'AdmitsOnly — UC Essay Vault (all University of California essays)',
-    includes: 'Every University of California personal-insight essay',
+    description: 'AdmitsOnly: UC Essay Vault (all University of California essays)',
+    includes: 'Every University of California essay',
   },
   all: {
     id: 'all',
-    name: 'Full Repository',
+    name: 'Full Library',
     scope: 'all',
     priceUsd: 29.99,
     currency: 'USD',
-    description: 'AdmitsOnly — Full Essay Repository (all schools)',
-    includes: 'Every premium essay across all 46 schools (UC included)',
+    description: 'AdmitsOnly: Full Essay Library (all schools)',
+    includes: 'Every essay for all 46 schools, UC included',
   },
 };
 
 export function getEssayTier(id: any): EssayTier | null {
   return id === 'uc' || id === 'all' ? ESSAY_TIERS[id] : null;
+}
+
+/* PayPal carries one short label from the order to the payment. Ours is the
+   tier and the account that gets access: the buyer, or a parent's student. */
+export const orderLabel = (tierId: string, ownerId: string) => `${tierId}:${ownerId}`;
+export function readOrderLabel(label: unknown): { tierId: string; ownerId: string | null } {
+  const [tierId = '', ...rest] = typeof label === 'string' ? label.split(':') : [];
+  return { tierId, ownerId: rest.join(':') || null };
 }
 
 /** Identify a tier by the exact USD amount PayPal actually captured. */

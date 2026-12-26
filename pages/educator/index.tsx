@@ -482,7 +482,7 @@ export default function EducatorOverview() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-semibold text-primary">Meeting Links</p>
-                  <p className="text-xs text-slate-500 mt-0.5">Set up Zoom & Google Meet integration</p>
+                  <p className="text-xs text-slate-500 mt-0.5">Add your own Zoom or Google Meet link</p>
                 </div>
                 <svg className="w-5 h-5 text-slate-300 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
               </Link>

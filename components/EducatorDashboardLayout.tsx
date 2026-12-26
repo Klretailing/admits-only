@@ -245,9 +245,9 @@ export default function EducatorDashboardLayout({ children }: { children: ReactN
           </div>
         </header>
 
-        <main className="relative isolate flex-1 p-4 lg:p-8 overflow-x-hidden">
+        <main className="relative flex-1 p-4 lg:p-8 overflow-x-hidden">
           <TopWash />
-          {children}
+          <div className="relative">{children}</div>
         </main>
       </div>
 

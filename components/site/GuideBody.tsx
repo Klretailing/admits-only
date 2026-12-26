@@ -19,6 +19,16 @@ export default function GuideBody({ blocks }: { blocks: Block[] }) {
       {blocks.map((b, i) => {
         if (typeof b === 'string') return <p key={i}>{rich(b)}</p>;
         if ('list' in b) return <TickList key={i} items={b.list.map((t) => rich(t))} className="!space-y-2.5 [&_li]:text-[16.5px]" />;
+        if ('avoid' in b) return (
+          <ul key={i} className="space-y-2.5">
+            {b.avoid.map((t) => (
+              <li key={t} className="flex items-start gap-3 text-[16.5px]">
+                <svg className="mt-1.5 h-4 w-4 flex-none text-red-pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6L6 18" /></svg>
+                <span>{rich(t)}</span>
+              </li>
+            ))}
+          </ul>
+        );
         if ('note' in b) return <p key={i} className="home-tint tone-butter rounded-[20px] px-5 py-4 text-[16px] text-primary">{rich(b.note)}</p>;
         if ('steps' in b) return (
           <ol key={i} className="space-y-3">
@@ -34,15 +44,18 @@ export default function GuideBody({ blocks }: { blocks: Block[] }) {
           </ol>
         );
         return (
-          <div key={i} className="overflow-x-auto rounded-[20px] border border-ink/[0.08] bg-card" tabIndex={0} role="region" aria-label={b.table.head.join(', ')}>
-            <table className="w-full min-w-[560px] text-left text-[15px]">
-              <thead><tr>{b.table.head.map((h) => <th key={h} scope="col" className="border-b border-ink/10 px-4 py-3 font-semibold text-primary">{h}</th>)}</tr></thead>
-              <tbody>
+          <div key={i} className="sm:overflow-hidden sm:rounded-[20px] sm:border sm:border-ink/[0.08] sm:bg-card">
+            {/* On a phone each row becomes its own card, so nothing is cut off. */}
+            <table className="block w-full text-left text-[15px] sm:table">
+              <thead className="sr-only sm:not-sr-only sm:table-header-group">
+                <tr>{b.table.head.map((h) => <th key={h} scope="col" className="border-b border-ink/10 px-4 py-3 font-semibold text-primary">{h}</th>)}</tr>
+              </thead>
+              <tbody className="block space-y-3 sm:table-row-group">
                 {b.table.rows.map((row) => (
-                  <tr key={row[0]} className="border-b border-ink/[0.06] align-top last:border-0">
+                  <tr key={row[0]} className="block rounded-[20px] border border-ink/[0.08] bg-card p-4 align-top sm:table-row sm:rounded-none sm:border-0 sm:border-b sm:border-ink/[0.06] sm:p-0 sm:last:border-0">
                     {row.map((cell, n) => n === 0
-                      ? <th key={n} scope="row" className="px-4 py-3 font-semibold text-primary">{cell}</th>
-                      : <td key={n} className="px-4 py-3">{cell}</td>)}
+                      ? <th key={n} scope="row" className="block pb-1 text-[16.5px] font-semibold text-primary sm:table-cell sm:px-4 sm:py-3 sm:text-[15px]">{cell}</th>
+                      : <td key={n} className="flex gap-3 py-1 sm:table-cell sm:px-4 sm:py-3"><span className="w-28 flex-none text-slate-500 sm:hidden" aria-hidden>{b.table.head[n]}</span><span className="min-w-0">{cell}</span></td>)}
                   </tr>
                 ))}
               </tbody>

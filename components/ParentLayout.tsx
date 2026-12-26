@@ -9,7 +9,7 @@ import { useFamily } from '../hooks/useFamily';
 import { firstNameOf } from '../lib/family';
 import { tracker } from '../lib/analytics';
 import LogoMark from './LogoMark';
-import { Ico, CalendarDots, ChatCircleDots, GearSix, List, ListChecks, Moon, Newspaper, Path, Scales, SignOut, SquaresFour, Sun, Wallet, X, type Tone } from './icons';
+import { Ico, BookOpenText, CalendarDots, ChatCircleDots, GearSix, List, ListChecks, Moon, Newspaper, Path, Scales, SignOut, SquaresFour, Sun, Wallet, X, type Tone } from './icons';
 
 const LINKS: { href: string; label: string; icon: typeof List; tone: Tone }[] = [
   { href: '/parent', label: 'Home', icon: SquaresFour, tone: 'mint' },
@@ -18,6 +18,7 @@ const LINKS: { href: string; label: string; icon: typeof List; tone: Tone }[] = 
   { href: '/parent/action-items', label: 'To-do', icon: ListChecks, tone: 'butter' },
   { href: '/parent/financial', label: 'Costs', icon: Wallet, tone: 'mint' },
   { href: '/parent/compare', label: 'Compare', icon: Scales, tone: 'lavender' },
+  { href: '/parent/library', label: 'Essay library', icon: BookOpenText, tone: 'butter' },
   { href: '/parent/news', label: 'News', icon: Newspaper, tone: 'blush' },
   { href: '/parent/settings', label: 'Settings', icon: GearSix, tone: 'sky' },
 ];

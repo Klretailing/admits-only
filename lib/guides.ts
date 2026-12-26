@@ -7,6 +7,7 @@
 export type Block =
   | string
   | { list: string[] }
+  | { avoid: string[] }
   | { steps: [string, string][] }
   | { table: { head: string[]; rows: string[][] } }
   | { note: string };
@@ -85,7 +86,7 @@ export const GUIDES: Guide[] = [
   {
     slug: 'choosing-a-college-consultant',
     title: 'How to choose a college consultant',
-    search: 'How to Choose a College Consultant: 10 Questions to Ask',
+    search: 'How to Choose a College Consultant',
     description: 'What a college consultant does, what families typically pay, ten questions to ask on the first call, and the warning signs that should end it.',
     short: 'Ten questions for the first call, and the signs to walk away.',
     topic: 'Getting help',
@@ -114,7 +115,7 @@ export const GUIDES: Guide[] = [
         ] },
       ] },
       { h: 'Warning signs', body: [
-        { list: [
+        { avoid: [
           'A promise of admission, or a “success rate” with no explanation of how it is counted.',
           'An offer to write or heavily rewrite essays.',
           'Claims of inside influence at a college.',
@@ -367,6 +368,7 @@ export const GUIDES: Guide[] = [
           ['Ask “so what?” about the rest', 'Keep the moments where the answer says something about you today.'],
           ['Tell one out loud', 'The one you enjoy telling is usually the one to write.'],
         ] },
+        'Reading a few [real essay examples](/essay-examples) can show you how different good ones look. Read them before you draft, then put them away.',
         'Stuck? Our guided [Story Builder](/auth/register?next=/dashboard/story-builder) asks you questions until a story turns up.',
       ] },
       { h: 'A shape that works', body: [

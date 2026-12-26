@@ -3,7 +3,7 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '../../../lib/auth';
 import { prisma, ensureSchema } from '../../../lib/db';
-import { isPaypalConfigured, captureOrder, getOrder, getEssayTier, tierByAmount } from '../../../lib/paypal';
+import { isPaypalConfigured, captureOrder, getOrder, getEssayTier, readOrderLabel, tierByAmount } from '../../../lib/paypal';
 
 /*
  * Capture PayPal order — POST  [SECURITY-CRITICAL]
@@ -79,13 +79,23 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   // purely by captured amount. If neither resolves, grant nothing.
   const paidValue = Number(capObj?.amount?.value);
   const customId = capObj?.custom_id || pu?.custom_id;
-  let tier = getEssayTier(customId);
+  const label = readOrderLabel(customId);
+  let tier = getEssayTier(label.tierId);
   if (!tier || !(Math.abs(paidValue - tier.priceUsd) < 0.001)) {
     tier = tierByAmount(paidValue);
   }
   if (!tier) {
     console.error('PayPal capture: unrecognized amount/tier', { paidValue, customId });
     return res.status(402).json({ ok: false, error: 'Payment amount not recognized' });
+  }
+
+  // Who gets access was fixed when our server created the order (the buyer, or
+  // a student the buyer is connected to), so whoever sends the order number
+  // here can't claim someone else's payment. Older orders carry no account.
+  let ownerId = userId;
+  if (label.ownerId && label.ownerId !== userId) {
+    const owner = await prisma.user.findUnique({ where: { id: label.ownerId }, select: { id: true } });
+    if (owner) ownerId = owner.id;
   }
 
   // ─── Grant the entitlement, idempotently keyed on the PayPal order id ───
@@ -95,9 +105,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const amountCents = Math.round(paidValue * 100);
     await prisma.$executeRaw`
       INSERT INTO "essay_purchases"
-        ("id", "userId", "scope", "status", "provider", "providerOrderId", "amountCents", "currency")
+        ("id", "userId", "scope", "status", "provider", "providerOrderId", "amountCents", "currency", "paidBy")
       VALUES
-        (${id}, ${userId}, ${tier.scope}, 'active', 'paypal', ${orderID}, ${amountCents}, 'USD')
+        (${id}, ${ownerId}, ${tier.scope}, 'active', 'paypal', ${orderID}, ${amountCents}, 'USD', ${userId})
       ON CONFLICT ("providerOrderId") DO NOTHING
     `;
   } catch (e) {

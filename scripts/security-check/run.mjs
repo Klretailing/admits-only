@@ -569,7 +569,7 @@ async function round(n) {
   // Open on purpose: sign-in, sign-up, password reset, the contact form, email
   // unsubscribe links (signed), the health check, page-view counts, an invite's
   // own page, and the signed cron jobs (they refuse with 401 like the rest).
-  const OPEN = [/^\/api\/auth\//, /^\/api\/contact$/, /^\/api\/unsubscribe$/, /^\/api\/health$/, /^\/api\/analytics$/, /^\/api\/join\//, /^\/api\/paypal\/config$/];
+  const OPEN = [/^\/api\/auth\//, /^\/api\/contact$/, /^\/api\/subscribe$/, /^\/api\/unsubscribe$/, /^\/api\/health$/, /^\/api\/analytics$/, /^\/api\/join\//, /^\/api\/paypal\/config$/];
   const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'];
   const sweep = async (client, list) => {
     const jobs = list.flatMap((r) => METHODS.map((m) => [r, m]));
