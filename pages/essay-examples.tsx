@@ -5,16 +5,20 @@ import Seo, { breadcrumbs, faqLd } from '../components/site/Seo';
 import Faqs from '../components/site/Faqs';
 import { Reveal } from '../components/home/fx';
 import { PageHero, SectionHead, StatGrid, Swipe, PageFinale, Arrow, TickList } from '../components/site/PageKit';
+import { EXCERPT_PAGES } from '../lib/essayExcerpts';
 
 /* The essay library, described in public: what is in it, what is free and
-   what the rest costs. It shows no essay text. The essays are other people's
-   writing, so excerpts need the owner's go-ahead first. */
+   what the rest costs. The short excerpts are on the pages it links to
+   (lib/essayExcerpts.ts has the rules for choosing them). */
 
 interface Props {
   total: number; free: number;
   schools: { name: string; count: number }[];
   tiers: { id: string; name: string; price: number; includes: string }[];
+  excerpts: { slug: string; name: string; count: number; quote: string }[];
 }
+
+const CARD_TONES = ['butter', 'sky', 'mint'];
 
 const faqs = (p: Props) => [
   { q: 'Are the example essays free?', a: `${p.free} of the ${p.total} are free with a free account: at least one for every college, and three for the University of California. The rest open with a single payment.` },
@@ -52,6 +56,21 @@ export default function EssayExamples(p: Props) {
           { n: p.free, label: 'free with an account' }, { n: top.count, label: `for the ${top.name}` },
         ]} />
       </div>
+
+      <section className="mx-auto max-w-6xl px-6 pt-12 lg:pt-16">
+        <Reveal><SectionHead note="no account needed" title="Read a few lines first" text="Short excerpts, with a note on what each one does and how to try it in your own draft." /></Reveal>
+        <ul className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
+          {p.excerpts.map((x, i) => (
+            <li key={x.slug}>
+              <Link href={`/essay-examples/${x.slug}`} className={`home-tint tone-${CARD_TONES[i % CARD_TONES.length]} flex h-full flex-col rounded-[24px] p-6`}>
+                <span className="text-lg font-semibold leading-snug text-primary">{x.name}</span>
+                <span className="mt-3 flex-1 text-[17px] leading-relaxed text-slate-700">“{x.quote}”</span>
+                <span className="mt-5 inline-flex items-center gap-2 font-semibold text-primary">Read {x.count} excerpts <Arrow /></span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <section className="mx-auto max-w-6xl px-6 py-12 lg:py-16">
         <Reveal><SectionHead title="What’s in the library" text="The number beside each name is how many essays it has." /></Reveal>
@@ -96,6 +115,13 @@ export default function EssayExamples(p: Props) {
   );
 }
 
+/* One line from each page's excerpts, already checked there. */
+const TEASERS: Record<string, string> = {
+  'uc-personal-insight-questions': 'Fire has always terrified me.',
+  'common-app': 'I wrote my first book in the second grade.',
+  'supplemental-essays': 'I hate my alarm clock.',
+};
+
 export const getStaticProps: GetStaticProps<Props> = async () => {
   const data: any = (await import('../data/sampleEssays.json')).default;
   const { buildPremiumMap } = await import('../lib/essayAccess');
@@ -107,6 +133,7 @@ export const getStaticProps: GetStaticProps<Props> = async () => {
     total: essays.length,
     free: Array.from(buildPremiumMap(essays).values()).filter((premium) => !premium).length,
     schools: Array.from(counts, ([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)),
+    excerpts: EXCERPT_PAGES.map((x) => ({ slug: x.slug, name: x.name, count: x.excerpts.length, quote: TEASERS[x.slug] })),
     tiers: [ESSAY_TIERS.uc, ESSAY_TIERS.all].map((t) => ({ id: t.id, name: t.name, price: t.priceUsd, includes: t.includes })),
   } };
 };
