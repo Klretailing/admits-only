@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Head from 'next/head';
+import Faqs from '../components/site/Faqs';
+import { SITE, ORGANIZATION, faqLd } from '../components/site/Seo';
 import Link from 'next/link';
 import CraftStudio from '../components/CraftStudio';
 import { analyzeCraft } from '../lib/essayCraft';
@@ -35,6 +37,14 @@ const PROMPTS: { id: string; short: string; text: string }[] = [
 ];
 
 const WORD_LIMIT = 650;
+
+const FAQS = [
+  { q: 'Is the essay checker really free?', a: 'Yes. You can check as many drafts as you like without an account or a card.' },
+  { q: 'Do you store my essay?', a: 'No. The checker runs in your browser, so your essay is never sent to us. It is kept in this browser only, so it is still there if you come back. If you make a free account and choose to save the essay, it goes into your own notebook.' },
+  { q: 'Does it use AI to write or rewrite my essay?', a: 'No. It points at things to look at again: showy words, sentences that all run the same length, places that tell instead of show. You decide what to change, and every word stays yours.' },
+  { q: 'What does the score mean?', a: 'It describes how the draft reads, such as how varied the sentences are. It is guidance, not a grade, and it can’t predict what a college will decide.' },
+  { q: 'Can I use it for supplemental essays?', a: 'Yes. Paste any essay in and ignore the prompt menu. Just check the word limit yourself, since supplements are often much shorter than 650 words.' },
+];
 
 export default function EssayChecker() {
   const [text, setText] = useState('');
@@ -86,6 +96,10 @@ export default function EssayChecker() {
         <meta property="og:description" key="og:description" content={description} />
         <meta name="twitter:title" key="twitter:title" content="Free College Essay Checker | AdmitsOnly" />
         <meta name="twitter:description" key="twitter:description" content={description} />
+        <script type="application/ld+json" key="jsonld" dangerouslySetInnerHTML={{ __html: JSON.stringify([
+          faqLd(FAQS),
+          { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'AdmitsOnly essay checker', url: `${SITE}/essay-checker`, applicationCategory: 'EducationalApplication', operatingSystem: 'Web', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, publisher: ORGANIZATION },
+        ]).replace(/</g, '\\u003c') }} />
       </Head>
 
       <section className="home-hero overflow-hidden border-b border-ink/[0.06]">
@@ -176,7 +190,18 @@ export default function EssayChecker() {
               </p>
             </div>
           )}
+          {report.ready && (
+            <p className="px-1 text-sm text-slate-600 leading-relaxed">
+              Want a person to read it too? <Link href="/contact" onClick={() => tracker.feature('essay-checker', 'call_click')} className="font-semibold underline underline-offset-4">Book a free call</Link> with a mentor.
+            </p>
+          )}
         </aside>
+      </section>
+
+      <section className="max-w-3xl mx-auto px-6 pt-10 pb-20">
+        <h2 className="mb-6 text-3xl font-semibold">About the essay checker</h2>
+        <Faqs items={FAQS} />
+        <p className="mt-6 text-slate-700">Haven&apos;t started yet? Read <Link href="/guides/common-app-essay" className="font-medium underline underline-offset-4">how to write your Common App essay</Link>.</p>
       </section>
     </>
   );

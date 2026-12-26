@@ -1,11 +1,21 @@
-import Head from 'next/head';
+import Seo, { breadcrumbs } from '../components/site/Seo';
 import Link from 'next/link';
 import { useState, FormEvent } from 'react';
 import { Ico, EnvelopeSimple, Clock, Lightning, CalendarCheck } from '../components/icons';
 import { PageHero, Swipe, Tick, Arrow } from '../components/site/PageKit';
 
+const EMPTY = { name: '', email: '', phone: '', message: '', website: '', role: '', grade: '', topic: '', time: '' };
+
+/* The same lists are checked in pages/api/contact.ts. */
+const CHOICES: { key: 'role' | 'grade' | 'topic' | 'time'; label: string; options: string[] }[] = [
+  { key: 'role', label: 'I am a', options: ['Parent or guardian', 'Student', 'Counselor or school', 'Someone else'] },
+  { key: 'grade', label: 'Student’s grade', options: ['8th', '9th', '10th', '11th', '12th', 'Already graduated'] },
+  { key: 'topic', label: 'Most useful help', options: ['The whole plan', 'College list', 'Essays', 'SAT or ACT', 'Not sure yet'] },
+  { key: 'time', label: 'Best time for a call', options: ['Weekday mornings', 'Weekday afternoons', 'Weekday evenings', 'Weekends', 'Just reply by email'] },
+];
+
 export default function Contact() {
-  const [form, setForm] = useState({ name: '', email: '', phone: '', message: '', website: '' });
+  const [form, setForm] = useState(EMPTY);
   const [problem, setProblem] = useState('');
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
 
@@ -20,7 +30,7 @@ export default function Contact() {
       });
       if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || '');
       setStatus('sent');
-      setForm({ name: '', email: '', phone: '', message: '', website: '' });
+      setForm(EMPTY);
     } catch (err) {
       setProblem((err as Error).message || 'Your message didn’t go through. Try again, or email us at info@admitsonly.com.');
       setStatus('error');
@@ -29,31 +39,33 @@ export default function Contact() {
 
   return (
     <>
-      <Head>
-        <title>Contact AdmitsOnly | Book a Free Call with a Mentor</title>
-        <meta name="description" content="Book a free call with an AdmitsOnly mentor about writing, SAT/ACT prep, careers or college planning, for any grade from 9 to 12. We reply within one business day." />
-      </Head>
+      <Seo
+        title="Book a Free College Consulting Call | AdmitsOnly"
+        heading="Book a free 30-minute call"
+        description="Book a free 30-minute college consulting call for a student in grades 9 to 12, or send us a question. We reply within one business day."
+        jsonLd={breadcrumbs([['Home', '/'], ['Book a call', '/contact']])}
+      />
 
       <PageHero
         pill="Get in touch"
-        title={<>Let&apos;s start the <Swipe>conversation</Swipe></>}
-        lead="Book your free college admissions strategy call or send us a message. We'll get back to you within one business day."
+        title={<>Book a <Swipe>free call</Swipe></>}
+        lead="Thirty minutes with a person, free, about whatever is on your mind. Or just send a question. We'll reply within one business day."
       />
 
       <section className="max-w-6xl mx-auto px-6 pb-20 lg:pb-28">
         <div className="grid gap-6 lg:gap-8 lg:grid-cols-[1.15fr_0.85fr] items-start">
           {/* Form */}
           <div className="rounded-[28px] border border-ink/[0.08] bg-card home-window p-6 sm:p-8">
-            <h2 className="text-2xl sm:text-[1.75rem] font-semibold leading-tight">Tell us about your student&apos;s goals</h2>
+            <h2 className="text-2xl sm:text-[1.75rem] font-semibold leading-tight">Tell us a little first</h2>
             <p className="mt-2 text-slate-600 leading-relaxed">
-              Fill out the form below and a member of our team will reach out to discuss how we can help.
+              We&apos;ll email you to set a time. Only your name, email and message are required.
             </p>
 
             {status === 'sent' ? (
               <div className="mt-6 p-6 rounded-2xl home-tint tone-mint text-center" role="status">
                 <span className="home-tile tone-mint w-12 h-12 rounded-full mx-auto mb-3 border-2 border-card"><Tick className="!w-5 !h-5" /></span>
-                <h3 className="text-lg font-semibold text-primary">Message sent!</h3>
-                <p className="mt-2 text-slate-700">We&apos;ll get back to you within one business day.</p>
+                <h3 className="text-lg font-semibold text-primary">Got it, thank you</h3>
+                <p className="mt-2 text-slate-700">We&apos;ll email you within one business day. While you wait, the <Link href="/college-planner" className="font-medium underline underline-offset-4">college planner</Link> is free.</p>
                 <button onClick={() => setStatus('idle')} className="mt-4 text-sm font-semibold underline underline-offset-4">
                   Send another message
                 </button>
@@ -100,6 +112,25 @@ export default function Contact() {
                   placeholder="(555) 123-4567"
                 />
               </div>
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                {CHOICES.map((c) => (
+                  <div key={c.key}>
+                    <label htmlFor={`contact-${c.key}`} className="block mb-2 text-sm font-semibold text-primary">{c.label} <span className="font-normal text-slate-500">(optional)</span></label>
+                    <select
+                      id={`contact-${c.key}`}
+                      value={form[c.key]}
+                      onChange={(e) => setForm({ ...form, [c.key]: e.target.value })}
+                      className="w-full rounded-xl border border-ink/15 bg-card px-4 py-3 text-[15px] transition-shadow focus:outline-none focus:border-ink/40 focus:ring-4 focus:ring-[rgb(var(--hl-butter)/0.55)]"
+                    >
+                      <option value="">Choose one</option>
+                      {c.options.map((o) => <option key={o} value={o}>{o}</option>)}
+                    </select>
+                  </div>
+                ))}
+              </div>
+              {form.role === 'Student' && (
+                <p className="home-tint tone-sky rounded-2xl px-4 py-3 text-[14.5px] text-primary">If you&apos;re under 18, please ask a parent or guardian to join the call with you.</p>
+              )}
               <div>
                 <label htmlFor="contact-message" className="block mb-2 text-sm font-semibold text-primary">How can we help?</label>
                 <textarea
@@ -109,7 +140,7 @@ export default function Contact() {
                   onChange={(e) => setForm({ ...form, message: e.target.value })}
                   rows={5}
                   className="w-full rounded-xl border border-ink/15 bg-card px-4 py-3 text-[15px] transition-shadow focus:outline-none focus:border-ink/40 focus:ring-4 focus:ring-[rgb(var(--hl-butter)/0.55)] resize-none"
-                  placeholder="Tell us about your student's grade level, goals, and any specific areas where you'd like support."
+                  placeholder="What's going well, what's hard, and what you'd like to be different by next year."
                 />
               </div>
               {/* Hidden from people; robots that fill every box give themselves away. */}

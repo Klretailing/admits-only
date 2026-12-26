@@ -1,10 +1,11 @@
-import Head from 'next/head';
 import Link from 'next/link';
 import TestimonialCarousel from '../components/TestimonialCarousel';
 import ServiceShowcase from '../components/ServiceShowcase';
-import { Ico, GraduationCap, CalendarCheck, UsersThree, ChartLineUp, type Tone } from '../components/icons';
+import Seo, { SITE, ORGANIZATION, breadcrumbs, faqLd } from '../components/site/Seo';
+import Faqs from '../components/site/Faqs';
+import { Ico, GraduationCap, CalendarCheck, ChartLineUp, PenNib, ListChecks, type Tone } from '../components/icons';
 import { Reveal, spotlight } from '../components/home/fx';
-import { PageHero, Swipe, SectionHead, StatGrid, ToneChip, PageFinale, Tick, Arrow } from '../components/site/PageKit';
+import { PageHero, Swipe, SectionHead, StatGrid, PageFinale, Tick, Arrow } from '../components/site/PageKit';
 
 /* ──────────────────────── DATA ──────────────────────── */
 
@@ -24,30 +25,42 @@ const STATS = [
   { n: 15, suf: '+', label: 'States nationwide' },
 ];
 
-const PILLARS: { icon: typeof CalendarCheck; tone: Tone; text: string }[] = [
-  { icon: CalendarCheck, tone: 'butter', text: 'Concierge scheduling, feedback loops, and premium client touchpoints at every step.' },
-  { icon: UsersThree, tone: 'sky', text: 'Flexible delivery: 1-on-1, small cohorts, immersive retreats, or hybrid combinations.' },
-  { icon: ChartLineUp, tone: 'mint', text: 'Measurement-driven growth plans with quarterly impact reports for full transparency.' },
+const HELP: { icon: typeof CalendarCheck; tone: Tone; title: string; text: string }[] = [
+  { icon: ChartLineUp, tone: 'mint', title: 'College planning', text: 'Classes, activities and a year-by-year plan that starts from where the student is now.' },
+  { icon: GraduationCap, tone: 'sky', title: 'Applications', text: 'A balanced college list, which round to apply in, and a calendar for every deadline.' },
+  { icon: PenNib, tone: 'lavender', title: 'Essays and writing', text: 'Questions and honest feedback. The student writes every word.' },
+  { icon: ListChecks, tone: 'butter', title: 'SAT and ACT', text: 'Which test to take, when to take it, and practice that fits around school.' },
+];
+
+/* Answers only say what the owner has confirmed. Prices are not published,
+   so the pricing answer says how to get one. */
+const FAQS = [
+  { q: 'What does a college consultant do?', a: 'A college consultant helps a student plan classes and activities, build a college list, write strong applications and keep up with deadlines. At AdmitsOnly that happens one-on-one with a mentor. No consultant can promise admission, and we never will.' },
+  { q: 'What grades do you work with?', a: 'Grades 9 through 12. Ninth and tenth graders mostly work on classes, activities and writing. Juniors and seniors spend more time on the college list, tests, essays and applications.' },
+  { q: 'How much does it cost?', a: 'It depends on the student’s grade and how much help they want. The first call is free and lasts 30 minutes. Ask for the full price on that call, including what is and isn’t covered, before you decide anything.' },
+  { q: 'Do you write essays for students?', a: 'No. We ask questions, point out what works and what doesn’t, and the student does the writing. That is what colleges expect, and it makes for better essays.' },
+  { q: 'Is it online?', a: 'Yes, mentors can meet students by video, inside the same notebook that holds their essays and deadlines. Ask on the call about other formats.' },
+  { q: 'We only need a little help. Is that all right?', a: 'Yes. Start with the free tools: the college planner, the essay checker and our guides. If one part still feels stuck, tell us which, and we’ll talk about just that.' },
 ];
 
 const journey: { step: string; tone: Tone; title: string; description: string }[] = [
   {
     step: '01',
     tone: 'butter',
-    title: 'Initial Conversation',
+    title: 'A first conversation',
     description: 'We start by listening. A free strategy call helps us understand your student\'s strengths, challenges, and goals so we can recommend the right path forward.',
   },
   {
     step: '02',
     tone: 'sky',
-    title: 'Personalized Plan',
-    description: 'Based on what we learn, we build a tailored plan (mentoring, admissions support, test prep, or a combination) with clear milestones and regular check-ins.',
+    title: 'A plan that fits',
+    description: 'We turn what we learn into a plan (mentoring, applications, test prep, or a mix) with clear steps and regular check-ins.',
   },
   {
     step: '03',
     tone: 'mint',
-    title: 'Ongoing Support & Results',
-    description: 'We walk alongside your family every step of the way. Progress is tracked, plans adapt as needed, and we celebrate every milestone together.',
+    title: 'Ongoing support',
+    description: 'Your student meets with their mentor, the plan changes when life does, and you always know where things stand.',
   },
 ];
 
@@ -86,15 +99,26 @@ function RecentAdmits() {
 export default function Consulting() {
   return (
     <>
-      <Head>
-        <title>Tutoring &amp; Consulting | AdmitsOnly — One-on-One Mentors for High School</title>
-        <meta name="description" content="Work one-on-one with an AdmitsOnly mentor: writing, SAT/ACT prep, career exploration and college admissions strategy, for students in grades 9 through 12." />
-      </Head>
+      <Seo
+        title="College Consulting & Advising, One-on-One | AdmitsOnly"
+        heading="One-on-one college consulting for grades 9 to 12"
+        description="One-on-one college consulting and advising for grades 9 to 12: planning, college lists, essays, SAT/ACT and applications. Start with a free 30-minute call."
+        jsonLd={[
+          {
+            '@context': 'https://schema.org', '@type': 'Service', name: 'College consulting', serviceType: 'College admissions consulting',
+            url: `${SITE}/consulting`, provider: ORGANIZATION, areaServed: 'US',
+            audience: { '@type': 'EducationalAudience', educationalRole: 'student' },
+            description: 'One-on-one help with college planning, college lists, essays, tests and applications for students in grades 9 to 12.',
+          },
+          breadcrumbs([['Home', '/'], ['College consulting', '/consulting']]),
+          faqLd(FAQS),
+        ]}
+      />
 
       <PageHero
-        pill="Premium college admissions consulting"
-        title={<>A mentor for <Swipe>every year</Swipe> of high school</>}
-        lead="Personalized academic coaching, expert admissions strategy, and immersive programs, from educators whose students have been admitted to some of the best universities in the world."
+        pill="College consulting, grades 9 to 12"
+        title={<>College consulting that <Swipe>knows your student</Swipe></>}
+        lead="One mentor who works with your student one-on-one: planning high school, choosing colleges, writing essays and getting applications in on time."
         aside={<RecentAdmits />}
       >
         <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -107,36 +131,29 @@ export default function Consulting() {
         <StatGrid stats={STATS} />
       </div>
 
-      {/* ─── WHY ADMITSONLY ─── */}
+      {/* ─── WHAT WE HELP WITH ─── */}
       <section className="max-w-6xl mx-auto px-6 py-12 sm:py-16 lg:py-24">
-        <div className="grid gap-10 lg:gap-14 lg:grid-cols-2 items-center">
-          <Reveal>
-            <SectionHead
-              note="why AdmitsOnly"
-              title="An end-to-end college admissions ecosystem built for results"
-              text="From initial diagnostic to acceptance letter, every touchpoint is designed to maximize your child's potential. We blend data-driven assessments with human mentorship so families feel supported at every milestone."
-            />
-            <div className="mt-6 flex flex-wrap gap-2">
-              <ToneChip tone="lavender">White-glove onboarding</ToneChip>
-              <ToneChip tone="sky">Outcome-driven dashboards</ToneChip>
-              <ToneChip tone="mint">Accountability &amp; community</ToneChip>
-            </div>
-          </Reveal>
-
-          <Reveal delay={120}>
-            <div className="rounded-[28px] home-tint tone-lavender p-7 sm:p-8">
-              <h3 className="text-xl font-semibold">Experience pillars</h3>
-              <ul className="mt-5 space-y-4">
-                {PILLARS.map((p) => (
-                  <li key={p.text} className="flex gap-4 items-start rounded-2xl bg-card p-4">
-                    <span className={`home-tile tone-${p.tone} w-10 h-10 rounded-xl`}><Ico icon={p.icon} size={20} /></span>
-                    <span className="text-slate-700 leading-relaxed">{p.text}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </Reveal>
+        <Reveal>
+          <SectionHead
+            note="what we help with"
+            title="College advising from first plan to final application"
+            text="Some families want help with everything. Others want one good conversation about one hard part. Both are fine."
+          />
+        </Reveal>
+        <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {HELP.map((p, i) => (
+            <Reveal key={p.title} delay={i * 80} className="h-full">
+              <div onPointerMove={spotlight} className={`home-spot tone-${p.tone} h-full rounded-[24px] border border-ink/[0.08] bg-card p-6`}>
+                <span className={`home-tile tone-${p.tone} w-11 h-11 rounded-xl`}><Ico icon={p.icon} tone={p.tone} size={22} /></span>
+                <h3 className="mt-4 text-lg font-semibold">{p.title}</h3>
+                <p className="mt-1.5 text-[15.5px] text-slate-600 leading-relaxed">{p.text}</p>
+              </div>
+            </Reveal>
+          ))}
         </div>
+        <p className="mt-7 text-slate-700">
+          Comparing options? Read <Link href="/guides/choosing-a-college-consultant" className="font-medium underline underline-offset-4">how to choose a college consultant</Link>, and bring the ten questions to our call.
+        </p>
       </section>
 
       {/* ─── SERVICES ─── */}
@@ -172,7 +189,7 @@ export default function Consulting() {
             center
             note="what families are saying"
             title="Trusted by 500+ families across the country"
-            text="Real stories from parents and students who transformed their academic journey with AdmitsOnly."
+            text="What parents and students have told us, in their own words."
           />
         </Reveal>
         <div className="mt-10 lg:mt-12">
@@ -180,9 +197,14 @@ export default function Consulting() {
         </div>
       </section>
 
+      <section className="max-w-3xl mx-auto px-6 py-12 lg:py-16">
+        <h2 className="mb-6 text-3xl sm:text-4xl font-semibold">Questions families ask</h2>
+        <Faqs items={FAQS} />
+      </section>
+
       <PageFinale
-        title={<>Ready to transform your child&apos;s academic <Swipe>future</Swipe>?</>}
-        text="Schedule a free strategy call to discuss your family's goals and discover how AdmitsOnly's personalized approach can help your student gain admission to their dream university."
+        title={<>Start with a <Swipe>conversation</Swipe></>}
+        text="Thirty minutes, free. Tell us where your student is and what worries you, and we'll tell you honestly what would help."
       >
         <Link href="/contact" className="btn-primary text-base !px-6 !py-3 inline-flex items-center gap-2">Book a free strategy call <Arrow /></Link>
         <Link href="/services" className="btn-secondary text-base !px-6 !py-3">View programs</Link>

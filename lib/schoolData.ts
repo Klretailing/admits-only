@@ -1,4 +1,5 @@
 import { daysUntilDay } from './dateOnly';
+import { deadlinesFor, deadlinesForName } from './deadlines';
 /* ══════════════════════════════════════════════════════════════════════
    SCHOOL DATA — Prompt Database, Research Data, Categorization Engine
    ══════════════════════════════════════════════════════════════════════
@@ -1028,6 +1029,14 @@ export const SCHOOLS: SchoolData[] = [
     essayTip: 'Amherst gives you a quote to respond to — this is an intellectual exercise. Show how you think, not just what you think. Engage with the ideas.',
   },
 ];
+
+/* One source of dates. This file kept its own copy, and the two had drifted
+   apart; lib/deadlines.ts now fills in every school it knows. */
+for (const school of SCHOOLS) {
+  const d = deadlinesFor(school.id) || deadlinesForName(school.name);
+  if (d) school.deadlines = { ...(d.rea || d.ea ? { ea: d.rea || d.ea } : {}), ...(d.ed ? { ed: d.ed } : {}), ...(d.ed2 ? { ed2: d.ed2 } : {}), ...(d.rd ? { rd: d.rd } : {}), ...(d.rolling ? { rolling: true } : {}) };
+}
+
 
 /* ─── PROMPT CATEGORIZATION ENGINE ─── */
 

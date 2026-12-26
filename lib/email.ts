@@ -287,6 +287,46 @@ export async function sendPasswordResetEmail(args: {
   });
 }
 
+/* Sent once, when an account is made. Three first steps for that kind of
+   account, and a way out for anyone whose address was typed by someone else. */
+const WELCOME: Record<string, { steps: [string, string][]; label: string; path: string }> = {
+  student: { label: 'Open my notebook', path: '/dashboard', steps: [
+    ['Add one activity or class.', 'It takes a minute, and you won’t have to remember it in senior year.'],
+    ['Pick a few colleges on the College Map.', 'It sorts them into reach, match and safety from your own grades.'],
+    ['Paste a draft into Essays.', 'You will see the few changes most worth making.'],
+  ] },
+  parent: { label: 'Open my parent page', path: '/parent', steps: [
+    ['Connect to your student.', 'They share a code from their Settings page, and you enter it on yours.'],
+    ['Look at the calendar.', 'Every date they add shows up there.'],
+    ['Try the Costs page.', 'It compares what each college would leave you to pay. Only you can see it.'],
+  ] },
+  educator: { label: 'Open my tutor page', path: '/educator', steps: [
+    ['Invite a student.', 'They get an email with a link that connects you.'],
+    ['Schedule a session.', 'You can meet by video inside AdmitsOnly.'],
+    ['Leave a note on an essay.', 'Your student sees it right beside their words.'],
+  ] },
+};
+
+export async function sendWelcomeEmail(args: { to: string; name?: string | null; role: string }): Promise<SendResult> {
+  const w = WELCOME[args.role];
+  if (!w) return 'failed';
+  // Anyone can type any name at sign-up, so only a plain word goes in the greeting.
+  const first = (args.name || '').trim().split(/\s+/)[0] || '';
+  const hello = /^[\p{L}][\p{L}'’-]{0,29}$/u.test(first) ? `, ${escapeHtml(first)}` : '';
+  return sendTransactional({
+    to: args.to,
+    subject: 'Welcome to AdmitsOnly',
+    preheader: 'Three small things to do first.',
+    heading: `Welcome${hello}`,
+    body: `<p style="margin:0 0 14px;">Your account is ready. Three small things to do first:</p>
+           <ol style="margin:0 0 14px;padding-left:20px;">${w.steps.map(([a, b]) => `<li style="margin:0 0 8px;"><strong>${a}</strong> ${b}</li>`).join('')}</ol>
+           <p style="margin:0;">Stuck on anything? Write to info@admitsonly.com and a person will answer.</p>`,
+    ctaLabel: w.label,
+    ctaHref: `${APP_URL}${w.path}`,
+    footerNote: 'You are getting this because an account was made with this address. If that was not you, write to info@admitsonly.com and we will remove it.',
+  });
+}
+
 /* ══════════════════════════════════════════════════════════════════════
    THE THREE EMAILS
 

@@ -569,7 +569,7 @@ async function round(n) {
   // Open on purpose: sign-in, sign-up, password reset, the contact form, email
   // unsubscribe links (signed), the health check, page-view counts, an invite's
   // own page, and the signed cron jobs (they refuse with 401 like the rest).
-  const OPEN = [/^\/api\/auth\//, /^\/api\/contact$/, /^\/api\/unsubscribe$/, /^\/api\/health$/, /^\/api\/analytics$/, /^\/api\/join\//, /^\/api\/essay-rules$/, /^\/api\/paypal\/config$/];
+  const OPEN = [/^\/api\/auth\//, /^\/api\/contact$/, /^\/api\/unsubscribe$/, /^\/api\/health$/, /^\/api\/analytics$/, /^\/api\/join\//, /^\/api\/paypal\/config$/];
   const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'];
   const sweep = async (client, list) => {
     const jobs = list.flatMap((r) => METHODS.map((m) => [r, m]));
@@ -581,7 +581,8 @@ async function round(n) {
   };
   await check('access', 'every endpoint refuses a visitor who is not signed in', async () => {
     const out = await sweep(new Client(), routes.filter((r) => !OPEN.some((o) => o.test(r))));
-    const bad = out.filter((x) => x.status < 400 || x.status >= 500);
+    // The news job answers 503 when no CRON_SECRET is set: also a refusal.
+    const bad = out.filter((x) => (x.status < 400 || x.status >= 500) && !(x.r === '/api/cron/news' && x.status === 503));
     expect(bad.length === 0, bad.map((x) => `${x.m} ${x.r} -> ${x.status}`).join('; '));
   });
   await check('access', 'every admin endpoint refuses students, parents and tutors', async () => {
@@ -648,6 +649,11 @@ async function round(n) {
     let last = 0; for (let i = 0; i < 8; i++) last = (await send()).status;
     expect(last === 429, `no limit after 8 messages (${last})`);
     await q(`DELETE FROM "contact_submissions" WHERE "message" = $1`, [mark]);
+    await q(`DELETE FROM "auth_throttle" WHERE "key" LIKE 'contact:%'`);
+    await send({ message: `${mark} menus`, grade: '11th', topic: '<b>made up</b>' });
+    const kept = await q(`SELECT "message" FROM "contact_submissions" WHERE "message" LIKE $1`, [`%${mark} menus`]);
+    expect(kept.length === 1 && kept[0].message.includes('11th') && !kept[0].message.includes('made up'), 'the form menus are not checked against their lists');
+    await q(`DELETE FROM "contact_submissions" WHERE "message" LIKE $1`, [`%${mark} menus`]);
     await q(`DELETE FROM "auth_throttle" WHERE "key" LIKE 'contact:%'`);
   });
   await check('forms', 'sign-up refuses odd names and emails', async () => {

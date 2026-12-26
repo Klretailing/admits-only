@@ -99,8 +99,8 @@ export default function FAQ() {
   return (
     <>
       <Head>
-        <title>Questions and Answers | AdmitsOnly</title>
-        <meta name="description" content="Answers about AdmitsOnly: the free notebook for grades 9 to 12, our mentor-led programs, enrollment, formats and pricing." />
+        <title>FAQ: The Notebook, Privacy and Consulting | AdmitsOnly</title>
+        <meta name="description" content="Answers about AdmitsOnly: what is free, who can see a student's work, how parents and tutors connect, and how one-on-one college consulting works." />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </Head>
 

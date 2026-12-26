@@ -29,7 +29,7 @@ import { Reveal, CountUp } from '../components/home/fx';
 const SITE = 'https://www.admitsonly.com';
 
 const FACTS: { n: number; pre?: string; label: string }[] = [
-  { n: 170, label: 'colleges, each with its deadlines' },
+  { n: 170, label: 'colleges on the College Map' },
   { n: 55, label: 'majors to match colleges on' },
   { n: 4, label: 'years of tools, one login' },
   { n: 0, pre: '$', label: 'to start, no card needed' },
@@ -68,10 +68,10 @@ export default function Home() {
   return (
     <>
       <Head>
-        <title>AdmitsOnly | The All-in-One Notebook for High School (Grades 9–12)</title>
+        <title>AdmitsOnly | Free College Planner &amp; High School Notebook</title>
         <meta
           name="description"
-          content="Plan classes and activities, track your GPA, get instant feedback on your writing, find study partners and build your college list. One free notebook for all four years of high school."
+          content="A free college planner and notebook for grades 9 to 12: activities, GPA, essay feedback and your college list in one place. College consulting when you want it."
         />
         <meta property="og:title" key="og:title" content="AdmitsOnly | All four years of high school, in one notebook" />
         <meta name="twitter:title" key="twitter:title" content="AdmitsOnly | All four years of high school, in one notebook" />
@@ -200,6 +200,41 @@ export default function Home() {
             </div>
           </Reveal>
         </div>
+      </section>
+
+      {/* ─── A PERSON, WHEN YOU WANT ONE ─── the same confirmed facts as /consulting */}
+      <section className="max-w-6xl mx-auto px-6 py-12 sm:py-16 lg:py-20">
+        <Reveal>
+          <div className="rounded-[32px] home-tint tone-lavender p-7 sm:p-10 lg:p-12 grid grid-cols-1 gap-8 lg:gap-12 lg:grid-cols-[1.1fr_0.9fr] items-center">
+            <div>
+              <span className="note text-[22px] text-slate-700">when you want a person</span>
+              <h2 className="mt-2 text-3xl sm:text-4xl font-semibold leading-tight">One-on-one college consulting</h2>
+              <p className="mt-4 text-lg text-slate-700 leading-relaxed">
+                A mentor who gets to know your student and helps with the college list, essays, tests and applications.
+                More than 500 families in 15 states, over 12 years.
+              </p>
+              <div className="mt-7 flex flex-wrap gap-3">
+                <Link href="/contact" className="btn-primary text-base !px-6 !py-3 inline-flex items-center gap-2">
+                  Book a free 30-minute call <span className="home-arrow" aria-hidden>&rarr;</span>
+                </Link>
+                <Link href="/consulting" className="btn-secondary text-base !px-6 !py-3">How it works</Link>
+              </div>
+            </div>
+            <div className="rounded-[24px] bg-card border border-ink/[0.08] p-6 sm:p-7">
+              <p className="font-semibold">Our students were recently admitted to</p>
+              <ul className="mt-4 space-y-2.5">
+                {['Stanford', 'Northeastern', 'Georgia Tech', 'University of Michigan'].map((s) => (
+                  <li key={s} className="flex items-center gap-2.5 text-[16px] text-slate-700"><Tick />{s}</li>
+                ))}
+              </ul>
+              <p className="mt-5 border-t border-ink/[0.08] pt-4 text-[14px] text-slate-600">No one can promise admission. We promise honest advice.</p>
+            </div>
+          </div>
+        </Reveal>
+        <p className="mt-6 text-slate-700">
+          Doing it yourself? Start with the <Link href="/college-planner" className="font-medium underline underline-offset-4">free college planner</Link> or
+          our <Link href="/guides" className="font-medium underline underline-offset-4">college advice guides</Link>.
+        </p>
       </section>
 
       {/* ─── START + NEWSLETTER ─── */}

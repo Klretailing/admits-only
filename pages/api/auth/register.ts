@@ -5,6 +5,7 @@ import { prisma } from '../../../lib/db';
 import { clientIp, underLimit } from '../../../lib/rateLimit';
 import { cleanSource } from '../../../lib/signupSource';
 import { linkInvite } from '../../../lib/invites';
+import { sendWelcomeEmail } from '../../../lib/email';
 import { checkSignupAge } from '../../../lib/age';
 import { passwordProblem } from '../../../lib/passwordPolicy';
 
@@ -80,6 +81,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       console.error('Invite link error (non-fatal):', e.message);
     }
   }
+
+  // Never blocks sign-up: give the mail service a few seconds, then move on.
+  await Promise.race([
+    sendWelcomeEmail({ to: email.trim(), name: cleanName, role }).catch(() => 'failed'),
+    new Promise((done) => setTimeout(done, 4000)),
+  ]);
 
   return res.status(201).json({ user });
 }

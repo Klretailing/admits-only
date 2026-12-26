@@ -279,7 +279,7 @@ function SATScoreTracker() {
             <div className="w-3 h-3 rounded-full bg-amber-400" />
             <div className="w-3 h-3 rounded-full bg-green-400" />
           </div>
-          <span className="text-xs text-slate-400 font-medium">SAT Prep Dashboard — Practice Tests</span>
+          <span className="text-xs text-slate-400 font-medium">SAT prep: practice tests</span>
           <span className="badge-accent !text-[10px] !py-0.5">Live</span>
         </div>
 

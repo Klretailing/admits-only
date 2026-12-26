@@ -136,7 +136,7 @@ function NewsletterForm() {
               Weekly
             </div>
             <div className={s.leftTagline}>
-              Northern California&rsquo;s most useful education newsletter —
+              Northern California&rsquo;s most useful education newsletter:
               internships, volunteer events, college insights, and EdTech news,
               every week. Free forever.
             </div>
@@ -154,7 +154,7 @@ function NewsletterForm() {
                   </div>
                   <div className={s.benefitDesc}>
                     Paid opportunities at top universities, labs, and companies
-                    in your area — sourced weekly with live deadlines
+                    in your area, gathered weekly with their deadlines
                   </div>
                 </div>
               </li>
@@ -169,7 +169,7 @@ function NewsletterForm() {
                     Volunteer &amp; Community Events
                   </div>
                   <div className={s.benefitDesc}>
-                    Fresh from Eventbrite and local organizations every week —
+                    Fresh from Eventbrite and local organizations every week:
                     events that matter for admissions
                   </div>
                 </div>
@@ -185,7 +185,7 @@ function NewsletterForm() {
                     EdTech That Actually Works
                   </div>
                   <div className={s.benefitDesc}>
-                    Vetted tools and certifications for every grade level — with
+                    Vetted tools and certifications for every grade level, with
                     honest guidance on what helps
                   </div>
                 </div>
@@ -201,7 +201,7 @@ function NewsletterForm() {
                     College Admissions Intelligence
                   </div>
                   <div className={s.benefitDesc}>
-                    Data, deadlines, and strategy — written for Northern
+                    Data, deadlines, and strategy, written for Northern
                     California families navigating UC, CSU, and beyond
                   </div>
                 </div>
@@ -215,7 +215,7 @@ function NewsletterForm() {
                 <div className={s.benefitText}>
                   <div className={s.benefitTitle}>K–12 Cohort Sections</div>
                   <div className={s.benefitDesc}>
-                    Elementary, Middle, and High School sections — skip to what
+                    Elementary, Middle, and High School sections, so you can skip to what
                     matters for your family
                   </div>
                 </div>
@@ -245,7 +245,7 @@ function NewsletterForm() {
               <strong className={s.spTextStrong}>
                 Join Northern California families
               </strong>{" "}
-              getting the most useful education newsletter in the region — free
+              getting the most useful education newsletter in the region, free
               every week.
             </div>
           </div>
@@ -258,14 +258,14 @@ function NewsletterForm() {
           {!submitted ? (
             <div>
               <div className={s.formEyebrow}>
-                Get Started — It&rsquo;s Free
+                Get started, it&rsquo;s free
               </div>
               <div className={s.formTitle}>
                 Subscribe &amp; Join Our Community
               </div>
               <div className={s.formSubtitle}>
-                We&rsquo;ll send your first issue this week. Unsubscribe anytime
-                — no questions asked.
+                We&rsquo;ll send your first issue this week. Unsubscribe anytime,
+                no questions asked.
               </div>
 
               <form onSubmit={handleSubmit} noValidate>
@@ -359,7 +359,7 @@ function NewsletterForm() {
                   <label className={s.label} htmlFor="phone">
                     Phone Number{" "}
                     <span className={s.optional}>
-                      (optional — for deadline text alerts)
+                      (optional, for deadline text alerts)
                     </span>
                   </label>
                   <input
@@ -729,7 +729,7 @@ function NewsletterForm() {
               <div className={s.successTitle}>You&rsquo;re on the list!</div>
               <div className={s.successBody}>
                 Welcome to Learner&rsquo;s Edge Weekly. Your first issue is
-                coming this week — check your inbox (and your spam folder just
+                coming this week. Check your inbox (and your spam folder just
                 in case). We&rsquo;re glad you&rsquo;re here.
                 <br />
                 <br />

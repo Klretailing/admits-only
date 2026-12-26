@@ -16,6 +16,13 @@
        applying early to one usually bars applying early to another private.
      • ED is binding; EA and REA are not.
 
+   In Dec 2026 about 60 January and February dates were compared with web
+   search results limited to each college's own site (the sites themselves
+   could not be opened), and the ones that were too late were moved. The rest
+   have not been checked. Where a college's own pages disagreed (Claremont
+   McKenna, Dartmouth, Georgia), the earlier date is used here.
+   When unsure, use the EARLIER date: early costs nothing, late costs the year.
+
    ROUNDS
      rea  Restrictive / Single-Choice Early Action — non-binding, exclusive
      ed   Early Decision I  — binding
@@ -55,20 +62,20 @@ export const DEADLINES: Record<string, Deadlines> = {
   harvard:   { rea: 'Nov 1', rd: 'Jan 1' },
   yale:      { rea: 'Nov 1', rd: 'Jan 2' },
   princeton: { rea: 'Nov 1', rd: 'Jan 1' },
-  stanford:  { rea: 'Nov 1', rd: 'Jan 2' },
+  stanford:  { rea: 'Nov 1', rd: 'Jan 5' },
 
   /* Ivies and peers running binding ED */
   columbia:     { ed: 'Nov 1', rd: 'Jan 1' },
   upenn:        { ed: 'Nov 1', rd: 'Jan 5' },
   brown:        { ed: 'Nov 1', rd: 'Jan 5' },
-  dartmouth:    { ed: 'Nov 1', rd: 'Jan 2' },
+  dartmouth:    { ed: 'Nov 1', rd: 'Jan 1' },
   cornell:      { ed: 'Nov 1', rd: 'Jan 2' },
   duke:         { ed: 'Nov 1', rd: 'Jan 4' },
-  jhu:          { ed: 'Nov 1', ed2: 'Jan 3', rd: 'Jan 2' },
+  jhu:          { ed: 'Nov 1', ed2: 'Jan 2', rd: 'Jan 2' },
   northwestern: { ed: 'Nov 1', rd: 'Jan 3' },
   vanderbilt:   { ed: 'Nov 1', ed2: 'Jan 1', rd: 'Jan 1' },
   rice:         { ed: 'Nov 1', rd: 'Jan 4' },
-  washu:        { ed: 'Nov 1', ed2: 'Jan 2', rd: 'Jan 2' },
+  washu:        { ed: 'Nov 1', ed2: 'Jan 2', rd: 'Jan 4' },
   emory:        { ed: 'Nov 1', ed2: 'Jan 1', rd: 'Jan 1' },
   cmu:          { ed: 'Nov 1', rd: 'Jan 3' },
   tufts:        { ed: 'Nov 1', ed2: 'Jan 4', rd: 'Jan 4' },
@@ -81,12 +88,12 @@ export const DEADLINES: Record<string, Deadlines> = {
   lehigh:       { ed: 'Nov 1', ed2: 'Jan 1', rd: 'Jan 1' },
   rochester:    { ed: 'Nov 1', ed2: 'Jan 5', ea: 'Nov 1', rd: 'Jan 5' },
   brandeis:     { ed: 'Nov 1', ed2: 'Jan 1', ea: 'Nov 1', rd: 'Jan 1' },
-  umiami:       { ed: 'Nov 1', ed2: 'Jan 1', ea: 'Nov 1', rd: 'Jan 1' },
+  umiami:       { ed: 'Nov 1', ed2: 'Jan 1', ea: 'Nov 1', rd: 'Jan 5' },
   rpi:          { ed: 'Nov 1', ed2: 'Dec 15', ea: 'Nov 1', rd: 'Jan 15' },
-  stevens:      { ed: 'Nov 15', ed2: 'Jan 15', ea: 'Nov 15', rd: 'Feb 1' },
+  stevens:      { ed: 'Nov 15', ed2: 'Jan 5', ea: 'Nov 15', rd: 'Jan 5' },
   wpi:          { ed: 'Nov 1', ed2: 'Jan 1', ea: 'Nov 1', rd: 'Feb 1' },
   drexel:       { ed: 'Nov 1', ed2: 'Jan 15', ea: 'Nov 1', rd: 'Jan 15' },
-  fordham:      { ed: 'Nov 1', ed2: 'Jan 1', ea: 'Nov 1', rd: 'Jan 15' },
+  fordham:      { ed: 'Nov 1', ed2: 'Jan 3', ea: 'Nov 1', rd: 'Jan 3' },
   gw:           { ed: 'Nov 1', ed2: 'Jan 5', rd: 'Jan 5' },
   american:     { ed: 'Nov 15', ed2: 'Jan 15', ea: 'Nov 15', rd: 'Jan 15' },
   syracuse:     { ed: 'Nov 15', ea: 'Nov 15', rd: 'Jan 1' },
@@ -98,10 +105,10 @@ export const DEADLINES: Record<string, Deadlines> = {
   caltech:    { ea: 'Nov 1', rd: 'Jan 3' },
   uchicago:   { ea: 'Nov 1', ed: 'Nov 1', ed2: 'Jan 4', rd: 'Jan 4' },
   notredame:  { rea: 'Nov 1', rd: 'Jan 1' },
-  georgetown: { ea: 'Nov 1', rd: 'Jan 10' },
+  georgetown: { ea: 'Nov 1', rd: 'Jan 1' },
   boston_college: { ea: 'Nov 1', ed: 'Nov 1', ed2: 'Jan 1', rd: 'Jan 1' },
   northeastern:   { ea: 'Nov 1', ed: 'Nov 1', ed2: 'Jan 1', rd: 'Jan 1' },
-  usc:        { ea: 'Nov 1', rd: 'Jan 15' },   // EA is for most majors; arts have earlier dates
+  usc:        { ed: 'Nov 1', ea: 'Nov 1', rd: 'Jan 10' },   // EA is for most majors; arts have earlier dates
   smu:        { ed: 'Nov 1', ed2: 'Jan 15', ea: 'Nov 1', rd: 'Jan 15' },
   pepperdine: { ea: 'Nov 1', rd: 'Jan 15' },
   santa_clara:{ ed: 'Nov 1', ea: 'Nov 1', rd: 'Jan 7' },
@@ -119,22 +126,22 @@ export const DEADLINES: Record<string, Deadlines> = {
   depaul:     { ea: 'Nov 1', rd: 'Feb 1', rolling: true },
   byu:        { ea: 'Nov 1', rd: 'Dec 15' },
   elon:       { ed: 'Nov 1', ed2: 'Jan 5', ea: 'Nov 10', rd: 'Jan 10' },
-  howard:     { ea: 'Nov 1', rd: 'Feb 15' },
+  howard:     { ea: 'Nov 1', rd: 'Feb 1' },
   spelman:    { ed: 'Nov 1', ea: 'Nov 15', rd: 'Feb 1' },
-  morehouse:  { ea: 'Nov 1', rd: 'Feb 15', rolling: true },
+  morehouse:  { ea: 'Nov 1', rd: 'Feb 1', rolling: true },
   providence: { ed: 'Nov 1', ed2: 'Jan 15', ea: 'Nov 1', rd: 'Jan 15' },
   utulsa:     { ea: 'Nov 1', rd: 'Feb 1', rolling: true },
   furman:     { ed: 'Nov 1', ed2: 'Jan 7', ea: 'Nov 15', rd: 'Jan 15' },
 
   /* Liberal arts colleges — ED I/II is the norm */
-  williams:   { ed: 'Nov 15', rd: 'Jan 8' },
+  williams:   { ed: 'Nov 15', rd: 'Jan 4' },
   amherst:    { ed: 'Nov 1', rd: 'Jan 3' },
   pomona:     { ed: 'Nov 1', ed2: 'Jan 8', rd: 'Jan 8' },
   swarthmore: { ed: 'Nov 15', ed2: 'Jan 5', rd: 'Jan 5' },
   wellesley:  { ed: 'Nov 1', ed2: 'Jan 1', rd: 'Jan 8' },
   bowdoin:    { ed: 'Nov 15', ed2: 'Jan 5', rd: 'Jan 5' },
   middlebury: { ed: 'Nov 1', ed2: 'Jan 1', rd: 'Jan 1' },
-  cmc:        { ed: 'Nov 1', ed2: 'Jan 10', rd: 'Jan 10' },
+  cmc:        { ed: 'Nov 1', ed2: 'Jan 5', rd: 'Jan 5' },
   harvey_mudd:{ ed: 'Nov 15', ed2: 'Jan 5', rd: 'Jan 5' },
   colby:      { ed: 'Nov 15', ed2: 'Jan 1', rd: 'Jan 1' },
   barnard:    { ed: 'Nov 1', rd: 'Jan 1' },
@@ -147,15 +154,15 @@ export const DEADLINES: Record<string, Deadlines> = {
   colgate:    { ed: 'Nov 15', ed2: 'Jan 15', rd: 'Jan 15' },
   bates:      { ed: 'Nov 15', ed2: 'Jan 1', rd: 'Jan 1' },
   oberlin:    { ed: 'Nov 15', ed2: 'Jan 2', rd: 'Jan 15' },
-  davidson:   { ed: 'Nov 15', ed2: 'Jan 6', rd: 'Jan 6' },
+  davidson:   { ed: 'Nov 15', ed2: 'Jan 4', rd: 'Jan 6' },
   wandl:      { ed: 'Nov 1', ed2: 'Jan 1', rd: 'Jan 1' },   // Washington and Lee
   colorado_college: { ed: 'Nov 1', ed2: 'Jan 15', rd: 'Jan 15' },
   urichmond:  { ed: 'Nov 1', ed2: 'Jan 1', ea: 'Nov 1', rd: 'Jan 1' },
-  reed:       { ed: 'Nov 1', ed2: 'Dec 20', rd: 'Jan 15' },
+  reed:       { ed: 'Nov 1', ed2: 'Jan 15', rd: 'Jan 15' },
   macalester: { ed: 'Nov 1', ed2: 'Jan 1', rd: 'Jan 15' },
   kenyon:     { ed: 'Nov 15', ed2: 'Jan 15', ea: 'Dec 1', rd: 'Jan 15' },
   whitman:    { ed: 'Nov 15', ed2: 'Jan 1', ea: 'Nov 15', rd: 'Jan 15' },
-  bucknell:   { ed: 'Nov 15', ed2: 'Jan 15', rd: 'Jan 15' },
+  bucknell:   { ed: 'Nov 15', ed2: 'Jan 10', rd: 'Jan 10' },
   lafayette:  { ed: 'Nov 15', ed2: 'Jan 15', rd: 'Jan 15' },
   holy_cross: { ed: 'Nov 15', ed2: 'Jan 15', ea: 'Nov 15', rd: 'Jan 15' },
 
@@ -176,19 +183,19 @@ export const DEADLINES: Record<string, Deadlines> = {
   sdsu:       { rd: 'Nov 30' },
 
   /* Public flagships — EA is common, ED is rare */
-  umich:      { ea: 'Nov 1', rd: 'Feb 1' },
+  umich:      { ed: 'Nov 1', ea: 'Nov 1', rd: 'Feb 1' },
   uva:        { ed: 'Nov 1', ea: 'Nov 1', rd: 'Jan 5' },
   unc:        { ea: 'Oct 15', rd: 'Jan 15' },
   // Georgia Tech splits EA: Oct 15 for Georgia residents, Nov 1 for everyone
   // else. Nov 1 is shown because it applies to the large majority of applicants.
   gatech:     { ea: 'Nov 1', rd: 'Jan 4' },
   utaustin:   { rd: 'Dec 1' },
-  ufl:        { rd: 'Nov 1' },
+  ufl:        { ed: 'Oct 15', ea: 'Nov 1', rd: 'Jan 15' },
   uw:         { rd: 'Nov 15' },
   uiuc:       { ea: 'Nov 1', rd: 'Jan 5' },
   purdue:     { ea: 'Nov 1', rd: 'Jan 15' },
-  wisc:       { ea: 'Nov 1', rd: 'Feb 1' },
-  osu:        { ea: 'Nov 1', rd: 'Feb 1' },
+  wisc:       { ea: 'Nov 1', rd: 'Jan 15' },
+  osu:        { ea: 'Nov 1', rd: 'Jan 15' },
   psu:        { ea: 'Nov 1', rd: 'Nov 30', priority: 'Nov 30' },
   umd:        { ea: 'Nov 1', rd: 'Jan 20' },
   vt:         { ed: 'Nov 1', ea: 'Nov 15', rd: 'Jan 15' },

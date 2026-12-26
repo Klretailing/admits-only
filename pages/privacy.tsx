@@ -33,6 +33,8 @@ export default function Privacy() {
               <li><strong>For tutors:</strong> students on your roster, sessions, lesson notes, reviews and earnings you record.</li>
                 <li><strong>Session rooms and lesson pages:</strong> video and audio in a session room go directly between the people in it and are never recorded or stored by us. If everyone in the session agrees to a lesson page, each person&apos;s browser turns their own speech into text using the browser&apos;s built-in speech service (Google&apos;s in Chrome, Apple&apos;s in Safari). We use that text to write the lesson page with Anthropic&apos;s AI, then delete it when the session ends; we keep only the finished page, which the tutor reviews before sharing it with the student. Anyone in the session can pause the lesson page, and each person can take back their agreement, at any time.</li>
               <li><strong>How the site is used:</strong> pages visited, buttons used and time spent, so we can tell what works. When you are signed in, this is linked to your account.</li>
+              <li><strong>How you found us:</strong> when you make an account we save where you first came from, such as &ldquo;google&rdquo; or the name of a link we shared, so we know what is worth doing more of.</li>
+              <li><strong>If you write to us or book a call:</strong> your name, email and message, plus anything optional you add: a phone number, who you are, the student&apos;s grade, the help you want and a good time to talk. We use it to answer you.</li>
               <li><strong>If you subscribe to the newsletter:</strong> name, email, region and district, and a phone number only if you choose to give one.</li>
             </ul>
           </section>
@@ -54,7 +56,7 @@ export default function Privacy() {
             <ul className="mt-3 list-disc pl-5 space-y-2">
               <li><strong>Vercel</strong> hosts the website and its database.</li>
               <li><strong>Anthropic</strong> powers the AI features: Adam and the lesson pages in session rooms. When you use one, the text you send it (and the parts of your notebook it needs to answer) goes to Anthropic to produce a reply. Under its commercial terms, Anthropic does not use this data to train its models.</li>
-              <li><strong>Resend</strong> sends our emails, such as deadline reminders and password resets.</li>
+              <li><strong>Resend</strong> sends our emails, such as a welcome note, deadline reminders and password resets.</li>
               <li><strong>Beehiiv</strong> runs the newsletter.</li>
               <li><strong>PayPal</strong> handles payments. We never see or store your card details.</li>
             </ul>

@@ -433,7 +433,7 @@ export default function Services() {
   return (
     <>
       <Head>
-        <title>Programs | AdmitsOnly — Writing, SAT/ACT, Careers &amp; College Planning, Grades 9–12</title>
+        <title>Tutoring &amp; College Prep Programs, Grades 9–12 | AdmitsOnly</title>
         <meta
           name="description"
           content="Four mentor-led programs for high school students: writing, SAT/ACT preparation, career guidance and college admissions. Start in any grade, from ninth to twelfth."
@@ -467,7 +467,7 @@ export default function Services() {
               <ProgramSection
                 badge="Writing Curriculum"
                 title="Writing that moves beyond the five-paragraph essay"
-                description="A strategy-first curriculum that teaches students how to think on the page. Rather than memorizing templates, students learn durable frameworks for navigating any essay type — informational, analytical, narrative, or persuasive — and master the craft of turning lived experience into unforgettable college admissions essays. Equally at home preparing students for AP exams, timed writing assessments, and the blank page."
+                description="A writing course that teaches students how to think on the page. Instead of templates, they learn ways into any kind of essay (informational, analytical, narrative or persuasive) and how to turn something they lived through into a college essay. It helps with AP exams and timed writing too."
                 highlights={[
                   'High-level strategies that transfer across every essay format and prompt',
                   'A signature process for mining experience and shaping it into authentic narrative',
@@ -482,7 +482,7 @@ export default function Services() {
               <ProgramSection
                 badge="SAT / ACT Preparation"
                 title="A feedback-loop approach to score growth"
-                description="We don't believe in grinding through endless question sets. Our SAT and ACT curriculum centers on test-taking strategy — pacing, pattern recognition, elimination, and disciplined review cycles — so students understand why answers are right, not just which ones are. Practice becomes deliberate, scores rise with intention, and test day feels familiar instead of intimidating."
+                description="We don't believe in endless question sets. Our SAT and ACT work is about strategy: pacing, spotting patterns, ruling answers out, and reviewing mistakes properly. Students learn why an answer is right, so test day feels familiar."
                 highlights={[
                   'Strategy-first instruction focused on how the test actually behaves',
                   'A structured feedback loop: diagnostic, practice, review, refine, repeat',
@@ -498,7 +498,7 @@ export default function Services() {
               <ProgramSection
                 badge="Career Guidance"
                 title="Discover, design, and enter the field you love"
-                description="Whether a student already has a clear passion or is still searching, our career guidance program helps them immerse meaningfully in a discipline. Together we build a roadmap — research, projects, mentorship, internships, and professional connections — so students don't just dream about a field, they begin practicing it. The result is direction, confidence, and a genuine foothold in the world they want to join."
+                description="For students who already know what they love, and for those still looking. Together we plan research, projects, internships and conversations with people in the field, so a student can try the work and not only imagine it."
                 highlights={[
                   'Guided exploration for students discovering their direction, with clarity exercises',
                   'Deep-dive immersion for students who already know the field they love',
@@ -513,7 +513,7 @@ export default function Services() {
               <ProgramSection
                 badge="College Admissions"
                 title="End-to-end admissions, from first spark to final decision"
-                description="Our flagship program supports students through every stage of the journey — shaping their identity as an academic and community leader, helping them stand out in an extraordinarily competitive ecosystem, and guiding them through every layer of the application process. We build upon converging activities that reveal the qualities admissions officers consistently reward, and walk beside families all the way through post-acceptance decisions."
+                description="Our fullest program covers the whole journey: classes and activities, a balanced college list, essays, applications, and the choice at the end. One mentor stays with the family all the way through."
                 highlights={[
                   'Identity and narrative development rooted in authentic student strengths',
                   'Layered activity planning that converges into a distinctive profile',
@@ -529,7 +529,7 @@ export default function Services() {
 
       <PageFinale
         title={<>Not sure which program is the right <Swipe>fit</Swipe>?</>}
-        text="Every student is different. Start with a free strategy call and we'll listen first, then recommend a path that fits your family's goals, timeline, and style."
+        text="Every student is different. Start with a free 30-minute call. We'll listen first, then tell you what we think would help."
       >
         <Link href="/contact" className="btn-primary text-base !px-6 !py-3 inline-flex items-center gap-2">Book a free strategy call <Arrow /></Link>
         <Link href="/faq" className="btn-secondary text-base !px-6 !py-3">Read the FAQ</Link>

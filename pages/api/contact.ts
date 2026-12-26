@@ -37,6 +37,14 @@ async function notifyOwner(m: Message) {
   }
 }
 
+/* The form's menus (same lists as pages/contact.tsx). Anything else is ignored. */
+const CHOICES: [key: string, label: string, options: string[]][] = [
+  ['role', 'From', ['Parent or guardian', 'Student', 'Counselor or school', 'Someone else']],
+  ['grade', 'Student’s grade', ['8th', '9th', '10th', '11th', '12th', 'Already graduated']],
+  ['topic', 'Most useful help', ['The whole plan', 'College list', 'Essays', 'SAT or ACT', 'Not sure yet']],
+  ['time', 'Best time for a call', ['Weekday mornings', 'Weekday afternoons', 'Weekday evenings', 'Weekends', 'Just reply by email']],
+];
+
 const line = (v: unknown, max: number) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '');
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
@@ -54,6 +62,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   };
   if (!m.name || !m.email || !m.message) return res.status(400).json({ error: 'Add your name, email and a message.' });
   if (!/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(m.email)) return res.status(400).json({ error: 'That email address doesn’t look right.' });
+
+  // The menus go above the message, so the admin page and the email both show them.
+  const picked = CHOICES.filter(([key, , options]) => options.includes(body[key])).map(([key, label]) => `${label}: ${body[key]}`);
+  if (picked.length) m.message = `${picked.join('\n')}\n\n${m.message}`;
 
   if (!(await underLimit(`contact:${clientIp(req.headers)}`, 6))) {
     return res.status(429).json({ error: 'That’s a lot of messages. Wait 15 minutes and try again.' });
