@@ -32,7 +32,7 @@ function Library({ student }: { student: FamilyStudent }) {
 
 export default function ParentLibrary() {
   return (
-    <ParentPage title="Essay library" heading={() => <>The essay <Swipe>library</Swipe></>} lead={() => 'Real college essays your student can read before writing their own.'}>
+    <ParentPage title="Essay library" heading={() => <>The essay <Swipe>library</Swipe></>} lead={() => 'College essays that worked, by admitted students, for yours to read before writing their own.'}>
       {({ student }) => <Library student={student} />}
     </ParentPage>
   );

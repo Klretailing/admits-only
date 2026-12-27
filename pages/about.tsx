@@ -6,7 +6,8 @@ import { PageHero, Swipe, SectionHead, StatGrid, PageFinale, Arrow } from '../co
 
 /* About: the consulting practice's story. The figures are the four the
    owner has confirmed (marketing/README.md); add a milestone only when it
-   is a fact about the practice. */
+   is a fact about the practice. The owner confirmed the timeline on
+   2026-12-26. */
 
 const values: { icon: typeof Student; tone: Tone; title: string; description: string }[] = [
   {
@@ -44,6 +45,7 @@ const milestones = [
   { year: '2020', event: 'Transitioned to a fully hybrid model, reaching families in 15+ states nationwide.' },
   { year: '2023', event: 'Introduced the Adaptive Learning Studio with AI-supported diagnostic assessments.' },
   { year: '2025', event: 'Surpassed 98% family retention with 500+ families served across the country.' },
+  { year: '2026', event: 'Opened the AdmitsOnly notebook: free online tools for all four years of high school, alongside one-on-one mentoring.' },
 ];
 
 const stats = [

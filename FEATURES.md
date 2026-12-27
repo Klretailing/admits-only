@@ -44,7 +44,7 @@ A comprehensive college admissions platform built with Next.js, TypeScript, Tail
 - Service showcase and testimonial integration
 
 ### About Page (`/about`)
-- Company history timeline (2012-2025 milestones)
+- Company history timeline (2012-2026 milestones)
 - Core values (Student-Centered Design, Family Partnership, Excellence, Measurable Outcomes)
 - Key statistics (98% retention, 12+ years, 15+ states, 500+ families)
 

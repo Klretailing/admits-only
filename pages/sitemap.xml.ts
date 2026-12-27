@@ -1,5 +1,6 @@
 import type { GetServerSideProps } from 'next';
 import { GUIDES } from '../lib/guides';
+import { EXCERPT_PAGES } from '../lib/essayExcerpts';
 
 /* The list of pages we want search engines to visit. Guides add themselves,
    with the day each one was last updated. */
@@ -9,6 +10,7 @@ const PAGES = ['/', '/college-planner', '/essay-checker', '/essay-examples', '/g
 export const getServerSideProps: GetServerSideProps = async ({ res }) => {
   const urls = [
     ...PAGES.map((p) => `  <url><loc>${SITE}${p}</loc></url>`),
+    ...EXCERPT_PAGES.map((p) => `  <url><loc>${SITE}/essay-examples/${p.slug}</loc><lastmod>${p.updated}</lastmod></url>`),
     ...GUIDES.map((g) => `  <url><loc>${SITE}/guides/${g.slug}</loc><lastmod>${g.updated}</lastmod></url>`),
   ];
   res.setHeader('Content-Type', 'application/xml; charset=utf-8');
