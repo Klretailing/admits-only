@@ -3829,19 +3829,19 @@ export default function Essays() {
                 <div className="xl:hidden flex border-b border-slate-100 flex-shrink-0" role="tablist" aria-label="Editor view">
                   <button
                     onClick={() => setMobileEditorTab('write')}
-                    className={`flex-1 px-4 py-2.5 text-xs font-semibold transition-all ${mobileEditorTab === 'write' ? 'text-accent border-b-2 border-accent bg-accent/5' : 'text-slate-400 hover:text-slate-600'}`}
+                    className={`flex-1 px-2 sm:px-4 py-2.5 text-xs font-semibold transition-all ${mobileEditorTab === 'write' ? 'text-accent border-b-2 border-accent bg-accent/5' : 'text-slate-400 hover:text-slate-600'}`}
                   >
                     <span className="flex items-center justify-center gap-1.5">
-                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+                      <svg className="hidden w-3.5 h-3.5 min-[380px]:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
                       Write
                     </span>
                   </button>
                   <button
                     onClick={() => setMobileEditorTab('scores')}
-                    className={`flex-1 px-4 py-2.5 text-xs font-semibold transition-all relative ${mobileEditorTab === 'scores' ? 'text-accent border-b-2 border-accent bg-accent/5' : 'text-slate-400 hover:text-slate-600'}`}
+                    className={`flex-1 px-2 sm:px-4 py-2.5 text-xs font-semibold transition-all relative ${mobileEditorTab === 'scores' ? 'text-accent border-b-2 border-accent bg-accent/5' : 'text-slate-400 hover:text-slate-600'}`}
                   >
                     <span className="flex items-center justify-center gap-1.5">
-                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
+                      <svg className="hidden w-3.5 h-3.5 min-[380px]:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
                       Feedback
                       {activeEssay.overallScore != null && (
                         <span className={`ml-1 text-[9px] px-1.5 py-0.5 rounded-full font-bold ${activeEssay.overallScore >= 70 ? 'tint-green' : 'tint-amber'}`}>
@@ -3853,10 +3853,10 @@ export default function Essays() {
                   <button
                     onClick={() => { setShowSentenceAnalysis(prev => !prev); setMobileEditorTab('write'); }}
                     disabled={wordCount < 10}
-                    className={`px-4 py-2.5 text-xs font-semibold transition-all ${showSentenceAnalysis ? 'text-purple-600 border-b-2 border-purple-500 bg-purple-50' : 'text-slate-400 hover:text-slate-600'}`}
+                    className={`flex-1 px-2 sm:px-4 py-2.5 text-xs font-semibold whitespace-nowrap transition-all ${showSentenceAnalysis ? 'text-purple-600 border-b-2 border-purple-500 bg-purple-50' : 'text-slate-400 hover:text-slate-600'}`}
                   >
                     <span className="flex items-center justify-center gap-1.5">
-                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" /></svg>
+                      <svg className="hidden w-3.5 h-3.5 min-[380px]:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" /></svg>
                       Show vs. tell
                     </span>
                   </button>

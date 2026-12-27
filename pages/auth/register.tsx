@@ -153,7 +153,7 @@ export default function Register() {
               {/* Role selector */}
               <div>
                 <label className="block mb-2 text-sm font-semibold text-primary">I am a</label>
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-3 gap-2 sm:gap-3">
                   {([
                     { value: 'student' as const, label: 'Student', icon: (
                       <svg className="w-5 h-5 mb-1.5 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -175,7 +175,7 @@ export default function Register() {
                       key={role.value}
                       type="button"
                       onClick={() => update('role', role.value)}
-                      className={`p-3.5 rounded-xl border text-sm font-semibold transition-all text-center ${
+                      className={`px-1 py-3.5 sm:px-3.5 rounded-xl border text-[13px] sm:text-sm font-semibold transition-all text-center ${
                         form.role === role.value
                           ? 'border-accent bg-accent/5 text-accent'
                           : 'border-slate-200 text-slate-500 hover:border-slate-300'

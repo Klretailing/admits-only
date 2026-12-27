@@ -70,9 +70,9 @@ function UpcomingDeadlines() {
 
   return (
     <div className="bg-white rounded-2xl border border-slate-100 p-6">
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 mb-4">
         <h3 className="text-lg font-bold font-display text-primary">Upcoming Deadlines</h3>
-        <Link href="/dashboard/progress" className="text-sm font-semibold text-accent hover:underline">View All</Link>
+        <Link href="/dashboard/progress" className="text-sm font-semibold text-accent hover:underline whitespace-nowrap">View All</Link>
       </div>
       <div className="space-y-3">
         {upcoming.map((app) => {
@@ -154,7 +154,7 @@ function AnimatedStatCard({ label, value, change, positive, href, accentColor, d
           )}
         </div>
       </div>
-      <div ref={countRef} className="flex items-end gap-2">
+      <div ref={countRef} className="flex flex-wrap items-end gap-x-2">
         <span className="text-2xl font-bold font-display text-primary">
           {isNumeric ? count.toFixed(decimals) : value}
         </span>
@@ -316,7 +316,7 @@ export default function Dashboard() {
                         </svg>
                       )}
                     </div>
-                    <p className="flex-1 min-w-[14rem] text-sm text-slate-700">{nudge.message}</p>
+                    <p className="flex-1 min-w-[calc(100%-2rem)] sm:min-w-[14rem] text-sm text-slate-700">{nudge.message}</p>
                     <Link href={nudge.href} className="text-xs font-semibold text-accent hover:underline flex-shrink-0 ml-8 sm:ml-0">
                       {nudge.action}
                     </Link>

@@ -4,6 +4,7 @@ import { useEffect, useState, useMemo, useCallback, useRef } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
 import DashboardLayout from '../../components/DashboardLayout';
+import ProgressRing from '../../components/ProgressRing';
 import PageHeader from '../../components/PageHeader';
 import { useTheme } from '../../lib/themeContext';
 import { computeHolisticScore, normalizeBucket as normalizeBucketShared } from '../../lib/scoring';
@@ -193,34 +194,11 @@ function computeDepthScore(ecs: Extracurricular[]) {
 
 /* ──────────────────────── SCORE RING ──────────────────────── */
 
-function ScoreRing({ score, label, size = 100, color = 'rgb(var(--green-pencil))', glowColor }: { score: number; label: string; size?: number; color?: string; glowColor?: string }) {
-  const r = (size - 14) / 2;
-  const c = Math.PI * 2 * r;
-  const offset = c - (score / 100) * c;
-  const glow = glowColor || color;
-  const tier = score >= 80 ? 'Excellent' : score >= 60 ? 'Strong' : score >= 40 ? 'Building' : 'Start Here';
-  const tierColor = score >= 80 ? '#c0bab3' : score >= 60 ? '#a19c96' : score >= 40 ? '#ccc8c0' : '#a6a19a';
+function ScoreRing({ score, label, max }: { score: number; label: string; max: number }) {
+  const tier = score >= 80 ? 'Excellent' : score >= 60 ? 'Strong' : score >= 40 ? 'Building' : 'Start here';
   return (
-    <div className="flex flex-col items-center gap-2">
-      <div className="relative" style={{ width: size, height: size }}>
-        <svg width={size} height={size} className="-rotate-90">
-          <defs>
-            <linearGradient id={`ring-grad-${label.replace(/\s/g, '')}`} x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor={color} />
-              <stop offset="100%" stopColor={glow} />
-            </linearGradient>
-          </defs>
-          <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#e7e7e7" strokeWidth="6" opacity="1" />
-          <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={`url(#ring-grad-${label.replace(/\s/g, '')})`} strokeWidth="7" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={offset} className="transition-all duration-1000" />
-        </svg>
-        {/* The ring keeps its vivid brand color (a graphic, exempt from text
-            contrast rules); the numeral and tier read in high-contrast ink so
-            they stay legible in both themes. */}
-        <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-2xl font-extrabold font-display viz-numeral">{score}</span>
-          <span className="text-[8px] font-bold uppercase tracking-widest viz-caption">{tier}</span>
-        </div>
-      </div>
+    <div className="flex min-w-0 flex-1 flex-col items-center gap-2" style={{ maxWidth: max }}>
+      <ProgressRing value={score} text={String(score)} caption={tier} stroke={2.8} color="rgb(var(--green-pencil))" label={`${label}: ${score} out of 100, ${tier.toLowerCase()}`} className="w-full h-auto aspect-square" />
       <p className="text-xs font-bold text-slate-400 text-center tracking-wide">{label}</p>
     </div>
   );
@@ -812,9 +790,9 @@ export default function StudentProfile() {
                 <h3 className="relative text-lg font-bold font-display text-slate-800 mb-5">Activity Scoreboard</h3>
 
                 <div className="relative flex items-center justify-around gap-4 mb-6">
-                  <ScoreRing score={diversity.score} label="Breadth" size={95} />
-                  <ScoreRing score={depth.score} label="Depth" size={95} />
-                  <ScoreRing score={results.ecScore} label="Overall EC" size={95} />
+                  <ScoreRing score={diversity.score} label="Breadth" max={95} />
+                  <ScoreRing score={depth.score} label="Depth" max={95} />
+                  <ScoreRing score={results.ecScore} label="Overall EC" max={95} />
                 </div>
 
                 {/* Category coverage bar */}
@@ -892,7 +870,7 @@ export default function StudentProfile() {
                   <h3 className="relative text-lg font-bold font-display text-slate-800">Your profile score</h3>
                   <p className="mt-1 mb-5 text-sm text-slate-500">Our own score, for tracking your progress. Colleges don&apos;t use it or see it.</p>
                   <div className="relative flex items-center justify-around gap-4">
-                    <ScoreRing score={results.holistic} label="Overall Score" size={115} />
+                    <ScoreRing score={results.holistic} label="Overall Score" max={115} />
                   </div>
 
                   <div className="relative mt-6 p-4 rounded-xl bg-slate-50 border border-slate-200">

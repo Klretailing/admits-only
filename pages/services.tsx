@@ -4,6 +4,17 @@ import type { Tone } from '../components/icons';
 import { Reveal } from '../components/home/fx';
 import { PageHero, Swipe, SectionHead, ToneChip, TickList, PageFinale, Arrow } from '../components/site/PageKit';
 
+/* Each moving picture is laid out once at 480×384 and then scaled to its
+   frame (.picture-fit in home.css). Its labels, dial and cards used to keep
+   their full size while the frame shrank, and piled up on phones. */
+function Picture({ tone, children }: { tone: Tone; children: React.ReactNode }) {
+  return (
+    <div data-moves="picture" className={`picture-frame relative aspect-[5/4] w-full rounded-3xl home-tint tone-${tone} border border-ink/[0.08] overflow-hidden`}>
+      <div className="picture-fit">{children}</div>
+    </div>
+  );
+}
+
 /* ──────────────────────── MOTION 1 — WRITING ──────────────────────── */
 
 function WritingMotion() {
@@ -11,7 +22,7 @@ function WritingMotion() {
   const lines = [92, 78, 86, 68, 88, 74];
 
   return (
-    <div className="relative aspect-[5/4] w-full rounded-3xl home-tint tone-sky border border-ink/[0.08] overflow-hidden">
+    <Picture tone="sky">
       {/* ambient orbs */}
       <div className="absolute -top-20 -left-20 w-56 h-56 home-tint tone-lavender rounded-full blur-3xl" />
       <div className="absolute -bottom-24 -right-20 w-64 h-64 home-tint tone-sky rounded-full blur-3xl" />
@@ -96,7 +107,7 @@ function WritingMotion() {
           </svg>
         </div>
       ))}
-    </div>
+    </Picture>
   );
 }
 
@@ -105,7 +116,7 @@ function WritingMotion() {
 function ScoreLoopMotion() {
   // Circle radius 70, circumference ≈ 440
   return (
-    <div className="relative aspect-[5/4] w-full rounded-3xl home-tint tone-butter border border-ink/[0.08] overflow-hidden">
+    <Picture tone="butter">
       {/* ambient orbs */}
       <div className="absolute -top-16 -right-20 w-56 h-56 home-tint tone-peach rounded-full blur-3xl" />
       <div className="absolute -bottom-24 -left-20 w-64 h-64 home-tint tone-butter rounded-full blur-3xl" />
@@ -198,7 +209,7 @@ function ScoreLoopMotion() {
           />
         ))}
       </div>
-    </div>
+    </Picture>
   );
 }
 
@@ -213,7 +224,7 @@ function PathMotion() {
   ];
 
   return (
-    <div className="relative aspect-[5/4] w-full rounded-3xl home-tint tone-mint border border-ink/[0.08] overflow-hidden">
+    <Picture tone="mint">
       {/* ambient orbs */}
       <div className="absolute -top-20 -left-16 w-56 h-56 home-tint tone-sky rounded-full blur-3xl" />
       <div className="absolute -bottom-24 -right-16 w-60 h-60 home-tint tone-mint rounded-full blur-3xl" />
@@ -309,7 +320,7 @@ function PathMotion() {
           </svg>
         </div>
       </div>
-    </div>
+    </Picture>
   );
 }
 
@@ -324,7 +335,7 @@ function ConvergenceMotion() {
   ];
 
   return (
-    <div className="relative aspect-[5/4] w-full rounded-3xl home-tint tone-lavender border border-ink/[0.08] overflow-hidden">
+    <Picture tone="lavender">
       {/* ambient orbs */}
       <div className="absolute -top-20 -right-16 w-56 h-56 home-tint tone-blush rounded-full blur-3xl" />
       <div className="absolute -bottom-24 -left-16 w-60 h-60 home-tint tone-lavender rounded-full blur-3xl" />
@@ -390,7 +401,7 @@ function ConvergenceMotion() {
           </svg>
         </div>
       ))}
-    </div>
+    </Picture>
   );
 }
 

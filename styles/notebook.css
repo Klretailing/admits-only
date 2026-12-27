@@ -496,3 +496,9 @@ html.dark .why-note { background: rgb(var(--hl-butter) / 0.08); }
 @keyframes news-slide-in { from { transform: translateX(100%); } to { transform: translateX(0); } }
 .news-drawer { animation: news-slide-in 0.22s ease-out; }
 @media (prefers-reduced-motion: reduce) { .news-drawer { animation: none; } }
+
+/* ─── Progress rings (components/ProgressRing.tsx) ───
+   The row measures itself and the ring takes its size from the row, so a ring
+   follows its card at any window width. */
+.ring-row { container-type: inline-size; }
+.ring-fit { width: 40px; width: clamp(40px, 25cqi, 56px); height: auto; aspect-ratio: 1; }

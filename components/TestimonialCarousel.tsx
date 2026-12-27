@@ -114,6 +114,7 @@ export default function TestimonialCarousel() {
         onTouchEnd={handleTouchEnd}
       >
         <div
+          data-moves="slides"
           className="flex transition-transform duration-500 ease-out"
           style={{ transform: `translateX(-${activeIndex * slidePercent}%)` }}
         >
@@ -157,7 +158,7 @@ export default function TestimonialCarousel() {
       </div>
 
       {/* Dots + arrows */}
-      <div className="mt-8 flex items-center justify-center gap-6">
+      <div data-moves="slides" className="mt-8 flex items-center justify-center gap-6">
         <button
           onClick={() => setActiveIndex((prev) => (prev - 1 + totalSlides) % totalSlides)}
           className="w-10 h-10 rounded-full border border-ink/15 bg-card flex items-center justify-center hover:border-ink/40 transition-colors"
