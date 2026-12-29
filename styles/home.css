@@ -187,3 +187,7 @@ html.dark .fam-3 { background-color: #00a888; }
 /* A full-screen pop-up inside a `space-y-*` stack inherited the stack's top
    margin, so its shading started 24px down the screen. */
 .fixed.inset-0 { margin: 0 !important; }
+
+/* The Services page's moving pictures: drawn at 480×384, scaled as one piece. */
+.picture-frame { container-type: inline-size; }
+.picture-fit { position: absolute; left: 0; top: 0; width: 480px; height: 384px; transform-origin: 0 0; transform: scale(tan(atan2(100cqw, 480px))); }

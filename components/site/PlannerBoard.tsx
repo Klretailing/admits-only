@@ -30,13 +30,13 @@ export default function PlannerBoard() {
 
   return (
     <div>
-      <div role="tablist" aria-label="Pick a grade" className="grid grid-cols-4 gap-2 sm:gap-3">
+      <div role="tablist" aria-label="Pick a grade" className="grid grid-cols-2 gap-2 min-[360px]:grid-cols-4 sm:gap-3">
         {PLANNER.map((y, n) => (
           <button key={y.grade} type="button" role="tab" id={`plan-tab-${n}`} aria-selected={n === i} aria-controls={`plan-panel-${n}`} tabIndex={n === i ? 0 : -1}
             onClick={() => setI(n)} onKeyDown={(e) => tabKeys(e, n, PLANNER.length, setI)}
-            className={`tone-${y.tone} rounded-[20px] border px-2 py-3 text-center transition-colors sm:py-4 ${n === i ? 'home-tint border-ink/25' : 'border-ink/[0.08] bg-card hover:border-ink/25'}`}>
+            className={`tone-${y.tone} rounded-[20px] border px-1 py-3 sm:px-2 text-center transition-colors sm:py-4 ${n === i ? 'home-tint border-ink/25' : 'border-ink/[0.08] bg-card hover:border-ink/25'}`}>
             <span className="block font-display text-2xl font-bold leading-none text-primary sm:text-3xl">{y.grade}th</span>
-            <span className="mt-1.5 block text-[12.5px] text-slate-600 sm:text-[14px]">{y.label}</span>
+            <span className="mt-1.5 block text-[11px] tracking-tight text-slate-600 min-[400px]:text-[12.5px] sm:text-[14px]">{y.label}</span>
           </button>
         ))}
       </div>

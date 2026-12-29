@@ -7,6 +7,7 @@ import DashboardLayout from '../../components/DashboardLayout';
 import PageHeader from '../../components/PageHeader';
 import ShareDecisions from '../../components/ShareDecisions';
 import DeadlineChips from '../../components/DeadlineChips';
+import ProgressRing from '../../components/ProgressRing';
 import { deadlinesForName } from '../../lib/deadlines';
 import { SCHOOLS, findSchoolByName, generateSmartTimeline, generateWeeklyDigest, type SchoolData } from '../../lib/schoolData';
 import { daysUntilDay, parseDay } from '../../lib/dateOnly';
@@ -165,42 +166,6 @@ function inferTaskCategory(label: string): TaskCategory {
   if (l.includes('test') || l.includes('score') || l.includes('sat') || l.includes('act')) return 'testing';
   if (l.includes('fafsa') || l.includes('css') || l.includes('financial') || l.includes('aid') || l.includes('fee')) return 'financial_aid';
   return 'misc';
-}
-
-/* ── Progress Ring ──
-   The arc is rotated to start at 12 o'clock via the SVG `transform` attribute
-   (not a CSS transform on the whole <svg>), and the percentage is overlaid as a
-   centered HTML span rather than a rotated SVG <text>. This avoids the SVG
-   text-rotation quirks that pushed the number off-center and let it overlap
-   neighbouring words. The wrapper is flex-shrink-0 so the ring keeps its size
-   in tight flex rows. */
-function ProgressRing({ pct, size = 36, stroke = 3 }: { pct: number; size?: number; stroke?: number }) {
-  const safePct = Math.max(0, Math.min(100, Math.round(pct || 0)));
-  const r = (size - stroke) / 2;
-  const circ = 2 * Math.PI * r;
-  const offset = circ - (safePct / 100) * circ;
-  const center = size / 2;
-  return (
-    <div className="relative flex-shrink-0" style={{ width: size, height: size }}>
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
-        <circle cx={center} cy={center} r={r} fill="none" stroke="#e7e7e7" strokeWidth={stroke} />
-        <circle
-          cx={center} cy={center} r={r} fill="none"
-          stroke="#7a7771" strokeWidth={stroke}
-          strokeDasharray={circ} strokeDashoffset={offset}
-          strokeLinecap="round"
-          transform={`rotate(-90 ${center} ${center})`}
-          className="transition-all duration-500"
-        />
-      </svg>
-      <span
-        className="absolute inset-0 flex items-center justify-center font-bold text-slate-600 tabular-nums leading-none"
-        style={{ fontSize: size < 40 ? 9 : 11 }}
-      >
-        {safePct}%
-      </span>
-    </div>
-  );
 }
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -578,11 +543,13 @@ export default function Applications() {
           {/* Completion */}
           <div className="bg-white rounded-2xl border border-slate-100 surface p-4">
             <p className="text-xs font-medium text-slate-400 uppercase tracking-wider">Completion</p>
-            <div className="flex items-center gap-3 mt-1">
-              <ProgressRing pct={overallPct} size={44} stroke={4} />
-              <div>
-                <p className="text-lg font-bold font-display text-primary">{overallPct}%</p>
-                <p className="text-[10px] text-slate-400">{doneTasks}/{totalTasks} tasks</p>
+            <div className="ring-row mt-1.5">
+              <div className="flex items-center gap-3">
+                <ProgressRing value={overallPct} text="" label={`${doneTasks} of ${totalTasks} tasks done`} />
+                <div className="min-w-0">
+                  <p className="text-lg font-bold font-display leading-tight text-primary">{overallPct}%</p>
+                  <p className="text-[10px] text-slate-400">{doneTasks}/{totalTasks} tasks</p>
+                </div>
               </div>
             </div>
           </div>
@@ -797,7 +764,7 @@ export default function Applications() {
                               <p className="text-sm font-bold text-primary mt-0.5 group-hover:text-indigo-600 transition-colors">{app.name}</p>
                             </div>
                             <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold border ${typeColors[app.type]}`}>{app.type}</span>
-                            <ProgressRing pct={pct} size={32} stroke={2.5} />
+                            <ProgressRing value={pct} className="w-10 h-10" />
                           </div>
                         </button>
                       );
@@ -954,14 +921,19 @@ function BoardCard({ app, onClick }: { app: CollegeApp; onClick: () => void }) {
       <DeadlineChips deadlines={deadlinesForName(app.name)} collegeName={app.name} className="mt-2" />
 
       {/* Progress ring + priority */}
-      <div className="flex items-center justify-between mt-3">
-        <div className="flex items-center gap-2">
-          <ProgressRing pct={pct} size={32} stroke={2.5} />
-          <span className="text-[11px] text-slate-400">{app.tasks.filter(t => t.done).length}/{app.tasks.length} tasks</span>
+      <div className="ring-row mt-3">
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
+          <div className="flex items-center gap-2">
+            <ProgressRing value={pct} label={`${app.tasks.filter(t => t.done).length} of ${app.tasks.length} tasks done`} />
+            <span className="text-[11px] leading-tight text-slate-400 whitespace-nowrap">
+              <span className="block font-semibold text-slate-600 tabular-nums">{app.tasks.filter(t => t.done).length}/{app.tasks.length}</span>
+              tasks
+            </span>
+          </div>
+          {prioInfo && prioInfo.value && (
+            <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold border whitespace-nowrap ${prioInfo.color}`}>{prioInfo.label}</span>
+          )}
         </div>
-        {prioInfo && prioInfo.value && (
-          <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold border ${prioInfo.color}`}>{prioInfo.label}</span>
-        )}
       </div>
 
       {/* Notes preview */}
@@ -1125,7 +1097,7 @@ function DetailPanel({ app, onClose, onUpdate, onToggleTask, onAddTask, onDelete
           <div>
             <div className="flex items-center justify-between mb-3">
               <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Tasks ({app.tasks.filter(t => t.done).length}/{app.tasks.length})</label>
-              <ProgressRing pct={pct} size={28} stroke={2} />
+              <ProgressRing value={pct} className="w-10 h-10" />
             </div>
 
             <div className="space-y-4">

@@ -75,19 +75,19 @@ function MajorPicker({
       />
 
       {/* Major grid */}
-      <div ref={ref} className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+      <div ref={ref} className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3">
         {MAJORS.map((major, i) => {
           const cat = categoryConfig[major.category];
           return (
             <button
               key={major.id}
               onClick={() => onSelectMajor(major.id)}
-              className={`bg-white rounded-2xl border border-slate-100 p-4 sm:p-5 dash-card-hover cursor-pointer text-left transition-all ${
+              className={`flex flex-col items-start bg-white rounded-2xl border border-slate-100 p-4 sm:p-5 dash-card-hover cursor-pointer text-left transition-all ${
                 i < visibleCount ? 'animate-fade-up' : 'opacity-0'
               }`}
             >
               <MajorIcon id={major.id} category={major.category} />
-              <p className="text-sm font-bold font-display text-primary">{major.name}</p>
+              <p className="mt-2.5 text-sm font-bold font-display text-primary">{major.name}</p>
               <span className="block mt-1 text-[13px] font-medium text-slate-500">{cat.label}</span>
               <p className="text-xs text-slate-500 line-clamp-2 mt-2">{major.description}</p>
             </button>
@@ -581,17 +581,17 @@ function CompareView({
           </p>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3">
           {otherMajors.map(major => {
             const cat = categoryConfig[major.category];
             return (
               <button
                 key={major.id}
                 onClick={() => onSelectB(major.id)}
-                className="bg-white rounded-2xl border border-slate-100 p-4 sm:p-5 dash-card-hover cursor-pointer text-left transition-all"
+                className="flex flex-col items-start bg-white rounded-2xl border border-slate-100 p-4 sm:p-5 dash-card-hover cursor-pointer text-left transition-all"
               >
                 <MajorIcon id={major.id} category={major.category} />
-                <p className="text-sm font-bold font-display text-primary">{major.name}</p>
+                <p className="mt-2.5 text-sm font-bold font-display text-primary">{major.name}</p>
                 <span className="block mt-1 text-[13px] font-medium text-slate-500">{cat.label}</span>
               </button>
             );
